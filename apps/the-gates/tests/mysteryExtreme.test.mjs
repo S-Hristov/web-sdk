@@ -29,7 +29,7 @@ test('Extreme is a one-shot buy with its own replay title/cost, never an old-mod
 	for (const file of ['components/Game.svelte', 'game/actor.ts'])
 		assert.match(src(file), /\['BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'\]/);
 	assert.match(src('state/gatesStake.svelte.ts'), /MODE MYSTERY_EXTREME TITLE/);
-	assert.match(src('state/gatesStake.svelte.ts'), /replayMode\(\) === 'MYSTERY_EXTREME'/);
+	assert.match(src('state/gatesStake.svelte.ts'), /replayModeCost\(replayMode\(\), snapshotCost\)/);
 	const events = previewEvents('MYSTERY_EXTREME');
 	assert.equal(events.filter((e) => e.type === 'mysterySelect').length, 1);
 	assert.equal(events.find((e) => e.type === 'freeSpinTrigger').source, 'mystery');

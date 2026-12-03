@@ -1,3 +1,4 @@
+import { MODE_OPTIONS } from '../src/game/modes.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -64,7 +65,8 @@ test('restored menu renders original captions and cards, not pages or new rectan
 		source.indexOf("{:else if modal === 'rules'}"),
 	);
 	assert.match(menu, /fitted=\{buyFit\}/);
-	assert.match(menu, /\['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'\]/);
+	assert.match(menu, /each MODE_OPTIONS as key/);
+	assert.deepEqual(MODE_OPTIONS, ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME']);
 	assert.match(menu, /class="mode-card"/);
 	assert.match(menu, /class="mode-action"/);
 	assert.doesNotMatch(menu, /ButtonLabel|BuyMenu|pagination|buy-action/);

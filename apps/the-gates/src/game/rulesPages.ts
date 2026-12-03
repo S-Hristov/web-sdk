@@ -1,3 +1,4 @@
+import { MODE_OPTIONS } from './modes.ts';
 /** Page order from the supplied Gates design. Copy stays tied to the game contract. */
 export const RULES_PAGES = [
 	'OVERVIEW',
@@ -32,7 +33,7 @@ export const RULE_WIN_METHODS = [
 	...info(name),
 	title: `INFO ${name === 'ANYWHERE PAYOUTS' ? 'ANYWHERE WINS' : name}`,
 }));
-export const RULE_BUYS = ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'] as const;
+export const RULE_BUYS = MODE_OPTIONS;
 export const RULE_BUY_INFO = Object.fromEntries(
 	RULE_BUYS.map((mode, i) => [
 		mode,
