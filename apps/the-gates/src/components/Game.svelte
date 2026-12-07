@@ -20,6 +20,7 @@
 		normalizeCurrency,
 	} from 'utils-shared/currency';
 	import { COSTS, SYMBOLS, type Mode, type Bet } from '../game/contract';
+	import { canonicalMode } from '../game/modes.ts';
 	import { createGatesActor } from '../game/actor';
 	const gameActor = createGatesActor();
 	import { initMetadata } from '../game/metadata';
@@ -200,9 +201,7 @@
 
 	const replay = $derived(gatesStakeDerived.isReplayMode());
 	const mode = $derived(
-		(stateBet.activeBetModeKey.toUpperCase() in COSTS
-			? stateBet.activeBetModeKey.toUpperCase()
-			: 'BASE') as Mode,
+		canonicalMode(stateBet.activeBetModeKey) ?? 'BASE',
 	);
 	const busy = $derived(!idle || runtime.busy || inFlight);
 	const canPlay = $derived(
@@ -331,7 +330,14 @@
 			stateModal.modal
 		)
 			return;
+		const requestMode = canonicalMode(stateBet.activeBetModeKey);
+		if (!requestMode) {
+			gatesStakeDerived.setBootError(t('ERROR SESSION'));
+			return;
+		}
 		if (!demo && !stateBetDerived.isBetCostAvailable()) return;
+		// Send the exact published ID; the request amount remains the unmultiplied base bet.
+		stateBet.activeBetModeKey = requestMode;
 		menuOpen = false;
 		inFlight = true;
 		if (dev && demo) {

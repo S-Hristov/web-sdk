@@ -1,3 +1,4 @@
+import { replayModeCost } from '../game/modes.ts';
 import { API_AMOUNT_MULTIPLIER, BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 import { stateBet, stateI18nDerived, stateModal, stateUi, stateUrlDerived } from 'state-shared';
 import type { BaseBet } from 'utils-bet';
@@ -57,18 +58,7 @@ const modeCostMultiplier = () => {
 	const snapshotCost = safeNumber(
 		(gatesStakeState.replaySnapshot as { costMultiplier?: number })?.costMultiplier,
 	);
-	if (snapshotCost > 0) return snapshotCost;
-	return replayMode() === 'CHANCE'
-		? 2
-		: replayMode() === 'FEATURE'
-			? 20
-			: replayMode() === 'BONUS'
-				? 100
-				: replayMode() === 'MYSTERY' || replayMode() === 'MYSTERY_EXTREME'
-					? 400
-					: replayMode() === 'SUPER'
-						? 300
-						: 1;
+	return replayModeCost(replayMode(), snapshotCost);
 };
 
 const modeTitle = () => {

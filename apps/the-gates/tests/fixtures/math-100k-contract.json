@@ -1,0 +1,222 @@
+{
+  "index": {
+    "modes": [
+      {
+        "name": "BASE",
+        "cost": 1,
+        "events": "books_BASE.jsonl.zst",
+        "weights": "lookUpTable_BASE_0.csv"
+      },
+      {
+        "name": "CHANCE",
+        "cost": 2,
+        "events": "books_CHANCE.jsonl.zst",
+        "weights": "lookUpTable_CHANCE_0.csv"
+      },
+      {
+        "name": "FEATURE",
+        "cost": 20,
+        "events": "books_FEATURE.jsonl.zst",
+        "weights": "lookUpTable_FEATURE_0.csv"
+      },
+      {
+        "name": "BONUS",
+        "cost": 100,
+        "events": "books_BONUS.jsonl.zst",
+        "weights": "lookUpTable_BONUS_0.csv"
+      },
+      {
+        "name": "SUPER",
+        "cost": 300,
+        "events": "books_SUPER.jsonl.zst",
+        "weights": "lookUpTable_SUPER_0.csv"
+      },
+      {
+        "name": "MYSTERY",
+        "cost": 400,
+        "events": "books_MYSTERY.jsonl.zst",
+        "weights": "lookUpTable_MYSTERY_0.csv"
+      },
+      {
+        "name": "MYSTERY_EXTREME",
+        "cost": 400,
+        "events": "books_MYSTERY_EXTREME.jsonl.zst",
+        "weights": "lookUpTable_MYSTERY_EXTREME_0.csv"
+      }
+    ]
+  },
+  "frontend": {
+    "bookScale": 100,
+    "walletScale": 1000000,
+    "betModes": {
+      "BASE": {
+        "cost": 1,
+        "rtp": 0.961,
+        "max_win": 25000,
+        "feature": true,
+        "buyBonus": false
+      },
+      "CHANCE": {
+        "cost": 2,
+        "rtp": 0.961,
+        "max_win": 25000,
+        "feature": true,
+        "buyBonus": false
+      },
+      "FEATURE": {
+        "cost": 20,
+        "rtp": 0.961,
+        "max_win": 25000,
+        "feature": false,
+        "buyBonus": true
+      },
+      "BONUS": {
+        "cost": 100,
+        "rtp": 0.961,
+        "max_win": 25000,
+        "feature": false,
+        "buyBonus": true
+      },
+      "SUPER": {
+        "cost": 300,
+        "rtp": 0.961,
+        "max_win": 25000,
+        "feature": false,
+        "buyBonus": true
+      },
+      "MYSTERY": {
+        "cost": 400,
+        "rtp": 0.961,
+        "max_win": 25000,
+        "feature": false,
+        "buyBonus": true
+      },
+      "MYSTERY_EXTREME": {
+        "cost": 400,
+        "rtp": 0.961,
+        "max_win": 25000,
+        "feature": false,
+        "buyBonus": true
+      }
+    },
+    "theGates": {
+      "startingFreeSpins": 15,
+      "triggerKeys": {
+        "normal": 3,
+        "super": 4,
+        "hidden": 5
+      },
+      "mysteryMix": {
+        "normal": 0.65,
+        "super": 0.3,
+        "hidden": 0.05
+      },
+      "gateEveryCascades": 3,
+      "gateValues": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        10,
+        12,
+        15,
+        20,
+        25,
+        50,
+        100,
+        200,
+        500,
+        1000
+      ],
+      "maxStickyWilds": 3,
+      "keyPayouts": {
+        "3": 2,
+        "4": 10,
+        "5": 50
+      },
+      "keyPayoutScope": "entry-spin-once-not-gate-multiplied",
+      "modelVersion": "the-gates-100k-shared-super30-20261203",
+      "superDurationPolicy": {
+        "version": "super-duration-30-500-1pct-20261126",
+        "longSpins": 30,
+        "minimumBonusPayoutX": 500,
+        "maxConditionalProbability": 0.01,
+        "mediumSpins": 20,
+        "recoupBonusPayoutX": 300,
+        "minimumConditionalRecoupProbability": 0.8,
+        "rewardKindTargetsWhenWildEligible": {
+          "addMultiplier": 0.445,
+          "multiplyMultiplier": 0.15,
+          "stickyWild": 0.25,
+          "extraSpin": 0.15,
+          "retrigger": 0.005
+        }
+      },
+      "mysteryExtreme": {
+        "mix": {
+          "normal": 0.5,
+          "super": 0.35,
+          "hidden": 0.15
+        },
+        "cost": 400,
+        "separateHiddenWeights": true
+      }
+    }
+  },
+  "plan": {
+    "modelVersion": "the-gates-100k-shared-super30-20261203",
+    "buildProfile": "user-approved-100k-shared-20261203",
+    "minimumBooksPerMode": 100000,
+    "modeCounts": {
+      "BASE": 260000,
+      "CHANCE": 260000,
+      "FEATURE": 240000,
+      "BONUS": 100000,
+      "SUPER": 100000,
+      "MYSTERY": 220000,
+      "MYSTERY_EXTREME": 220000
+    }
+  },
+  "validation": {
+    "status": "PASS_LOCAL_UPLOAD_FORMAT_AND_EXACT_MATH",
+    "statisticalProductionSignoff": true,
+    "warnings": [],
+    "modes": {
+      "BASE": {
+        "rtp": 0.961,
+        "records": 260000
+      },
+      "CHANCE": {
+        "rtp": 0.961,
+        "records": 260000
+      },
+      "FEATURE": {
+        "rtp": 0.961,
+        "records": 240000
+      },
+      "BONUS": {
+        "rtp": 0.961,
+        "records": 100000
+      },
+      "SUPER": {
+        "rtp": 0.961,
+        "records": 100000
+      },
+      "MYSTERY": {
+        "rtp": 0.961,
+        "records": 220000
+      },
+      "MYSTERY_EXTREME": {
+        "rtp": 0.961,
+        "records": 220000
+      }
+    }
+  },
+  "hashes": {
+    "maths/index.json": "c95b1f4a4fb090e9524d20916a63a7443f2eebb130a7521af1025d53f7e83cee",
+    "validation/configs/config_fe_0_0_the_gates.json": "0195bfb3f64e1b18160caae5e8772f08fd45aa9cbf632c058e5223757c8bc62e",
+    "validation/production_plan.json": "fadf80acad9ae90eaf657dd0cfc052ea5c7487feeca10c58fa7b3242f2df64b9",
+    "validation/configs/production_validation.json": "007030346377e1c510fc372bef835cd477f58dfcd9650c3f0735d5b4f8761a31"
+  }
+}

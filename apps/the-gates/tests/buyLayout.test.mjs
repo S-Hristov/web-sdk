@@ -1,3 +1,4 @@
+import { MODE_OPTIONS } from '../src/game/modes.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
@@ -82,8 +83,8 @@ test('Game renders the BuyMenu with all six modes; cards use packaged design art
 	assert.match(menu, /available=\{availableMode\}/);
 	assert.match(menu, /\{choose\}/);
 	const buy = read('components/BuyMenu.svelte');
-	for (const key of ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'])
-		assert.match(buy, new RegExp(`key: '${key}'`));
+	assert.deepEqual(MODE_OPTIONS, ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME']);
+	assert.deepEqual([...buy.matchAll(/key: '([A-Z_]+)'/g)].map((m) => m[1]), MODE_OPTIONS);
 	const refs = [...buy.matchAll(/["'](\.\/assets\/the-gates\/buy\/[^"']+)["']/g)].map((m) => m[1]);
 	assert.equal(new Set(refs).size, 9);
 	for (const ref of refs)

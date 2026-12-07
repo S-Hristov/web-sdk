@@ -1,8 +1,9 @@
 import { stateMeta } from 'state-shared';
 import { COSTS, type Mode } from './contract';
+import { MATH_RELEASE } from './mathContract.ts';
 export function initMetadata(translate: (key: string) => string = (key) => key) {
 	stateMeta.betModeMeta = Object.fromEntries(
-		Object.entries(COSTS).map(([mode, cost]) => [
+		(Object.entries(COSTS) as [Mode, number][]).map(([mode, cost]) => [
 			mode,
 			{
 				mode,
@@ -11,7 +12,7 @@ export function initMetadata(translate: (key: string) => string = (key) => key) 
 					mode === 'BASE' ? 'default' : ['CHANCE', 'FEATURE'].includes(mode) ? 'activate' : 'buy',
 				parent: '',
 				children: '',
-				maxWin: 25000,
+				maxWin: MATH_RELEASE.modes[mode].maxWin,
 				assets: { icon: '', volatility: '', button: '', dialogImage: '', dialogVolatility: '' },
 				text: {
 					title: translate(mode),

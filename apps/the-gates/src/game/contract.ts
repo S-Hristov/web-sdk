@@ -1,4 +1,5 @@
 import type { BetType } from 'rgs-requests';
+import { MATH_COSTS } from './mathContract.ts';
 export const SYMBOLS = [
 	'GUARDIAN_MASK',
 	'SUN_MEDALLION',
@@ -17,16 +18,8 @@ export type SymbolName = (typeof SYMBOLS)[number];
 export type Position = { reel: number; row: number };
 export type Board = ({ name: SymbolName } | null)[][];
 export type Tier = 'normal' | 'super' | 'hidden';
-export const COSTS = {
-	BASE: 1,
-	CHANCE: 2,
-	FEATURE: 20,
-	BONUS: 100,
-	SUPER: 300,
-	MYSTERY: 400,
-	MYSTERY_EXTREME: 400,
-} as const;
-export type Mode = keyof typeof COSTS;
+export { MATH_COSTS as COSTS };
+export type Mode = keyof typeof MATH_COSTS;
 export const PAYS = [
 	[10, 25, 50],
 	[2.5, 10, 25],
