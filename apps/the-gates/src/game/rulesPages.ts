@@ -66,6 +66,6 @@ export const RULE_CONTROLS = [
 	{ title: 'STOP', copy: 'STOP CONTROL', art: 'stop' },
 	{ title: 'REDUCED MOTION', copy: 'REDUCED CONTROL', art: 'settings' },
 	{ title: 'FULLSCREEN', copy: 'FULLSCREEN CONTROL', art: 'fullscreen' },
-	{ title: 'SPIN', copy: 'SPACE CONTROL', art: 'space' },
+	{ title: 'SPACE KEY', copy: 'SPACE CONTROL', art: 'space' },
 	{ title: 'REPLAY', copy: 'REPLAY CONTROL', art: 'replay' },
 ] as const;

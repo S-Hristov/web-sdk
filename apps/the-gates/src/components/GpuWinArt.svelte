@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Physics } from '@esotericsoftware/spine-core';
+	import { Physics, RegionAttachment, Vector2 } from '@esotericsoftware/spine-core';
+	import { HORN_BELL, HORN_MOUTH, hornBells, winTrumpetBlast, type HornBell } from '../game/winCoins';
 	import { CAP_GEM_LAYOUT, winGemFrame } from '../game/winGemMotion';
 	import { winEntranceFrame, winExitFrame, winTrumpetTilt } from '../game/winMotion';
 	import { untrack, onMount } from 'svelte';
@@ -210,8 +211,14 @@
 							pose.actor.skeleton.findBone('horn-right')!.x = 310 + entry.rightX;
 						}
 						const hornTilt = winTrumpetTilt(state.exitAt ? now - state.exitAt : elapsed, !!state.exitAt, state.reduced);
-						pose.actor.skeleton.findBone('horn-left')!.rotation += hornTilt;
-						pose.actor.skeleton.findBone('horn-right')!.rotation -= hornTilt;
+						// Each blast kicks the bells up and puffs them out; WinCoins fires on the same beat.
+						const blast = state.exitAt ? { value: 0, cycle: -1 } : winTrumpetBlast(elapsed, state.reduced);
+						for (const [name, side] of [['horn-left', 1], ['horn-right', -1]] as const) {
+							const horn = pose.actor.skeleton.findBone(name)!;
+							horn.rotation += side * (hornTilt - 7 * blast.value);
+							horn.scaleX *= 1 + 0.07 * blast.value;
+							horn.scaleY *= 1 + 0.1 * blast.value;
+						}
 						pose.actor.skeleton.updateWorldTransform(Physics.update);
 						const exit = winExitFrame(
 							state.exitAt ? now - state.exitAt : 0,
@@ -220,6 +227,39 @@
 						);
 						root.y = exit.y;
 						root.alpha = entry.alpha * exit.alpha;
+						const bells: HornBell[] = [];
+						if (!state.reduced && !state.exitAt)
+							for (const name of ['horn-left', 'horn-right']) {
+								const horn = pose.actor.skeleton.findBone(name)!,
+									attachment = pose.actor.skeleton.findSlot(name)?.getAttachment();
+								if (!(attachment instanceof RegionAttachment)) continue;
+								const local = (u: number, v: number, mirror: boolean) =>
+										horn.localToWorld(
+											new Vector2(
+												attachment.x + (mirror ? 0.5 - u : u - 0.5) * attachment.width,
+												attachment.y + (0.5 - v) * attachment.height,
+											),
+										),
+									plain = local(HORN_BELL.u, HORN_BELL.v, false),
+									flipped = local(HORN_BELL.u, HORN_BELL.v, true),
+									// Right horns are either a mirrored PNG or a flipped bone: the bell is the outer end.
+									mirror = Math.abs(flipped.x) > Math.abs(plain.x),
+									bell = mirror ? flipped : plain,
+									mouth = local(HORN_MOUTH.u, HORN_MOUTH.v, mirror),
+									dx = bell.x - mouth.x,
+									dy = -(bell.y - mouth.y),
+									length = Math.hypot(dx, dy) || 1;
+								bells.push({
+									x: cx + scale * bell.x,
+									y: cy - scale * bell.y + root.y,
+									dx: dx / length,
+									dy: dy / length,
+									radius: scale * length * 0.32,
+								});
+							}
+						hornBells.list = bells;
+						hornBells.blast = blast.value;
+						hornBells.cycle = blast.cycle;
 						pose.view.position.set(cx, cy);
 						pose.view.scale.set(scale, -scale);
 						if (isCap) {
@@ -266,6 +306,8 @@
 			dead = true;
 			observer.disconnect();
 			remove();
+			hornBells.list = [];
+			hornBells.cycle = -1;
 			gradient?.destroy();
 			ready = false;
 			runtime.counting = false;

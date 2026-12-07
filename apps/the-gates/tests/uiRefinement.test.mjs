@@ -14,9 +14,10 @@ test('Feature HUD shows full spin cost without changing base bet or other mode p
 	}
 	const game = source('components/Game.svelte');
 	assert.match(game, /money\(hudBetAmount\(stateBet.betAmount, mode\)\)/);
-	assert.match(game, /class:feature-cost=\{mode === 'FEATURE' \|\| mode === 'CHANCE'\}/);
+	assert.match(game, /const featureActive = \$derived\(mode === 'CHANCE' \|\| mode === 'FEATURE'\)/);
+	assert.match(game, /class:feature-cost=\{kind === 'bet' && featureActive\}/);
 	const hud = game.slice(
-		game.indexOf('<footer class="control-deck">'),
+		game.indexOf('{#snippet ppMenu()}'),
 		game.indexOf('<div class="status-line">'),
 	);
 	assert.doesNotMatch(hud, /t\('COST'\)|<small/);
@@ -39,7 +40,7 @@ test('coins have larger bounded fountains and launch behind title instead of fro
 	const coins = source('components/WinCoins.svelte'),
 		win = source('components/WinScreen.svelte');
 	assert.match(coins, /source\?\.getBoundingClientRect/);
-	assert.match(coins, /p.y = originY/);
+	assert.match(coins, /Math.min\(width \* 0\.08, 80\),\s+originY,/);
 	assert.doesNotMatch(coins, /y: height \* 0\.72/);
 	assert.match(coins, /if \(!engine \|\| !element \|\| reduced\) return/);
 	assert.match(coins, /remove\(\)/);
@@ -71,7 +72,7 @@ test('rules use seven ordered pages with bounded navigation and verified payout 
 });
 
 test('card symbols have a fitting viewport and headings retain an opaque yellow fill', () => {
-	assert.match(source('components/Symbol.svelte'), /fit \? 180 :/);
+	assert.match(source('components/Symbol.svelte'), /\.fit \.tile \{/);
 	assert.match(source('figma.css'), /-webkit-text-fill-color: #ffdc12;/);
 	const game = source('components/Game.svelte');
 	assert.match(game, /decorative\s+fit/);
@@ -85,7 +86,7 @@ test('card symbols have a fitting viewport and headings retain an opaque yellow 
 
 test('paytable matches the supplied authoritative symbol order and all 30 payouts', async () => {
 	const { PAYS, SYMBOLS } = await import('../src/game/contract.ts');
-	const { SYMBOL_ART } = await import('../src/game/art.ts');
+	const { SYMBOL_TILES } = await import('../src/game/art.ts');
 	const expected = {
 		GUARDIAN_MASK: [10, 25, 50],
 		SUN_MEDALLION: [2.5, 10, 25],
@@ -100,10 +101,10 @@ test('paytable matches the supplied authoritative symbol order and all 30 payout
 	};
 	assert.deepEqual(SYMBOLS.slice(0, PAYS.length), Object.keys(expected));
 	assert.deepEqual(PAYS, Object.values(expected));
-	assert.equal(SYMBOL_ART.SUN_MEDALLION, 'coin');
-	assert.equal(SYMBOL_ART.SACRED_EYE, 'eye');
-	assert.equal(SYMBOL_ART.RUNE_CHALICE, 'envelope');
-	assert.equal(SYMBOL_ART.CRYSTAL_ORB, 'orb');
+	assert.match(SYMBOL_TILES.SUN_MEDALLION, /sun\.png$/);
+	assert.match(SYMBOL_TILES.SACRED_EYE, /eye\.png$/);
+	assert.match(SYMBOL_TILES.RUNE_CHALICE, /ankh\.png$/);
+	assert.match(SYMBOL_TILES.CRYSTAL_ORB, /fireorb\.png$/);
 	const rules = source('components/Rules.svelte');
 	assert.match(rules, /data-pay-symbol=\{SYMBOLS\[i\]\}/);
 	assert.match(rules, /t\(`SYMBOL \$\{SYMBOLS\[i\]\}`\)/);

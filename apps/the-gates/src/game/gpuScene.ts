@@ -9,8 +9,17 @@ import {
 import { Container, Graphics, Sprite, Text, Texture, Rectangle } from 'pixi.js';
 import type { GpuEngine } from './gpuRenderer';
 import { loadAssetImage } from './imageAssets';
-import { ART_ROOT, UI_ART_ROOT, SYMBOL_ART, STATIC_SYMBOL_FILES, PORTRAIT_ART_ROOT } from './art';
+import { UI_ART_ROOT, SYMBOL_TILES, BASE_BACKGROUND, PORTRAIT_ART_ROOT } from './art';
 import { fitWelcome, WELCOME_CARDS } from './welcome';
+import { motionReduced } from './dialogMotion';
+import {
+	splashIdleWeight,
+	ornamentFloat,
+	cardBreath,
+	captionPulse,
+	gemGlints,
+	starPoints,
+} from './splashIdle';
 
 import { fitSceneImage, type SceneBox } from './sceneLayout';
 
@@ -233,6 +242,9 @@ export function createWelcomeScene(
 	const backgrounds = new Map<string, Sprite>();
 	let logo: Container | undefined, frameTexture: Texture | undefined;
 	const ornaments: Sprite[] = [];
+	const ornamentBase: { y: number; rotation: number }[] = [];
+	const glints = new Graphics();
+	let captionScale = 1;
 	const layout = () => {
 		if (!state) return;
 		const { width, height, translate, slide, demo } = state;
@@ -305,12 +317,14 @@ export function createWelcomeScene(
 				(compact ? 330 : 510) + offsets[1] * ornamentSize + ornamentSize / 2,
 			);
 			sprite.rotation = ([8, -12, 13][local] * Math.PI) / 180;
+			ornamentBase[i] = { y: sprite.y, rotation: sprite.rotation };
 		});
 		const bw = portrait ? 270 : compact ? 260 : 300,
 			bh = compact ? 54 : 48,
 			by = portrait ? 518 : compact ? 397 : 609;
 		labelFit(continueText, `${translate('PRESS TO CONTINUE')} →`, compact ? 23 : 24, bw - 24);
 		continueText.position.set(fit.width / 2, by + bh / 2);
+		captionScale = continueText.scale.x;
 		demoText.visible = demo;
 		demoText.text = translate('DEMO');
 		demoText.position.set(fit.width / 2, portrait ? 590 : compact ? 468 : 671);
@@ -349,6 +363,11 @@ export function createWelcomeScene(
 			const exit = landingExitFrame(leaving ? elapsed : 0, state.reduced);
 			const distance =
 				state.height / content.scale.y + fitWelcome(state.width, state.height).height;
+			// Idle life starts once the entrance has landed and fades out fast on exit.
+			const introAge = leaving ? state.leavingAt! - introStartedAt : elapsed,
+				idle =
+					splashIdleWeight(introAge - 1250, state.reduced) *
+					(leaving ? Math.max(0, 1 - elapsed / 250) : 1);
 			for (let i = 0; i < cardNodes.length; i++) {
 				const card = cardNodes[i];
 				const offset = state.reduced
@@ -356,7 +375,7 @@ export function createWelcomeScene(
 					: leaving
 						? exit.cards[i] * distance
 						: -intro.cards[i] * distance;
-				card.group.position.set(card.baseX, card.baseY + offset);
+				card.group.position.set(card.baseX, card.baseY + offset + cardBreath(now, i) * idle);
 				card.group.alpha = state.reduced ? (leaving ? exit.background : intro.alpha) : 1;
 			}
 			decorations.y = state.reduced
@@ -365,10 +384,30 @@ export function createWelcomeScene(
 					? exit.cards[1] * distance
 					: -intro.cards[1] * distance;
 			decorations.alpha = state.reduced ? (leaving ? exit.background : intro.alpha) : 1;
+			ornaments.forEach((sprite, i) => {
+				const base = ornamentBase[i];
+				if (!base) return;
+				const float = ornamentFloat(now, i);
+				sprite.y = base.y + float.dy * idle;
+				sprite.rotation = base.rotation + float.rotation * idle;
+			});
 			pagination.alpha =
 				continueText.alpha =
 				demoText.alpha =
 					leaving ? exit.caption : intro.caption;
+			const pulse = captionPulse(now);
+			continueText.scale.set(captionScale * (1 + (pulse.scale - 1) * idle));
+			continueText.alpha *= 1 - (1 - pulse.alpha) * idle;
+			glints.clear();
+			if (idle > 0)
+				for (const glint of gemGlints(now)) {
+					if (glint.size <= 0) continue;
+					const size = glint.size * idle;
+					glints.circle(glint.x, glint.y, 34 * size).fill({ color: 0xffffff, alpha: 0.3 * size });
+					glints
+						.poly(starPoints(glint.x, glint.y, 48 * size, glint.rotation))
+						.fill({ color: 0xffffff, alpha: 0.95 * size });
+				}
 			background.alpha = leaving ? exit.background : 1;
 			let from = { ...logoBox, y: logoBox.y - (state.reduced ? 0 : intro.logo * distance) };
 
@@ -391,7 +430,7 @@ export function createWelcomeScene(
 	});
 	const install = async () => {
 		const [wide, portrait, badge, frame] = await Promise.all([
-			image(engine, `${UI_ART_ROOT}base-background.png`),
+			image(engine, BASE_BACKGROUND),
 			image(engine, `${UI_ART_ROOT}backgrounds/cloud-castle-original.png`),
 			createLogoArt(engine),
 			image(engine, `${UI_ART_ROOT}landing-card-frame.png`, new Rectangle(130, 178, 1478, 1215)),
@@ -408,6 +447,7 @@ export function createWelcomeScene(
 		background.addChild(wide, portrait);
 		logo = badge;
 		logoLayer.addChild(badge);
+		badge.addChild(glints);
 		frameTexture = frame.texture;
 		frame.destroy();
 		for (const card of cardNodes) {
@@ -425,7 +465,7 @@ export function createWelcomeScene(
 		] as const;
 		const nodes = await Promise.all(
 			symbols.map((name) =>
-				image(engine, STATIC_SYMBOL_FILES[name] ?? `${ART_ROOT}symbols/${SYMBOL_ART[name]}.png`),
+				image(engine, SYMBOL_TILES[name]),
 			),
 		);
 		if (dead) {
@@ -452,7 +492,11 @@ export function createWelcomeScene(
 	};
 }
 
-export function createLoadingScene(engine: GpuEngine, host: HTMLElement) {
+export function createLoadingScene(
+	engine: GpuEngine,
+	host: HTMLElement,
+	installed: () => void = () => {},
+) {
 	const root = new Container(),
 		shade = new Graphics(),
 		fallback = new Graphics(),
@@ -464,7 +508,11 @@ export function createLoadingScene(engine: GpuEngine, host: HTMLElement) {
 		portrait: Sprite | undefined,
 		p: Sprite | undefined,
 		frames: Texture[] = [],
-		word: Sprite | undefined;
+		word: Sprite | undefined,
+		// Shown fill eases toward real progress so the mark fills instead of jumping frames.
+		shown = 0,
+		lastDraw = 0,
+		installedAt = 0;
 	const layout = () => {
 		const { width, height } = engine.app.screen;
 		fallback.clear().rect(0, 0, width, height).fill(0x0c2340);
@@ -473,15 +521,19 @@ export function createLoadingScene(engine: GpuEngine, host: HTMLElement) {
 			portrait.visible = width < height;
 			fitSprite(width < height ? portrait : base, { x: 0, y: 0, width, height }, true);
 		}
-		shade.clear().rect(0, 0, width, height).fill({ color: 0x000000, alpha: 0.62 });
+		// Never shade the bare fallback: that read as a black flash before the art arrived.
+		shade.clear();
+		if (base) shade.rect(0, 0, width, height).fill({ color: 0x000000, alpha: 0.62 });
 		// McSchmutzo's ten native fill frames, selected by real asset progress.
 		const size = Math.max(58, Math.min(108, width * 0.08)),
 			gap = Math.max(10, Math.min(26, width * 0.018)),
 			wordWidth = size * 2.65,
 			w = size + gap + wordWidth;
-		brand.position.set((width - w) / 2, (height - size) / 2);
+		// Pivot at the centre so the idle breath scales the lock-up in place.
+		brand.pivot.set(w / 2, size / 2);
+		brand.position.set(width / 2, height / 2);
 		if (p && word) {
-			p.texture = frames[Math.min(9, Math.round(progress * 9))];
+			p.texture = frames[Math.min(9, Math.round(shown * 9))];
 			p.position.set(0, 0);
 			p.width = size;
 			p.height = size;
@@ -495,10 +547,25 @@ export function createLoadingScene(engine: GpuEngine, host: HTMLElement) {
 		overlay: host,
 		priority: 50,
 		layout,
-		draw: () => false,
+		draw: (_dt, now) => {
+			if (!p) return !dead;
+			const reduced = motionReduced(),
+				step = lastDraw ? now - lastDraw : 0;
+			lastDraw = now;
+			shown = reduced ? progress : shown + (progress - shown) * (1 - Math.exp(-step / 160));
+			if (Math.abs(progress - shown) < 0.002) shown = progress;
+			const frame = frames[Math.min(9, Math.round(shown * 9))];
+			if (p.texture !== frame) p.texture = frame;
+			installedAt ||= now;
+			const age = now - installedAt;
+			brand.alpha = reduced ? 1 : Math.min(1, age / 320);
+			const breath = reduced ? 0 : Math.sin((age / 1500) * Math.PI * 2) * 0.03;
+			brand.scale.set(1 + breath);
+			return !dead && !reduced;
+		},
 	});
 	void Promise.all([
-		image(engine, `${UI_ART_ROOT}base-background.png`),
+		image(engine, BASE_BACKGROUND),
 		image(engine, `${PORTRAIT_ART_ROOT}base-background.png`),
 		...Array.from({ length: 10 }, (_, i) =>
 			image(engine, `./assets/the-gates/loading/frame-0${i}.webp`),
@@ -522,12 +589,13 @@ export function createLoadingScene(engine: GpuEngine, host: HTMLElement) {
 			root.addChildAt(tall, 2);
 			brand.addChild(mark, wordmark);
 			engine.layout();
+			engine.invalidate();
+			installed();
 		})
 		.catch((error) => console.warn('Loading artwork unavailable', error));
 	return {
 		update(next: number) {
 			progress = Math.max(0, Math.min(1, next));
-			layout();
 			engine.invalidate();
 		},
 		destroy() {

@@ -7,7 +7,7 @@ const palettes=[['base','Base / Chance / Feature','#ffd340'],['normal','Normal',
 const usages=[['symbols','Winning-symbol removal'],['reward','Gate reward · Hidden ×2'],['wild','Sticky Wild delivery'],['entry','Bonus entry · wait for click'],['exit','Bonus end · wait for click']];
 const assets={};async function img(path){const i=new Image();i.src=root+path;await i.decode();return i}
 for(const [tier] of palettes){const dir=tier==='base'?'gates-base/':'portals/';const meta=await fetch(root+dir+(tier==='base'?'portal-provenance.json':tier+'-provenance.json')).then(r=>r.json());assets[tier]={image:await img(dir+meta.path),regions:meta.regions}}
-assets.gem=await img('art/symbols/green-gem.png');
+assets.gem=await img('restyle/symbols/emerald.png');
 assets.wild=await img('wild/rainbow-wild.png');
 assets.counter=await img('art/panels/bonus-counter-blank.png');
 for(const tier of ['normal','super','hidden'])assets['title-'+tier]=await img('art/bonus/'+tier+'-title.png');

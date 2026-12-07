@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import { stateConfig } from 'state-shared';
 	import { COSTS, PAYS, SYMBOLS } from '../game/contract';
-	import { ART_ROOT, UI_ART_ROOT } from '../game/art';
+	import { BAR } from '../game/art';
 	import {
 		RULES_PAGES,
 		RULE_FEATURES,
@@ -98,6 +98,32 @@
 			update: () => {
 				void tick().then(fit);
 			},
+			destroy: () => {
+				dead = true;
+				observer.disconnect();
+			},
+		};
+	}
+	// The UI guide is the densest sheet: shrink it (never below 80%) until it fits its frame.
+	// Below that it scrolls (short phones) — it never clips.
+	function fitGuide(node: HTMLElement) {
+		const page = node.parentElement!;
+		let dead = false;
+		const fit = () => {
+			if (dead) return;
+			node.style.zoom = '1';
+			// Small screens already scroll the sheet; shrinking there only costs legibility.
+			if (page.classList.contains('scrollable')) return;
+			let zoom = 1;
+			for (let i = 0; i < 6 && page.scrollHeight > page.clientHeight + 1 && zoom > 0.8; i++) {
+				zoom = Math.max(0.8, zoom * (page.clientHeight / page.scrollHeight));
+				node.style.zoom = String(zoom);
+			}
+		};
+		const observer = new ResizeObserver(fit);
+		observer.observe(page);
+		void document.fonts.ready.then(fit);
+		return {
 			destroy: () => {
 				dead = true;
 				observer.disconnect();
@@ -224,56 +250,55 @@
 							role="region"
 							aria-label={t('LEGAL NOTICE')}
 						>
-							{#each ['LEGAL CONNECTION', 'LEGAL DISPLAY', 'LEGAL SETTLEMENT'] as key}<p>
-									{t(key)}
-								</p>{/each}
+							<!-- Engine's General Game Disclaimer, verbatim (approval guideline). -->
+							<p>{t('GENERAL DISCLAIMER')}</p>
 						</div>
 					</article>{/if}
 			</div>
 		{:else}
-			<div class="rules-controls">
-				{#each controls.slice(start, start + capacity) as item}
-					{#if !(item.art === 'auto' && stateConfig.jurisdiction.disabledAutoplay) && !(item.art === 'speed' && stateConfig.jurisdiction.disabledTurbo) && !(item.art === 'bonus' && stateConfig.jurisdiction.disabledBuyFeature)}<article
-						>
-							<div class="control-art">
-								{#if item.art === 'spin'}<img
-										src={`${UI_ART_ROOT}spin.svg`}
-										alt=""
-									/>{:else if item.art === 'menu'}<img
-										src={`${ART_ROOT}hud/menu.png`}
-										alt=""
-									/>{:else if item.art === 'bonus'}<span class="guide-bonus"
-										><img src={`${ART_ROOT}hud/bonus-button-blank.png`} alt="" /><span
-											>{t('BONUS BUTTON')}</span
-										></span
-									>{:else if item.art === 'speed'}<img
-										src={`${UI_ART_ROOT}speed-fast.svg`}
-										alt=""
-									/>{:else if item.art === 'auto'}<img
-										src={`${ART_ROOT}hud/autoplay-en.png`}
-										alt=""
-									/>{:else if item.art === 'info'}<img
-										src={`${ART_ROOT}hud/info.png`}
-										alt=""
-									/>{:else if item.art === 'bet-plus'}<img src={`${UI_ART_ROOT}bet-plus.svg`} alt="" />
-								{:else if item.art === 'bet-minus'}<img
-										src={`${ART_ROOT}hud/bet-decrease.png`}
-										alt=""
-									/>
-								{:else if item.art === 'previous' || item.art === 'next' || item.art === 'close'}<span
-										class="guide-circle"
-										>{#if item.art === 'close'}×{:else}<RulesArrow
-												next={item.art === 'next'}
-											/>{/if}</span
-									>
-								{:else if item.art === 'sound' || item.art === 'music'}<OptionsIcon
-										name={item.art}
-									/>{:else}<Icon name="settings" />{/if}
-							</div>
+			<div class="rules-controls" use:fitGuide>
+				{#each controls as item}<article>
+						<!-- Each control drawn as it looks in the Press Play bar (src/pressPlayBar.css). -->
+						<div class="control-art" aria-hidden="true">
+							{#if item.art === 'spin'}<span class="guide-disc guide-disc--spin"
+									><img src={BAR.spin} alt="" /></span
+								>{:else if item.art === 'auto'}<span class="guide-disc"
+									><img src={BAR.auto} alt="" /></span
+								>{:else if item.art === 'speed'}<span class="guide-disc"
+									><img src={BAR.turbo} alt="" /></span
+								>{:else if item.art === 'bet-plus'}<span class="guide-disc"
+									><img class="guide-sign" src={BAR.plus} alt="" /></span
+								>{:else if item.art === 'bet-minus'}<span class="guide-disc"
+									><img class="guide-sign" src={BAR.minus} alt="" /></span
+								>{:else if item.art === 'menu'}<span class="guide-disc"
+									><img class="guide-menu" src={BAR.menu} alt="" /></span
+								>{:else if item.art === 'bonus'}<span class="guide-bonus"
+									><img src={BAR.bonusMark} alt="" /></span
+								>{:else if item.art === 'stop'}<span class="guide-disc"
+									><span class="guide-stop"></span></span
+								>{:else if item.art === 'info' || item.art === 'sound' || item.art === 'music'}<span
+									class="guide-disc guide-disc--icon"
+									><OptionsIcon name={item.art} /></span
+								>{:else if item.art === 'previous' || item.art === 'next'}<span class="guide-circle"
+									><RulesArrow next={item.art === 'next'} /></span
+								>{:else if item.art === 'close'}<span class="guide-circle"
+									><Icon name="close" /></span
+								>{:else if item.art === 'space'}<span class="guide-key">{t('SPACE KEY')}</span
+								>{:else}<span class="guide-disc guide-disc--icon"
+									><Icon
+										name={item.art === 'replay'
+											? 'auto'
+											: item.art === 'fullscreen'
+												? 'fullscreen'
+												: 'settings'}
+									/></span
+								>{/if}
+						</div>
+						<div class="control-copy">
 							<h3>{t(item.title)}</h3>
 							<p>{t(item.copy)}</p>
-						</article>{/if}
-				{/each}
+						</div>
+					</article>{/each}
 			</div>
 		{/if}
 	</div>
@@ -492,69 +517,144 @@
 		paint-order: stroke fill;
 	}
 
+	/* UI guide: icon beside its title and copy, in as many columns as fit. The page scrolls
+	   rather than ever clipping a control (designer feedback 2026-11-26). */
 	.rules-controls {
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 20px;
-		padding: 18px 0;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 10px 16px;
+		padding: 2px 4px 4px;
 	}
 	.rules-controls article {
-		min-width: 0;
-	}
-	.rules-controls h3 {
-		font-size: 16px;
-	}
-	.rules-controls p {
-		font-size: 12px;
-	}
-	.control-art {
-		height: 58px;
-		margin-bottom: 12px;
 		display: flex;
 		align-items: center;
-		justify-content: center;
+		gap: 10px;
+		min-width: 0;
+		text-align: left;
 	}
-	.control-art img {
-		max-width: 90px;
-		max-height: 58px;
-		object-fit: contain;
+	.rules-controls h3 {
+		font-size: 14px;
+		margin: 0 0 2px;
 	}
-	.guide-bonus {
-		position: relative;
+	.rules-controls p {
+		font:
+			500 11.5px/1.22 GatesBody,
+			Arial,
+			sans-serif !important;
+		margin: 0;
+		color: #e7eefa;
+	}
+	.control-copy {
+		min-width: 0;
+	}
+	.control-art {
+		flex: none;
 		display: grid;
 		place-items: center;
-		width: 90px;
+		width: 50px;
 		height: 44px;
 	}
-	.guide-bonus > img {
-		width: 100%;
+	.guide-disc {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35);
 	}
-	.guide-bonus > span {
-		position: absolute;
-		color: white;
-		font:
-			12px GatesCartoon,
-			system-ui;
-		text-transform: uppercase;
-		-webkit-text-stroke: 2px #071e35;
-		paint-order: stroke fill;
+	.guide-disc > img {
+		width: 62%;
+		height: 62%;
+		object-fit: contain;
+	}
+	.guide-disc--spin {
+		width: 46px;
+		height: 46px;
+	}
+	.guide-disc--spin > img {
+		width: 70%;
+		height: 70%;
+	}
+	/* The bar's +, − and menu glyphs are white art; on the guide's white discs they go black,
+	   as the portrait bar's steppers do (pressPlayBar.css .pp-p-step .pp-sign). */
+	.guide-disc > img.guide-sign {
+		width: 42%;
+		height: 42%;
+		filter: brightness(0);
+	}
+	.guide-disc > img.guide-menu {
+		width: 48%;
+		height: 48%;
+		filter: brightness(0);
+	}
+	.guide-disc--icon :global(svg) {
+		width: 26px;
+		height: 26px;
+		color: #000;
+		fill: #000;
+		stroke: currentColor;
+	}
+	.guide-disc--icon :global(.option-svg),
+	.guide-disc--icon :global(svg [fill]) {
+		stroke: none;
+	}
+	.guide-stop {
+		width: 15px;
+		height: 15px;
+		border-radius: 3px;
+		background: #000;
+	}
+	.guide-bonus {
+		display: grid;
+		place-items: center;
+		width: 46px;
+		height: 42px;
+		border-radius: 6px;
+		background: #e96e60;
+		box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35);
+	}
+	.guide-bonus > img {
+		width: 62%;
+		height: 62%;
+		object-fit: contain;
 	}
 	.guide-circle {
 		display: grid;
 		place-items: center;
 		width: 44px;
 		height: 44px;
+		box-sizing: border-box;
 		border: 2px solid #ffdc12;
 		border-radius: 50%;
 		background: #063e91;
 		color: white;
-		font:
-			30px/1 Arial,
-			sans-serif;
 	}
-	.control-art :global(svg) {
-		width: 40px;
-		height: 40px;
+	.guide-circle :global(.rules-arrow) {
+		width: 26px;
+		height: 15px;
+		object-fit: contain;
+	}
+	.guide-circle :global(svg) {
+		width: 22px;
+		height: 22px;
+	}
+	.guide-key {
+		display: grid;
+		place-items: center;
+		width: 50px;
+		height: 28px;
+		box-sizing: border-box;
+		border: 2px solid #fff;
+		border-bottom-width: 4px;
+		border-radius: 7px;
+		color: #fff;
+		font:
+			700 10px GatesBody,
+			Arial,
+			sans-serif;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 	.rules-navigation {
 		position: relative;
@@ -606,9 +706,6 @@
 		.general-cards article:last-child {
 			flex-basis: 100%;
 			max-width: 380px;
-		}
-		.rules-controls {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.rules-page {
 			padding: 8px 4px;
@@ -715,11 +812,15 @@
 	.rules-page {
 		container-type: size;
 	}
+	/* The guide is the one sheet that may outgrow the frame: it scrolls, never clips. */
+	.rules-page[data-rules-page='7'] {
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: #ffdc12 transparent;
+	}
 	.rules-controls {
-		height: 100%;
 		box-sizing: border-box;
-		align-content: center;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		align-content: start;
 	}
 	.rules-page[data-rules-page='2'] {
 		display: flex;
@@ -735,15 +836,22 @@
 		margin: 8px 0 0;
 	}
 	@media (max-width: 650px) {
+		.rules-controls {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 480px) {
+		.rules-controls {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 650px) {
 		.general-cards article,
 		.general-cards article:last-child {
 			width: min(100%, calc((100cqh - 12px) * 320 / 480));
 		}
 		.general-cards article:last-child {
 			aspect-ratio: 320 / 480;
-		}
-		.rules-controls {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 		.rules-heading {
 			min-height: 40px;
@@ -774,8 +882,7 @@
 			min-height: 32px;
 		}
 		.rules-controls {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 6px;
+			gap: 8px 18px;
 		}
 		.native-cards article {
 			padding: 16px 20px;
@@ -849,6 +956,14 @@
 	}
 	.scrollable .rules-controls {
 		grid-auto-rows: auto;
+	}
+	/* A scrolling guide fades out at its foot, so the cut reads as "more below"; the padding lets
+	   the last control scroll clear of the fade. */
+	.rules-page.scrollable[data-rules-page='7'] {
+		mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+	}
+	.scrollable .rules-controls {
+		padding-bottom: 28px;
 	}
 	.scrollable .rules-paytable {
 		min-height: 420px;

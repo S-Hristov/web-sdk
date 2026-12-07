@@ -27,22 +27,6 @@
       "height": 14.3884
     },
     {
-      "path": "bet-plus.svg",
-      "bytes": 4424,
-      "sha256": "016cc66bf8bb629505857743478789facadde913dfa26565095f82a694b0559d",
-      "format": "svg",
-      "width": 51,
-      "height": 51
-    },
-    {
-      "path": "base-background.png",
-      "bytes": 1425635,
-      "sha256": "7bc3ea1022e3e4a9903729fe983825ee4c6681aed50024db93246f36971ef851",
-      "format": "png",
-      "width": 1672,
-      "height": 941
-    },
-    {
       "path": "button-primary.png",
       "bytes": 10402,
       "sha256": "bfe6d6abc28454ba7e2e5935bea6761c2954f4a54103cbe9eabd7b05f362686d",
@@ -75,22 +59,6 @@
       "height": 941
     },
     {
-      "path": "bet-coins.svg",
-      "bytes": 2516,
-      "sha256": "e5143a53f0a432f75cb7ec16e5a30c83d75281ec31db06c91d04e1d28a313a52",
-      "format": "svg",
-      "width": 24,
-      "height": 24
-    },
-    {
-      "path": "speed-fast.svg",
-      "bytes": 3930,
-      "sha256": "5d8a6600e823fc0e92804de774ed411115ff5edb49376401422494cd5d73dcc8",
-      "format": "svg",
-      "width": 51,
-      "height": 51
-    },
-    {
       "path": "button-secondary.png",
       "bytes": 9501,
       "sha256": "f19798a06076d5f144312b61e689b850ad85830cfca52c0c227800ffdab1e219",
@@ -115,36 +83,12 @@
       "height": 1193
     },
     {
-      "path": "reel-frame.png",
-      "bytes": 462057,
-      "sha256": "96342ee888498c06d9fc5cbd239d5a028028c4daa2c47b045bc1b07c225968b0",
-      "format": "png",
-      "width": 1494,
-      "height": 1052
-    },
-    {
       "path": "studio-mark.svg",
       "bytes": 1100,
       "sha256": "42633e0e8a1bd7a63a1e8f15c4f33eae13f852f47a909ef02b06e8f1db22c092",
       "format": "svg",
       "width": 15.9368,
       "height": 28.9997
-    },
-    {
-      "path": "spin.svg",
-      "bytes": 7325,
-      "sha256": "1fc9bc99c2284e23f47c092232d8b1b3e346991cb3887f343c832ece0cf84fbc",
-      "format": "svg",
-      "width": 117,
-      "height": 117
-    },
-    {
-      "path": "hud-panel.png",
-      "bytes": 16967,
-      "sha256": "192bdca92245180457101bc85b0319e7f4548c1b445c5e3ffa0480a0461d16c1",
-      "format": "png",
-      "width": 1024,
-      "height": 73
     },
     {
       "path": "landing-card-frame.png",

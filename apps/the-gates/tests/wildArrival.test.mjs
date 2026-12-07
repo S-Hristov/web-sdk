@@ -31,8 +31,6 @@ test('native Wild can rest/freeze on arrival without requiring a fabricated setu
 	assert.equal(pose.state.getCurrent(0), null);
 	assert.equal(data.width, 280);
 	const board = readFileSync(new URL('../src/game/gpuBoard.ts', import.meta.url), 'utf8');
-	assert.match(
-		board,
-		/tile.name === 'WILD'[\s\S]*?Math.max\(pose.actor.data.width, pose.actor.data.height\)/,
-	);
+	// Restyle: every symbol, the Wild included, is a full card fitted to its cell.
+	assert.match(board, /tile.width \/ SYMBOL_TILE_SIZE.width,\s*tile.height \/ SYMBOL_TILE_SIZE.height/);
 });

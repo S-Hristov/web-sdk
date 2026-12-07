@@ -29,23 +29,24 @@ test('multipliers are localized, finite, zero-safe and preserve sub-cent precisi
 test('summary includes full labeled replay metadata, source-derived amounts and replay-only action', () => {
 	const component = src('components/ReplaySummary.svelte'),
 		game = src('components/Game.svelte');
+	// Stake's Bet Replay reference card (R-15): six values, no event / game / version ids.
 	for (const label of [
+		'BET REPLAY',
 		'MODE',
-		'EVENT',
 		'BASE BET',
-		'TOTAL COST',
 		'COST MULTIPLIER',
+		'TOTAL COST',
 		'PAYOUT MULTIPLIER',
 		'TOTAL WIN',
-		'GAME',
-		'VERSION',
 		'REPLAY DISCLAIMER',
 	])
 		assert.ok(component.includes(`t('${label}')`), label);
+	for (const label of ['EVENT', 'GAME', 'VERSION'])
+		assert.ok(!component.includes(`t('${label}')`), label);
+	assert.doesNotMatch(component, /eventId|gameId/);
 	assert.match(component, /played \? 'PLAY AGAIN' : 'START REPLAY'/);
 	assert.match(component, /installModalFocus\(overlay, \{ close: \(\) => \{\}, locked: true \}\)/);
 	assert.match(component, /FitNumber text=\{win\}/);
-	assert.match(game, /version=\{stateUrlDerived.version\(\)\}/);
 	assert.match(game, /formatWinAmount\(stateBet.currency, gatesStakeDerived.replayWinAmount\(\)\)/);
 	assert.match(game, /replay && !busy/);
 	assert.match(game, /gatesStakeState.replayStartRequested \|\| !gatesStakeState.replaySnapshot/);

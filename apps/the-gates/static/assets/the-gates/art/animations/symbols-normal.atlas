@@ -1,79 +1,29 @@
-../symbols/pharaoh.png
-size: 400,312
+symbol-body-stub.png
+size: 2,2
 filter: Linear,Linear
 pma: false
 GUARDIAN_MASK-art
-  bounds: 0,0,400,312
-
-../symbols/coin.png
-size: 400,312
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 SUN_MEDALLION-art
-  bounds: 0,0,400,312
-
-../symbols/eye.png
-size: 346,270
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 SACRED_EYE-art
-  bounds: 0,0,346,270
-
-../symbols/envelope.png
-size: 315,192
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 RUNE_CHALICE-art
-  bounds: 0,0,315,192
-
-../symbols/orb.png
-size: 400,312
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 CRYSTAL_ORB-art
-  bounds: 0,0,400,312
-
-../symbols/red-gem.png
-size: 309,314
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 RED_GEM-art
-  bounds: 0,0,309,314
-
-../symbols/blue-gem.png
-size: 302,312
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 BLUE_GEM-art
-  bounds: 0,0,302,312
-
-../symbols/green-gem.png
-size: 297,308
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 GREEN_GEM-art
-  bounds: 0,0,297,308
-
-../symbols/purple-gem.png
-size: 305,312
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 PURPLE_GEM-art
-  bounds: 0,0,305,312
-
-../symbols/gold-gem.png
-size: 300,305
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 AMBER_GEM-art
-  bounds: 0,0,300,305
-
-../symbols/key.png
-size: 930,926
-filter: Linear,Linear
-pma: false
+  bounds: 0,0,2,2
 KEY-art
-  bounds: 215,252,500,431
+  bounds: 0,0,2,2
 
 ../../portals/normal-portal-layers-v1.png
 size: 1774,887

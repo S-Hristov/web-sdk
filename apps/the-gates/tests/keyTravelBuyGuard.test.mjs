@@ -81,7 +81,9 @@ test('card, caption, selection guard and final confirmation share affordability;
 		confirm.indexOf('!affordableMode(selected)') <
 			confirm.indexOf('stateBet.activeBetModeKey = next'),
 	);
-	assert.match(game, /disabled=\{!availableMode\(key as Mode\)\}/);
+	assert.match(game, /available=\{availableMode\}/);
+	const menu = source('components/BuyMenu.svelte');
+	assert.equal((menu.match(/disabled=\{!available\(card\.key\)\}/g) ?? []).length, 2);
 	assert.match(game, /disabled=\{!affordableMode\(selected\)\}/);
 	assert.doesNotMatch(game, /mode !== key|selectedCost > stateBet.balanceAmount/);
 });

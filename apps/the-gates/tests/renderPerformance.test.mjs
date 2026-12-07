@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import {
 	TextureAtlas,
 	FakeTexture,
@@ -151,10 +151,11 @@ test('larger win view contains every tier horn and crown through full entrance/i
 });
 test('win popup freezes covered board actors; coins share the GPU stage; only developer previews show diagnostics', () => {
 	const source = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
-	assert.match(source('components/Symbol.svelte'), /reduced=\{!animated \|\| !!runtime.overlay\}/);
+	// Restyle: menu/paytable symbols are static tiles, so nothing animates under an overlay.
+	assert.doesNotMatch(source('components/Symbol.svelte'), /<SpineArt/);
 	assert.match(source('components/WinCoins.svelte'), /engine.register/);
 	assert.match(source('components/WinCoins.svelte'), /priority: 10/);
-	assert.match(source('components/SpineArt.svelte'), /priority: 20/);
+	assert.equal(existsSync(new URL('../src/components/SpineArt.svelte', import.meta.url)), false);
 	assert.doesNotMatch(source('components/WinCoins.svelte'), /requestAnimationFrame/);
 	assert.match(
 		source('components/Game.svelte'),

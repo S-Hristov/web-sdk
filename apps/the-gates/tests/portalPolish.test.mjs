@@ -135,15 +135,8 @@ test('rainbow Wild has a valid native rig, tight count-first reward and cluster-
 			);
 		}
 	}
-	const provenance = JSON.parse(readFileSync(new URL('provenance.json', root), 'utf8'));
-	assert.equal(
-		createHash('sha256')
-			.update(readFileSync(new URL('flower.png', root)))
-			.digest('hex'),
-		provenance.sha256,
-	);
 	const gate = source('components/TempleGate.svelte');
-	assert.match(gate, /wild.view.position.set\(46, 0\)/);
+	assert.match(gate, /wild.position.set\(46, 0\)/);
 	assert.match(gate, /label.x = sticky \? -53 : 0/);
 	const wins = [
 		{ symbol: 'RED_GEM', positions: [{ reel: 1, row: 2 }] },
@@ -160,8 +153,7 @@ test('Chance displays doubled cost; the underlying base bet is untouched', () =>
 		assert.equal(hudBetAmount(bet, 'FEATURE'), bet * 20);
 		assert.equal(hudBetAmount(bet, 'BASE'), bet);
 	}
-	assert.match(
-		source('components/Game.svelte'),
-		/class:feature-cost=\{mode === 'FEATURE' \|\| mode === 'CHANCE'\}/,
-	);
+	const game = source('components/Game.svelte');
+	assert.match(game, /const featureActive = \$derived\(mode === 'CHANCE' \|\| mode === 'FEATURE'\)/);
+	assert.match(game, /class:feature-cost=\{kind === 'bet' && featureActive\}/);
 });

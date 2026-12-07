@@ -24,7 +24,7 @@ test('summary uses capped authoritative amount, never a projected uncapped win',
 });
 test('Wild background shares raised cell order while amount layer remains above it', () => {
 	const board = readFileSync(new URL('../src/game/gpuBoard.ts', import.meta.url), 'utf8');
-	assert.match(board, /tile.root.zIndex = name === 'KEY' \|\| name === 'WILD' \? 10 : 0/);
+	assert.match(board, /tile.root.zIndex = tile.name === 'KEY' \|\| tile.name === 'WILD' \? 10 : 0/);
 	assert.match(board, /root.addChild\(background, field, mask, frame, keyLayer, payouts\)/);
 });
 

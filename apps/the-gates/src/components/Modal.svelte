@@ -4,6 +4,7 @@
 	import { t } from '../i18n';
 	import { UI_ART_ROOT } from '../game/art';
 	import { installModalFocus } from '../game/modalFocus';
+	import { backdropIn, backdropOut, panelIn, panelOut } from '../game/dialogMotion';
 	let {
 		title,
 		close,
@@ -43,6 +44,8 @@
 	aria-label={title}
 	tabindex="-1"
 	data-pixi-overlay
+	in:backdropIn
+	out:backdropOut
 >
 	{#if !locked}<button
 			class="modal-screen-close icon-button"
@@ -50,6 +53,8 @@
 			onclick={close}><Icon name="close" /></button
 		>{/if}
 	<div
+		in:panelIn
+		out:panelOut
 		class="cartoon-modal"
 		class:asset-confirm={framed}
 		class:autoplay-sheet={autoplay}

@@ -123,11 +123,11 @@ test('rules match published v8 extensions and cover current controls', () => {
 test('Wild reward shows native symbol/count, then one native symbol per actual target', () => {
 	const gate = read('../src/components/TempleGate.svelte'),
 		flight = read('../src/game/gpuRewardFlight.ts');
-	assert.match(gate, /loadRig\('WILD', 'symbols'\)/);
+	assert.match(gate, /loadAssetImage\(SYMBOL_TILES.WILD\)/);
 	assert.match(gate, /reward.positions.length/);
-	assert.match(gate, /award.addChild\(wild.view\)/);
+	assert.match(gate, /award.addChild\(wild\)/);
 	assert.match(flight, /deliveryTargets\(delivery\).map/);
-	assert.match(flight, /engine.pose\(wildData\)/);
+	assert.match(flight, /new Sprite\(wildTexture\)/);
 	assert.doesNotMatch(flight, /\? 'WILD' : text/);
 });
 

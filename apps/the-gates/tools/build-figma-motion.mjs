@@ -23,6 +23,20 @@ function source(file) {
  used.set(file, { path: file, sha256: sha, nodeId: a.nodeId ?? null });
  return a;
 }
+/** Restyle 2026-12-07: symbols draw their own tiles (src/game/gpuClusterSymbols.ts); the rig only
+ * drives motion. Its body boxes keep the retired bitmaps' measured sizes so motion is unchanged. */
+const SYMBOL_BOXES = {
+ pharaoh:{width:400,height:312,alphaBounds:[44,8,360,305]}, coin:{width:400,height:312,alphaBounds:[52,12,349,305]},
+ eye:{width:346,height:270,alphaBounds:[0,0,346,269]}, ankh:{width:468,height:379,alphaBounds:[5,5,463,374]},
+ orb:{width:400,height:312,alphaBounds:[55,13,345,303]}, 'red-gem':{width:309,height:314,alphaBounds:[0,0,309,314]},
+ 'blue-gem':{width:302,height:312,alphaBounds:[0,0,302,312]}, 'green-gem':{width:297,height:308,alphaBounds:[0,0,297,308]},
+ 'purple-gem':{width:305,height:312,alphaBounds:[0,0,305,312]}, 'gold-gem':{width:300,height:305,alphaBounds:[0,0,300,305]},
+ key:{width:930,height:926,alphaBounds:[56,29,848,889]},
+};
+const STUB_PAGE = 'symbol-body-stub.png\nsize: 2,2\nfilter: Linear,Linear\npma: false\n';
+function symbolAtlas(regions) {
+ return STUB_PAGE + regions.map((region) => `${region}\n  bounds: 0,0,2,2\n`).join('') + '\n';
+}
 function atlas(entries) {
  return entries.map(([region, file]) => {
   const a = source(file);
@@ -35,7 +49,7 @@ function rig(width, height) {
 }
 function bone(r, name, parent = 'root', x = 0, y = 0) { r.bones.push({ name, parent, x, y }); }
 function part(r, name, file, width, x = 0, y = 0, parent = 'root') {
- const original = source(file); const a = file === 'symbols/key.png' ? {...original,width:113,height:95} : original; bone(r, name, parent, x, y);
+ const a = typeof file === 'string' ? source(file) : file; bone(r, name, parent, x, y);
  r.slots.push({ name, bone: name, attachment: name });
  r.skins[0].attachments[name] = { [name]: { path: name, width, height: width*a.height/a.width } };
 }
@@ -47,7 +61,7 @@ const sway = (duration, angle) => rotate([[0,0],[duration*.25,angle],[duration*.
 const breathe = (duration, amount) => scale([[0,1],[duration*.5,amount],[duration,1]]);
 const symbols = {
  GUARDIAN_MASK: 'pharaoh', SUN_MEDALLION: 'coin', SACRED_EYE: 'eye',
- RUNE_CHALICE: 'envelope', CRYSTAL_ORB: 'orb', RED_GEM: 'red-gem',
+ RUNE_CHALICE: 'ankh', CRYSTAL_ORB: 'orb', RED_GEM: 'red-gem',
  BLUE_GEM: 'blue-gem', GREEN_GEM: 'green-gem', PURPLE_GEM: 'purple-gem',
  AMBER_GEM: 'gold-gem', KEY: 'key',
 };
@@ -61,13 +75,13 @@ const portalVariants=Object.fromEntries(['normal','super','hidden'].map(tier=>{
 const portalSource=portalVariants.normal;
 function portalAtlasFor(a){return `../../portals/${a.path}\nsize: ${a.width},${a.height}\nfilter: Linear,Linear\npma: false\n`+Object.entries(a.regions).map(([name,box])=>`${name}\n  bounds: ${box.join(',')}\n`).join('')+'\n';}
 for (const [name, file] of Object.entries(symbols)) {
- const png = `symbols/${file}.png`, original = source(png), a = name === 'KEY' ? {...original,width:113,height:95,alphaBounds:[0,0,113,95]} : original, r = rig(240,240);
+ const original = SYMBOL_BOXES[file], a = name === 'KEY' ? {...original,width:113,height:95,alphaBounds:[0,0,113,95]} : original, r = rig(240,240);
  const fit=144/Math.max(a.width,a.height);
  const floorY=(a.height/2-(a.alphaBounds?.[3]??a.height))*fit;
  bone(r, 'impact', 'root', 0, floorY);
  const width = a.width*fit;
- part(r, 'body', png, width, 0, -floorY, 'impact');
- symbolEntries.push([`${name}-art`, png]);
+ part(r, 'body', a, width, 0, -floorY, 'impact');
+ symbolEntries.push(`${name}-art`);
  r.skins[0].attachments.body.body.path = `${name}-art`;
  // Spine scale keys multiply setup scale: keep setup at 1; hidden slots hide portal.
  bone(r,'portal-root','root',0,-14);
@@ -106,9 +120,7 @@ for (const [name, file] of Object.entries(symbols)) {
  r.animations.remove = portalRemovalTracks(`authored:${name}`);
  write(`${name}.json`,r);
 }
-const portalAtlas=portalAtlasFor(portalSource);
-write('symbols.atlas',atlas(symbolEntries)+portalAtlas);
-for(const [tier,a] of Object.entries(portalVariants))write(`symbols-${tier}.atlas`,atlas(symbolEntries)+portalAtlasFor(a));
+for(const [tier,a] of Object.entries(portalVariants))write(`symbols-${tier}.atlas`,symbolAtlas(symbolEntries)+portalAtlasFor(a));
 const winManifest = [];
 const sideFor = { sweet:[1,2], wild:[2,1], epic:[2,1], mythic:[1,2], legendary:[1,2] };
 // Letter contact points in the unmodified title bitmap, not viewport coordinates.
@@ -202,7 +214,7 @@ for(const tier of ['normal','super','hidden']){
 }
 write('manifest.json',{
  version:1,spine:'4.2.74',status:'Standalone motion authoring; NOT integrated with game or final Figma layout',
- symbols:Object.keys(symbols).map(name=>({name,atlas:'symbols',singleBitmap:true})),wins:winManifest,bonuses,gates,
+ symbols:Object.keys(symbols).map(name=>({name,atlas:'symbols-normal',singleBitmap:true})),wins:winManifest,bonuses,gates,
  gateCycle:{...GATE_CYCLE,rewardHoldMs:750,impactShake:'stage bone only; runtime camera wiring pending',sequence:'slide in → crash + little shake → slide open + reward spins/grows out → upright readable reward → reward removed → portal closes',source:'intact native leaf used twice; right side mirrored, never clipped reference-only leaves'},
  gateSparks:{count:GATE_SPARK_COUNT,centralFlash:true,source:sparkSource.path,sha256:sparkSource.sha256,emission:'eventId-seeded launch from seam at collision only; all gone before reopening'},
  landing:{scaleX:1.28,scaleY:.68,reboundX:.9,reboundY:1.13,pivot:'visible alpha floor',durationMs:120},

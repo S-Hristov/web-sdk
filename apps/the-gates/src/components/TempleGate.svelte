@@ -3,14 +3,15 @@
 	import { applyPortalClose, drawPortalClose } from '../game/portalCloseVfx';
 	import { playGameSound } from '../game/audio';
 	import { untrack } from 'svelte';
-	import { Container, Text, Matrix, Graphics } from 'pixi.js';
+	import { Container, Text, Matrix, Graphics, Sprite } from 'pixi.js';
 	import { createRewardFlight } from '../game/gpuRewardFlight';
 	import { rewardVisual, rewardMotion } from '../game/rewardVisual';
 	import { drawRewardBadge } from '../game/gpuRewardBadge';
 	import { REWARD_FLIGHT_START_MS } from '../game/rewardDelivery';
 	import { dingRewardArrival } from '../game/rewardAudio';
 	import { runtime, arriveGateReward } from '../game/playback.svelte';
-	import { MOTION_ROOT, PORTRAIT_ART_ROOT, BASE_GATE_ROOT, artTier } from '../game/art';
+	import { MOTION_ROOT, PORTRAIT_ART_ROOT, BASE_GATE_ROOT, artTier, SYMBOL_TILES } from '../game/art';
+	import { loadAssetImage } from '../game/imageAssets';
 	import { loadRig } from '../game/spine';
 	import { useGpu } from '../game/gpuContext';
 	import { gateCycleTracks, GATE_CYCLE } from '../game/gateAnimation';
@@ -47,9 +48,9 @@
 						: MOTION_ROOT,
 				{ cycle: gateCycleTracks(event) },
 			),
-			loadRig('WILD', 'symbols'),
+			loadAssetImage(SYMBOL_TILES.WILD),
 		])
-			.then(([data, wildData]) => {
+			.then(([data, wildImage]) => {
 				if (dead) return;
 				const pose = engine.pose(data),
 					root = new Container(),
@@ -68,12 +69,14 @@
 				label.anchor.set(0.5);
 				const badge = new Graphics();
 				award.addChild(badge, label);
-				const wild = engine.pose(wildData);
-				wild.begin();
-				wild.actor.sample('idle', 0);
-				wild.view.position.set(46, 0);
-				wild.view.scale.set(0.42, -0.42);
-				award.addChild(wild.view);
+				// Sticky Wild award: the restyle's Wild tile (Figma 11751:23542).
+				const wildTexture = engine.texture(wildImage),
+					wild = new Sprite(wildTexture);
+				wild.anchor.set(0.5);
+				wild.width = 118;
+				wild.height = (118 * 180) / 220;
+				wild.position.set(46, 0);
+				award.addChild(wild);
 				const flight = createRewardFlight(
 					engine,
 					root,
@@ -81,7 +84,7 @@
 						if (arriveGateReward(id, index))
 							dingRewardArrival(index, runtime.rewardDelivery?.reward.kind);
 					},
-					wildData,
+					wildTexture,
 				);
 				destroyFlight = () => flight.destroy();
 				const closeFx = new Graphics();
@@ -174,7 +177,7 @@
 						const bone = pose.actor.skeleton.findBone('reward'),
 							slot = pose.actor.skeleton.findSlot('reward');
 						const sticky = state.delivery?.reward.kind === 'stickyWild';
-						wild.view.visible = sticky;
+						wild.visible = sticky;
 						const rewardLabel = sticky
 							? `${state.delivery!.reward.kind === 'stickyWild' ? state.delivery!.reward.positions.length : 0}×`
 							: state.text;

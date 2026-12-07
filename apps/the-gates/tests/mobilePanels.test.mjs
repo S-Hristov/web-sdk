@@ -48,14 +48,9 @@ test('portrait fit includes the enlarged header and controls at supported viewpo
 		css,
 		/\.figma-layout.portrait \.board-area\s*\{[^}]*top: var\(--portrait-board-top\)/,
 	);
-	assert.match(
-		css,
-		/\.figma-layout.portrait \.hud-button-rail\s*\{[^}]*top: var\(--portrait-hud-top\)/,
-	);
-	assert.match(
-		css,
-		/\.figma-layout.portrait \.hud-metrics > div\s*\{[^}]*top: var\(--portrait-metrics-top\)/,
-	);
+	const bar = readFileSync(new URL('../src/pressPlayBar.css', import.meta.url), 'utf8');
+	assert.match(bar, /\.figma-layout \.pp-p-row \{[^}]*top: var\(--portrait-hud-top\)/);
+	assert.match(bar, /\.figma-layout \.pp-p-stats \{[^}]*top: var\(--portrait-metrics-top\)/);
 	assert.match(game, /--portrait-hud-top:\$\{PORTRAIT_LAYOUT.hudTop\}px/);
 	assert.match(game, /--portrait-metrics-top:\$\{PORTRAIT_LAYOUT.metricsTop\}px/);
 	assert.match(css, /left: 112px;\s*top: 12px;/);
@@ -76,8 +71,8 @@ test('landscape bonus rail fits four framed cards above the bet selector without
 	assert.ok(base.tumbles.y < 99 && base.multiplier.y < 185);
 	assert.ok(bottom(base.multiplier) < 269);
 	const panels = src('game/gpuPanels.ts');
-	assert.match(panels, /titleSize = portrait \? 11 : compact \? \(short \? 10 : 11\) : 20/);
-	assert.match(panels, /portrait \? 17 : compact \? \(short \? 16 : 21\) : 30/);
+	assert.match(panels, /titleSize = portrait \? 11 : compact \? \(short \? 9 : 11\) : 20/);
+	assert.match(panels, /valueSize = portrait \? 17 : compact \? \(short \? 14 : 21\) : 30/);
 });
 test('all four stat cards use ornate frames only on desktop; no Remaining label at any size', () => {
 	const panels = src('game/gpuPanels.ts');
@@ -94,13 +89,12 @@ test('all four stat cards use ornate frames only on desktop; no Remaining label 
 	assert.match(frame, /frame.visible = !mobile/);
 	assert.match(frame, /fill: mobileGold/);
 	assert.match(panels, /new NineSliceSprite/);
-	assert.match(panels, /stat-panels\/stat-frame.png/);
-	assert.match(panels, /stat-panels\/tumble-gem.png/);
+	assert.match(panels, /loadAssetImage\(STAT_PANEL\), loadAssetImage\(PIP_ON\), loadAssetImage\(PIP_OFF\)/);
 	assert.doesNotMatch(panels, /String\(i \+ 1\)/);
 	assert.doesNotMatch(src('components/ScenePanels.svelte'), /REMAINING/);
 	const desktop = statPanelLayout(1200, 583, true);
-	assert.deepEqual(desktop.freeSpins, { x: 1000, y: 170, width: 175, height: 115 });
-	assert.deepEqual(desktop.totalWin, { x: 1000, y: 292, width: 175, height: 115 });
+	assert.deepEqual(desktop.freeSpins, { x: 1000, y: 118, width: 175, height: 115 });
+	assert.deepEqual(desktop.totalWin, { x: 1000, y: 240, width: 175, height: 115 });
 });
 
 test('base, Chance and Feature gate metadata cannot reveal bonus-only cards', async () => {

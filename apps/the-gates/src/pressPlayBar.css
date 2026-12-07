@@ -1,0 +1,781 @@
+/* ===== Press Play bar (2026-11-26) ==========================================================
+   The studio bottom bar Blob Split, Forest Gang, Theme Park, McSchmutzo, Veggie Salad and both
+   magnetics wear, in THE GATES' own colours (Figma THE-GATES Slot 11591:94731): a black 50% plate,
+   white round buttons with black rims and black glyphs, a white spin disc, the coral Press Play
+   square as BONUS, white labels over white amounts.
+
+   Everything is in the .figma-layout stage's own px (1200 x 680 desktop, 800 x 360 phone landscape,
+   360 x 628 portrait — the stage is zoomed to the window as a whole), so the numbers below are the
+   design's, measured off its 1200-wide frame. Markup: the <footer class="pp-deck"> in Game.svelte.
+   Loaded after figma.css; every selector is pp- prefixed, so none of the old HUD rules reach it. */
+
+.figma-layout .pp-deck {
+	--pp-fill: rgb(0 0 0 / 0.5);
+	--pp-hover: #fff1ee;
+	--pp-accent: #e96e60;
+	--pp-label: #fff;
+	position: absolute;
+	inset: 0;
+	z-index: 6;
+	pointer-events: none;
+	font-family: GatesBar, GatesBody, sans-serif;
+	font-weight: 700;
+	color: #fff;
+}
+.figma-layout .pp-deck :is(button, .pp-stat, .pp-menu-popup) {
+	pointer-events: auto;
+}
+.figma-layout .pp-deck button {
+	-webkit-tap-highlight-color: transparent;
+	font: inherit;
+	color: inherit;
+}
+.figma-layout .pp-deck img {
+	display: block;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+/* The deck drops in beneath the falling board on entry (keyframes in figma.css); reduced motion
+   fades it instead. */
+.figma-layout.entry-leaving .pp-deck {
+	animation: gates-hud-arrive 650ms cubic-bezier(0.2, 0.8, 0.2, 1.03) 370ms both;
+}
+.figma-temple.reduced .figma-layout.entry-leaving .pp-deck {
+	animation: gates-hud-fade 140ms linear both;
+}
+
+/* -- buttons, every layout ---------------------------------------------------------------- */
+.figma-layout .pp-btn {
+	position: relative;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	transition:
+		scale 0.12s ease,
+		background-color 0.15s ease;
+}
+/* Phones: every control's hit area is at least 44 CSS px, whatever the stage zoom (the stage is
+   scaled as a whole, so 44 screen px is 44 / --stage-scale stage px). */
+.figma-layout:is(.portrait, .compact) .pp-deck :is(.pp-btn, .pp-bonus, .pp-spin)::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: max(100%, calc(44px / var(--stage-scale, 1)));
+	height: max(100%, calc(44px / var(--stage-scale, 1)));
+	translate: -50% -50%;
+}
+
+/* Disabled: like every control here, darkened by figma.css (`.figma-layout button:disabled`) with
+   its artwork kept opaque, and style.css's not-allowed cursor. */
+/* White discs with a black rim and a black glyph (turbo, auto, portrait ±). */
+.figma-layout .pp-round {
+	border: 2.75px solid #000;
+	border-radius: 50%;
+	background: #fff;
+}
+.figma-layout .pp-round:not(:disabled):hover {
+	background: var(--pp-hover);
+}
+.figma-layout .pp-round:not(:disabled):active {
+	scale: 0.93;
+}
+/* Turbo (either speed-up) goes the accent, and stays it under the pointer so a phone tap, which
+   leaves :hover latched, never reads as "off". */
+.figma-layout .pp-round.is-on,
+.figma-layout .pp-round.is-on:not(:disabled):hover {
+	background: var(--pp-accent);
+}
+.figma-layout .pp-glyph--turbo {
+	width: auto;
+	height: 57%;
+}
+.figma-layout .pp-glyph--auto {
+	width: 62.5%;
+	height: auto;
+}
+
+/* Menu: bare white bars; open = a white disc with a black X. */
+.figma-layout .pp-menu {
+	width: 100%;
+	height: 100%;
+}
+.figma-layout .pp-menu:not(:disabled):hover {
+	scale: 1.06;
+}
+.figma-layout .pp-menu-bars {
+	width: 100%;
+	height: auto;
+}
+.figma-layout .pp-menu--open {
+	aspect-ratio: 1;
+	width: auto;
+	border: 2.75px solid #000;
+	border-radius: 50%;
+	background: #fff;
+}
+.figma-layout .pp-close-x {
+	position: relative;
+	width: 42%;
+	height: 42%;
+}
+.figma-layout .pp-close-x::before,
+.figma-layout .pp-close-x::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 130%;
+	height: 2.5px;
+	border-radius: 2px;
+	background: #000;
+	transform: translate(-50%, -50%) rotate(45deg);
+}
+.figma-layout .pp-close-x::after {
+	transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* The SOUND / MUSIC / INFO popover, on the bar's black. A transparent backdrop closes it. */
+.figma-layout .pp-menu-backdrop {
+	position: fixed;
+	inset: -100vmax;
+	z-index: 1;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: default;
+}
+.figma-layout .pp-menu-popup {
+	position: absolute;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	box-sizing: border-box;
+	padding: 12px 18px 12px 14px;
+	border-radius: 12px;
+	background: rgb(0 0 0 / 0.8);
+	white-space: nowrap;
+}
+.figma-layout .pp-menu-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.figma-layout .pp-menu-row + .pp-menu-row {
+	border-top: 1px solid rgb(255 255 255 / 0.18);
+	padding-top: 10px;
+}
+.figma-layout .pp-menu-icon {
+	display: grid;
+	place-items: center;
+	/* Same disc as the open menu button it stacks over (40px). */
+	width: 40px;
+	height: 40px;
+	box-sizing: border-box;
+	border: 2px solid #000;
+	border-radius: 50%;
+	background: #fff;
+}
+.figma-layout .pp-menu-icon :is(svg) {
+	width: 60%;
+	height: 60%;
+	fill: #000;
+	stroke: none;
+}
+/* Off = crossed out, the game's convention: a black bar with a white keyline across the disc. */
+.figma-layout .pp-menu-icon {
+	position: relative;
+}
+.figma-layout .pp-menu-icon.is-off::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 38px;
+	height: 5px;
+	box-sizing: border-box;
+	border: 1.5px solid #fff;
+	border-radius: 3px;
+	background: #000;
+	transform: translate(-50%, -50%) rotate(-45deg);
+}
+.figma-layout .pp-menu-label {
+	font-size: 13px;
+	letter-spacing: 0.06em;
+	color: #fff;
+}
+.figma-layout .pp-menu-row:hover .pp-menu-label {
+	color: var(--pp-accent);
+}
+.figma-layout .pp-menu-row:hover .pp-menu-icon {
+	box-shadow: 0 0 0 2px var(--pp-accent);
+}
+
+/* Spin: a white disc with a black rim and Blob's black double arrow; STOP is a black square over
+   the faded arrows, autoplay its remaining count. The arrow is absolutely centred (translate, not
+   transform, so the hover scale still applies). */
+.figma-layout .pp-spin {
+	position: relative;
+	box-sizing: border-box;
+	padding: 0;
+	margin: 0;
+	border: 4px solid #000;
+	border-radius: 50%;
+	background: #fff;
+	cursor: pointer;
+	transition:
+		scale 0.12s ease,
+		background-color 0.15s ease;
+}
+.figma-layout .pp-spin:not(:disabled):hover {
+	background: var(--pp-hover);
+}
+.figma-layout .pp-spin:not(:disabled):active {
+	scale: 0.96;
+}
+.figma-layout .pp-spin-icon {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	translate: -50% -50%;
+	width: auto;
+	height: 79.5%;
+	transition: opacity 0.15s ease;
+}
+.figma-layout .pp-spin--stop .pp-spin-icon {
+	opacity: 0.25;
+}
+.figma-layout .pp-spin-stop {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	translate: -50% -50%;
+	width: 26%;
+	height: 26%;
+	border-radius: 12%;
+	background: #000;
+}
+.figma-layout .pp-spin-count {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	translate: -50% -50%;
+	display: grid;
+	place-items: center;
+	width: 52%;
+	height: 52%;
+	border-radius: 50%;
+	background: #fff;
+	color: #000;
+	font-size: calc(0.27em * var(--count-scale, 1));
+	line-height: 1;
+}
+
+/* BONUS: the coral Press Play square, a black rim inset in it, the tilted mark. */
+.figma-layout .pp-bonus {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 8.8%;
+	background: var(--pp-accent);
+	cursor: pointer;
+	container-type: inline-size;
+	aspect-ratio: 113 / 102;
+	height: auto;
+	transition: scale 0.12s ease;
+}
+.figma-layout .pp-bonus[hidden] {
+	display: none;
+}
+.figma-layout .pp-bonus::before {
+	content: '';
+	position: absolute;
+	inset: 3.6%;
+	border: max(1.5px, 2.9cqw) solid #000;
+	border-radius: 6%;
+	pointer-events: none;
+}
+.figma-layout .pp-bonus-mark {
+	position: absolute;
+	left: 54%;
+	top: 3%;
+	translate: -50% 0;
+	width: auto;
+	height: 83%;
+	pointer-events: none;
+	transition: rotate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.figma-layout .pp-bonus:not(:disabled):hover .pp-bonus-mark {
+	rotate: -6deg;
+}
+.figma-layout .pp-bonus:not(:disabled):active {
+	scale: 0.95;
+}
+/* A bet mode on (CHANCE / FEATURE): the square glows and a DEACTIVATE tag hangs off its foot. */
+.figma-layout .pp-bonus.is-active {
+	box-shadow:
+		0 0 0 3px #fff,
+		0 0 16px rgb(255 255 255 / 0.6);
+}
+.figma-layout .pp-bonus-tag {
+	position: absolute;
+	left: 50%;
+	bottom: 0;
+	translate: -50% 45%;
+	padding: 0.25em 0.7em 0.15em;
+	border-radius: 0.7em;
+	background: #000;
+	color: #fff;
+	font-size: max(7px, 10cqw);
+	line-height: 1.25;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* Chevrons (bet up / down): bare white arrows. */
+.figma-layout .pp-chev:not(:disabled):hover {
+	scale: 1.12;
+}
+.figma-layout .pp-chevron {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.figma-layout .pp-chevron--down {
+	rotate: 180deg;
+}
+
+/* Readouts: a white letter-spaced label over a white amount. Every box has a FIXED width and
+   FitNumber steps a long amount's type down to it, so a count-up never re-lays the bar. */
+.figma-layout .pp-stat {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	min-width: 0;
+	pointer-events: none;
+}
+.figma-layout .pp-label {
+	display: block;
+	font-weight: 600;
+	color: var(--pp-label);
+	font-size: 9px;
+	line-height: 11px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.figma-layout .pp-value {
+	display: block;
+	/* FitNumber sizes against this box's width: in a centred / right-aligned column it must still
+	   span the column, or it collapses to the text and the amount shrinks to nothing. */
+	align-self: stretch;
+	min-width: 0;
+	font-weight: 700;
+	line-height: 1;
+	white-space: nowrap;
+}
+.figma-layout .pp-stat.feature-cost .pp-value {
+	color: #ffd84a;
+}
+
+/* -- desktop + tablet: the design's bar 1:1 in the 1200 x 680 stage ----------------------------
+   Measured off the frame, from the square's top-left: square 113 x 102 at (0, 8), plate 827 x 81
+   at (124, 20), menu bars 44 x 38 at (146, 42), BALANCE at 214, WIN at 365, BET centred on 654,
+   chevrons centred on 723 at 42 / 74.5, the 113 disc at 760, auto over turbo (47) at 884. The group
+   sits centred under the board (x 596), its disc's foot 6 above the stage's. */
+.figma-layout .pp-bar {
+	position: absolute;
+	left: 122px;
+	top: 560px;
+	width: 951px;
+	height: 114px;
+}
+.figma-layout .pp-bar > * {
+	position: absolute;
+}
+.figma-layout .pp-plate {
+	left: 124px;
+	top: 20px;
+	width: 827px;
+	height: 81px;
+	border-radius: 10px;
+	background: var(--pp-fill);
+}
+.figma-layout .pp-d-bonus {
+	left: 0;
+	top: 8px;
+	width: 113px;
+}
+.figma-layout .pp-d-menu {
+	left: 146px;
+	top: 42px;
+	width: 44px;
+	height: 38px;
+	display: grid;
+	place-items: center;
+}
+.figma-layout .pp-d-menu .pp-menu--open {
+	width: 40px;
+	height: 40px;
+}
+/* Attached to the bar: sits on the plate's top edge (plate y 20, menu y 42), starts at its
+   left edge (plate x 124, menu x 146), and stacks its icons straight over the menu button. */
+.figma-layout .pp-d-menu .pp-menu-popup {
+	left: -22px;
+	bottom: calc(100% + 22px);
+	padding-left: 24px;
+	border-radius: 10px 10px 0 0;
+}
+.figma-layout .pp-bar .pp-stat {
+	top: 38px;
+	gap: 5px;
+}
+.figma-layout .pp-bar .pp-value {
+	font-size: 24px;
+}
+.figma-layout .pp-d-balance {
+	left: 214px;
+	width: 140px;
+}
+.figma-layout .pp-d-win {
+	left: 365px;
+	width: 190px;
+}
+.figma-layout .pp-d-bet {
+	left: 594px;
+	width: 120px;
+	align-items: center;
+	text-align: center;
+}
+.figma-layout .pp-d-bet .pp-label {
+	/* letter-spacing trails the last letter; pull it back so the word sits centred */
+	margin-right: -0.2em;
+}
+.figma-layout .pp-d-up,
+.figma-layout .pp-d-down {
+	left: 706px;
+	width: 34px;
+	height: 19px;
+}
+.figma-layout .pp-d-up {
+	top: 32.5px;
+}
+.figma-layout .pp-d-down {
+	top: 65px;
+}
+.figma-layout .pp-d-spin {
+	left: 760px;
+	top: 0;
+	width: 113px;
+	height: 113px;
+	font-size: 113px;
+}
+.figma-layout .pp-d-auto,
+.figma-layout .pp-d-turbo {
+	left: 884px;
+	width: 47px;
+	height: 47px;
+}
+.figma-layout .pp-d-auto {
+	top: 18px;
+}
+.figma-layout .pp-d-turbo {
+	top: 64px;
+}
+
+/* -- phone landscape: Blob Split's rail (its Figma 11318:45947 is drawn in the same 800 x 360) --
+   Rail 65 x 285 with its right edge at 786.5 — menu, turbo, an 84 disc overhanging both sides,
+   auto. Left of it, 14 apart, a 46-wide column: the bet stepper (137, bare chevrons around the
+   amount) over the Press Play square. BALANCE over WIN bottom-left. One foot line 8 above the
+   stage's (Blob's is 40): this game's bonus stat cards run down to y 262 on the left, so the two
+   readouts (88 tall together) need the room. */
+.figma-layout .pp-deck--landscape {
+	--pp-fill: rgb(0 0 0 / 0.6);
+}
+.figma-layout .pp-l-rail {
+	position: absolute;
+	right: 13.5px;
+	bottom: 8px;
+	width: 65px;
+	height: 285px;
+	box-sizing: border-box;
+	padding: 18px 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	border-radius: 10px;
+	background: var(--pp-fill);
+}
+.figma-layout .pp-l-menu {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 34px;
+}
+.figma-layout .pp-l-menu .pp-menu--open {
+	width: 40px;
+	height: 40px;
+}
+/* The popover opens left of the stepper column, not over it. */
+.figma-layout .pp-l-menu .pp-menu-popup {
+	top: 0;
+	right: calc(100% + 82px);
+}
+.figma-layout .pp-l-round {
+	width: 42px;
+	height: 42px;
+	border-width: 2.5px;
+}
+.figma-layout .pp-l-spin {
+	flex: none;
+	width: 84px;
+	height: 84px;
+	margin: 0 -9.5px;
+	border-width: 3.5px;
+	font-size: 84px;
+}
+.figma-layout .pp-l-side {
+	position: absolute;
+	right: 92.5px;
+	bottom: 8px;
+	width: 46px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.figma-layout .pp-l-bet {
+	height: 137px;
+	box-sizing: border-box;
+	padding: 8px 3px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	border-radius: 8px;
+	background: var(--pp-fill);
+}
+.figma-layout .pp-l-chev {
+	width: 32px;
+	height: 19px;
+}
+.figma-layout .pp-l-bet-val {
+	width: 100%;
+	text-align: center;
+}
+.figma-layout .pp-l-bet-val .pp-label {
+	display: none;
+}
+.figma-layout .pp-l-bet-val .pp-value {
+	font-size: 15px;
+}
+.figma-layout .pp-l-bonus {
+	width: 100%;
+}
+.figma-layout .pp-l-stats {
+	position: absolute;
+	left: 14px;
+	bottom: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.figma-layout .pp-l-box {
+	width: 120px;
+	height: 41px;
+	justify-content: center;
+	gap: 2px;
+	padding: 0 11px;
+	border-radius: 8px;
+	background: rgb(0 0 0 / 0.5);
+}
+.figma-layout .pp-l-box .pp-value {
+	font-size: 16px;
+	line-height: 1.1;
+}
+
+/* -- portrait: the game's own two rows (PORTRAIT_LAYOUT hudTop / metricsTop), in the bar's look --
+   Row 1: a plate holding menu, BONUS, the overhanging spin disc, turbo, auto. Row 2: BALANCE, the
+   bet with − / + discs, WIN. */
+.figma-layout .pp-p-row {
+	position: absolute;
+	left: 8px;
+	top: var(--portrait-hud-top);
+	width: 344px;
+	height: 75px;
+	display: grid;
+	grid-template-columns: 1fr 1fr 96px 1fr 1fr;
+	/* The spin disc overflows the row; it must not grow the implicit grid row (and push the
+	   other controls off the row's centre). */
+	grid-template-rows: minmax(0, 1fr);
+	align-items: center;
+	justify-items: center;
+}
+.figma-layout .pp-p-row::before {
+	content: '';
+	position: absolute;
+	inset: 9px 0;
+	z-index: -1;
+	border-radius: 12px;
+	background: var(--pp-fill);
+}
+.figma-layout .pp-p-menu {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 34px;
+}
+.figma-layout .pp-p-menu .pp-menu--open {
+	width: 40px;
+	height: 40px;
+}
+/* Attached to the row's plate (inset 9px; the 34-tall menu cell sits 20.5 down the 75 row),
+   from its left edge, icons over the menu button (cell x 11 in the row). */
+.figma-layout .pp-p-menu .pp-menu-popup {
+	left: -11px;
+	bottom: calc(100% + 11.5px);
+	padding-left: 11px;
+	border-radius: 12px 12px 0 0;
+}
+.figma-layout .pp-p-bonus {
+	width: 48px;
+}
+.figma-layout .pp-p-spin {
+	width: 88px;
+	height: 88px;
+	border-width: 3.5px;
+	font-size: 88px;
+}
+.figma-layout .pp-p-round {
+	width: 42px;
+	height: 42px;
+	border-width: 2.5px;
+}
+.figma-layout .pp-p-stats {
+	position: absolute;
+	left: 8px;
+	top: var(--portrait-metrics-top);
+	width: 344px;
+	height: 45px;
+	display: grid;
+	grid-template-columns: 100px 1fr 100px;
+	gap: 6px;
+}
+.figma-layout .pp-p-box,
+.figma-layout .pp-p-bet {
+	box-sizing: border-box;
+	border-radius: 10px;
+	background: var(--pp-fill);
+}
+.figma-layout .pp-p-box {
+	justify-content: center;
+	gap: 2px;
+	padding: 0 9px;
+}
+.figma-layout .pp-p-win {
+	align-items: flex-end;
+	text-align: right;
+}
+.figma-layout .pp-p-box .pp-label {
+	font-size: 8px;
+	line-height: 10px;
+	letter-spacing: 0.16em;
+}
+.figma-layout .pp-p-box .pp-value {
+	font-size: 15px;
+}
+.figma-layout .pp-p-bet {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 7px;
+	gap: 4px;
+}
+.figma-layout .pp-p-step {
+	flex: none;
+	width: 30px;
+	height: 30px;
+	border-width: 2px;
+}
+.figma-layout .pp-p-step .pp-sign {
+	width: 50%;
+	height: auto;
+	filter: brightness(0);
+}
+.figma-layout .pp-p-bet-val {
+	flex: 1;
+	text-align: center;
+}
+.figma-layout .pp-p-bet-val .pp-label {
+	display: none;
+}
+.figma-layout .pp-p-bet-val .pp-value {
+	font-size: 17px;
+}
+
+/* ===== The Gates restyle (2026-12-07, Figma 11696:20344 "Base game v2") ======================
+   Same bar and placements; the Gates skin: a navy plate with a bronze hairline, sand labels over
+   cream amounts, navy discs with sand glyphs, a gold-ringed teal spin disc with a warm glow, and
+   the dusty-rose Press Play square. Glyph SVGs stay shared; a filter re-inks them. */
+.figma-layout .pp-deck {
+	--pp-fill: linear-gradient(180deg, rgb(18 24 47 / 0.86), rgb(8 13 28 / 0.86));
+	--pp-hover: #26345e;
+	--pp-accent: #c58f8c;
+	--pp-label: #aaa08c;
+	--pp-ink: brightness(0) invert(88%) sepia(14%) saturate(380%) hue-rotate(5deg);
+	color: #f8f0de;
+}
+.figma-layout .pp-deck :is(.pp-plate, .pp-l-rail, .pp-p-box, .pp-p-bet) {
+	box-shadow: inset 0 0 0 1.5px #4c4237;
+}
+.figma-layout .pp-deck .pp-value {
+	color: #f8f0de;
+}
+.figma-layout .pp-deck .pp-round {
+	border: 2px solid #625646;
+	background: #17223f;
+}
+.figma-layout .pp-deck .pp-round.is-on,
+.figma-layout .pp-deck .pp-round.is-on:not(:disabled):hover {
+	background: #c58f8c;
+}
+.figma-layout .pp-deck :is(.pp-glyph, .pp-menu-bars, .pp-chevron) {
+	filter: var(--pp-ink);
+}
+.figma-layout .pp-deck .pp-spin {
+	border: 5px solid #fbd685;
+	background: radial-gradient(circle at 50% 40%, #15465c, #0f354b 70%);
+	box-shadow:
+		0 0 0 2px #c98a2c,
+		0 0 28px rgb(255 191 89 / 0.55);
+}
+.figma-layout .pp-deck .pp-spin:not(:disabled):hover {
+	background: radial-gradient(circle at 50% 40%, #1b5672, #12405a 70%);
+}
+.figma-layout .pp-deck .pp-spin-icon {
+	filter: brightness(0) invert(95%) sepia(10%) saturate(300%) hue-rotate(5deg);
+}
+.figma-layout .pp-deck .pp-spin-stop {
+	background: #f8f0de;
+}
+.figma-layout .pp-deck .pp-spin-count {
+	background: #0f354b;
+	color: #f8f0de;
+}

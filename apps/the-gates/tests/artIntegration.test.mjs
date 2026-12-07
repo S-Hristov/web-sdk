@@ -7,7 +7,7 @@ import {
 	AtlasAttachmentLoader,
 	SkeletonJson,
 } from '@esotericsoftware/spine-core';
-import { ART_ROOT, MOTION_ROOT, SYMBOL_ART, artTier } from '../src/game/art.ts';
+import { ART_ROOT, MOTION_ROOT, SYMBOL_TILES, artTier } from '../src/game/art.ts';
 import { SpinePose, loadRig } from '../src/game/spine.ts';
 import {
 	gatePlaybackTime,
@@ -17,7 +17,7 @@ import {
 } from '../src/game/gatePlayback.ts';
 import { gateCycleTracks, GATE_CYCLE } from '../src/game/gateAnimation.ts';
 import { portalRemovalTracks, PORTAL_SECONDS } from '../src/game/portalAnimation.ts';
-import { ashProgress } from '../src/game/symbolAsh.ts';
+const ashProgress = (now, t) => Math.max(0, Math.min(1, (now - t.startedAt - t.delay) / Math.max(1, t.duration)));
 import { cellMotion } from '../src/game/motion.ts';
 const base = new URL('../static/assets/the-gates/art/animations/', import.meta.url);
 const read = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, base), 'utf8'));
@@ -32,11 +32,10 @@ function actor(name, atlasName, animations = {}) {
 		'idle',
 	);
 }
-test('11 approved symbol mappings; old WILD is the only explicit fallback', () => {
-	assert.equal(Object.keys(SYMBOL_ART).length, 11);
-	assert.equal(SYMBOL_ART.WILD, undefined);
-	for (const file of Object.values(SYMBOL_ART))
-		assert.ok(readFileSync(new URL(`../symbols/${file}.png`, base)).length);
+test('12 restyle tiles exist; tier mapping unchanged', () => {
+	assert.equal(Object.keys(SYMBOL_TILES).length, 12);
+	for (const file of Object.values(SYMBOL_TILES))
+		assert.ok(readFileSync(new URL('../../../../' + file.replace(/^\.\//, ''), base)).length);
 	assert.equal(artTier(null), 'normal');
 	assert.equal(artTier('hidden'), 'hidden');
 	assert.equal(artTier('super'), 'super');
@@ -122,8 +121,8 @@ test('all five native titles/crowns parse and anchor a blank banner for live amo
 test('live components use approved rigs; old atmosphere removed; CSS cannot double squash or override award anchor', () => {
 	const source = (name) =>
 		readFileSync(new URL(`../src/components/${name}.svelte`, import.meta.url), 'utf8');
-	assert.match(source('Symbol'), /symbols-\$\{palette\}/);
-	assert.match(source('SpineArt'), /actor\.sample\('remove'/);
+	assert.match(source('Symbol'), /SYMBOL_ICONS\[name\]/);
+	assert.match(readFileSync(new URL('../src/game/gpuBoard.ts', import.meta.url), 'utf8'), /actor\.sample\('remove'/);
 	assert.match(source('Board'), /data-renderer=\{ready \? 'pixi-webgl'/);
 	assert.doesNotMatch(source('Board'), /gate-fllanding/);
 	assert.match(source('BonusScreen'), /<GpuBonusArt/);
@@ -154,7 +153,7 @@ test('runtime loader separates art roots and shares native pages; seeded event r
 		const normal = await loadRig('RED_GEM', 'symbols-normal', MOTION_ROOT);
 		const hidden = await loadRig('RED_GEM', 'symbols-hidden', MOTION_ROOT);
 		assert.notEqual(normal, hidden);
-		assert.equal(images.filter((x) => x.endsWith('/symbols/red-gem.png')).length, 1);
+		assert.equal(images.filter((x) => x.endsWith('/animations/symbol-body-stub.png')).length, 1);
 		const legacy = await loadRig('WILD', 'symbols');
 		assert.ok(legacy.findAnimation('paying'));
 		const a = await loadRig('gate-normal', 'gate-normal', MOTION_ROOT, {
@@ -206,4 +205,17 @@ test('developer art fixtures preserve all win thresholds, cap and summary values
 	assert.ok(dev >= 0 && fixture > dev && paid > fixture);
 	for (const tier of ['normal', 'super', 'hidden'])
 		assert.equal(previewPresentationEvents(`summary-${tier}`)[1].tier, tier);
+});
+
+test('menu icons are the tile art without its card: transparent corners, packaged for every symbol', async () => {
+	const { SYMBOL_ICONS } = await import('../src/game/art.ts');
+	const { runtimeAssets } = await import('../tools/package-assets.mjs');
+	const { keep } = await runtimeAssets();
+	assert.equal(Object.keys(SYMBOL_ICONS).length, 12);
+	for (const file of Object.values(SYMBOL_ICONS)) {
+		const png = readFileSync(new URL('../static/' + file.replace(/^\.\//, ''), import.meta.url));
+		assert.equal(png.toString('ascii', 12, 16), 'IHDR', file);
+		assert.equal(png[25], 6, `${file} is RGBA`);
+		assert.ok(keep.has(file.replace(/^\.\//, '')), `${file} ships`);
+	}
 });

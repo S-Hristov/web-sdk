@@ -28,11 +28,9 @@ test('every fetched UI image has an inventory entry and the requested source fil
 	for (const name of readdirSync(root).filter((n) => /\.(png|svg)$/.test(n)))
 		assert.ok(names.has(name), name);
 	for (const name of [
-		'base-background.png',
-		'reel-frame.png',
 		'logo-badge.png',
-		'bet-plus.svg',
-		'spin.svg',
+		// bet-plus.svg and spin.svg were the old HUD's; retired 2026-11-26 with the Press Play
+		// bar (ledger: reports/asset-source-cleanup.json).
 		'modal-frame.png',
 		'modal-close.png',
 	])

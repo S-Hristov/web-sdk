@@ -274,14 +274,14 @@
           "door-left": {
             "path": "gate-leaf",
             "width": 256,
-            "height": 286.3439065108514
+            "height": 397.99602385685887
           }
         },
         "door-right": {
           "door-right": {
             "path": "gate-leaf",
             "width": 256,
-            "height": 286.3439065108514
+            "height": 397.99602385685887
           }
         },
         "impact-flash": {

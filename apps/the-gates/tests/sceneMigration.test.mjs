@@ -81,7 +81,7 @@ test('mobile panel rail centers both counters below the board and keeps transien
 	const panels = source('game/gpuPanels.ts');
 	assert.match(panels, /statPanelLayout\(/);
 	assert.match(panels, /tb.width \/ 2 \+ \(i - 1\)/);
-	assert.match(panels, /mb.width \/ 2/);
+	assert.match(panels, /box.width \/ 2/);
 	assert.match(panels, /caption.visible = !portrait && !compact/);
 	assert.match(panels, /padding: 0,[\s\S]*trim: true/);
 });
@@ -96,15 +96,11 @@ test('game clock replaces the version footer and owns timer cleanup', () => {
 test('portrait counters gain height while the HUD and wallet keep separate space', () => {
 	const panels = source('game/gpuPanels.ts'),
 		css = source('figma.css');
-	assert.match(panels, /portrait \? 33 : tb.height/);
-	assert.match(
-		css,
-		/\.figma-layout.portrait \.hud-button-rail\s*\{[^}]*top: var\(--portrait-hud-top\)/,
-	);
-	assert.match(
-		css,
-		/\.figma-layout.portrait \.hud-metrics > div\s*\{[^}]*top: var\(--portrait-metrics-top\)/,
-	);
+	// Title and value stack as one block centred in each card's well (designer pass 2026-11-26).
+	assert.match(panels, /y = \(top \+ bottom\) \/ 2 - \(titleH \+ gap \+ valueH\) \/ 2/);
+	const bar = readFileSync(new URL('../src/pressPlayBar.css', import.meta.url), 'utf8');
+	assert.match(bar, /\.figma-layout \.pp-p-row \{[^}]*top: var\(--portrait-hud-top\)/);
+	assert.match(bar, /\.figma-layout \.pp-p-stats \{[^}]*top: var\(--portrait-metrics-top\)/);
 	const geometry = source('game/panelLayout.ts');
 	assert.match(geometry, /cardHeight: 48/);
 	assert.match(geometry, /controlGap: 18/);

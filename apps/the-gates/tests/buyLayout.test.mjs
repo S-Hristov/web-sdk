@@ -1,16 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import {
-	BUY_CARD,
-	BUY_MENU_PADDING,
-	BUY_MENU_FOOTER,
-	BUY_MENU_ACTIVE_FOOTER,
+	BUY_GAP,
+	BUY_WIDE_CARD,
+	BUY_TALL_CARD,
+	BUY_STEPPER,
+	BUY_MARGIN,
+	BUY_CLOSE_CLEARANCE,
+	BUY_MAX_SCALE,
+	BUY_BONUS_COUNT,
+	BUY_FEATURE_WIDTH,
 	fitBuyMenu,
 } from '../src/game/buyLayout.ts';
 
+const read = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
 const sizes = [
 	[1920, 1080],
+	[1200, 670],
 	[1200, 800],
 	[1024, 768],
 	[844, 390],
@@ -20,84 +27,79 @@ const sizes = [
 	[320, 568],
 	[440, 956],
 ];
-test('original card dimensions never change at any breakpoint', () => {
-	assert.deepEqual(BUY_CARD, { width: 355, height: 295 });
-	for (const [w, h] of sizes)
-		for (const active of [false, true]) {
-			const fit = fitBuyMenu(w, h, active);
-			assert.equal(fit.width, fit.columns * BUY_CARD.width + BUY_MENU_PADDING * 2);
-			assert.equal(fit.rows, Math.ceil(6 / fit.columns));
-			assert.equal(
-				fit.height,
-				fit.rows * BUY_CARD.height +
-					BUY_MENU_FOOTER +
-					BUY_MENU_PADDING * 2 +
-					(active ? BUY_MENU_ACTIVE_FOOTER : 0),
-			);
-		}
+
+test('buy menu geometry is Figma 11593:106252 plus Extreme: 2 feature cards over 4 bonus cards, stepper below', () => {
+	assert.deepEqual(BUY_WIDE_CARD, { width: 525, height: 166 });
+	assert.deepEqual(BUY_TALL_CARD, { width: 346, height: 326 });
+	assert.deepEqual(BUY_STEPPER, { width: 228, height: 64 });
+	assert.equal(BUY_GAP, 12);
+	assert.equal(BUY_BONUS_COUNT, 4);
+	// Both feature cards together are exactly as wide as the bonus row.
+	assert.equal(BUY_FEATURE_WIDTH * 2 + BUY_GAP, BUY_TALL_CARD.width * 4 + BUY_GAP * 3);
+	const fit = fitBuyMenu(1200, 670);
+	assert.equal(fit.layout, 'landscape');
+	assert.equal(fit.width, 1420);
+	assert.equal(fit.height, 580);
+	assert.equal(fitBuyMenu(390, 844).width, BUY_FEATURE_WIDTH);
+	assert.match(read('components/BuyMenu.svelte'), new RegExp(`width: ${BUY_FEATURE_WIDTH}px`));
+	assert.equal(fitBuyMenu(2560, 1440).scale, BUY_MAX_SCALE);
 });
-test('all six cards fit without a scroll track; choose largest uniform scale', () => {
-	for (const [w, h] of sizes)
-		for (const active of [false, true]) {
-			const fit = fitBuyMenu(w, h, active);
-			assert.ok(fit.scale > 0 && fit.scale <= 1);
-			assert.ok(fit.width * fit.scale <= w - 24 + 1e-9, `${w}x${h} width`);
-			assert.ok(fit.height * fit.scale <= h - 24 + 1e-9, `${w}x${h} height`);
-			for (let columns = 1; columns <= 6; columns++) {
-				const width = columns * 355 + BUY_MENU_PADDING * 2,
-					height =
-						Math.ceil(6 / columns) * 295 +
-						BUY_MENU_FOOTER +
-						BUY_MENU_PADDING * 2 +
-						(active ? BUY_MENU_ACTIVE_FOOTER : 0);
-				assert.ok(fit.scale + 1e-9 >= Math.min(1, (w - 24) / width, (h - 24) / height));
-			}
-		}
-	assert.equal(fitBuyMenu(1920, 1080).columns, 3);
-	assert.equal(fitBuyMenu(1200, 800).columns, 3);
-	assert.ok(fitBuyMenu(844, 390).columns >= 3);
-});
-test('restored menu renders original captions and cards, not pages or new rectangular actions', () => {
-	const source = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
-	const menu = source.slice(
-		source.indexOf("{:else if modal === 'features'}"),
-		source.indexOf("{:else if modal === 'rules'}"),
-	);
-	assert.match(menu, /fitted=\{buyFit\}/);
-	assert.match(menu, /\['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'\]/);
-	assert.match(menu, /class="mode-card"/);
-	assert.match(menu, /class="mode-action"/);
-	assert.doesNotMatch(menu, /ButtonLabel|BuyMenu|pagination|buy-action/);
-	const css = readFileSync(new URL('../src/figma.css', import.meta.url), 'utf8');
-	assert.match(
-		css,
-		/\.cartoon-modal\.fit-wide \.mode-card\s*\{\s*flex: 0 0 355px;\s*width: 355px;\s*height: 295px;/,
-	);
-});
-test('short-screen menu reclaims unused header/footer space for larger cards', () => {
+
+test('whole menu fits every breakpoint, clears the close button, and picks the larger layout', () => {
+	for (const [w, h] of sizes) {
+		const fit = fitBuyMenu(w, h);
+		assert.ok(fit.scale > 0 && fit.scale <= BUY_MAX_SCALE, `${w}x${h} scale`);
+		const width = fit.width * fit.scale,
+			height = fit.height * fit.scale;
+		const clearsX = width <= w - BUY_CLOSE_CLEARANCE * 2 + 1e-6 && height <= h - BUY_MARGIN * 2 + 1e-6;
+		const clearsY = width <= w - BUY_MARGIN * 2 + 1e-6 && height <= h - BUY_CLOSE_CLEARANCE * 2 + 1e-6;
+		assert.ok(clearsX || clearsY, `${w}x${h} keeps one axis clear of the close button`);
+	}
 	for (const [w, h] of [
-		[782, 418],
+		[1920, 1080],
+		[1200, 670],
+		[1024, 768],
 		[844, 390],
 		[667, 375],
-	]) {
-		for (const active of [false, true]) {
-			const oldScale = Math.min(
-				1,
-				(w - 24) / (3 * 355 + 48),
-				(h - 24) / (2 * 295 + 44 + 140 + 48 + (active ? 60 : 0)),
-			);
-			const fit = fitBuyMenu(w, h, active);
-			assert.ok(fit.scale > oldScale * 1.1, `${w}x${h} cards grow by at least 10%`);
-		}
-	}
+	])
+		assert.equal(fitBuyMenu(w, h).layout, 'landscape', `${w}x${h}`);
+	for (const [w, h] of [
+		[390, 844],
+		[320, 568],
+		[440, 956],
+	])
+		assert.equal(fitBuyMenu(w, h).layout, 'portrait', `${w}x${h}`);
 });
-test('HUD bonus caption remains plain visible text, not a collapsing fitted child', () => {
+
+test('Game renders the BuyMenu with all six modes; cards use packaged design art', () => {
+	const game = read('components/Game.svelte');
+	const menu = game.slice(
+		game.indexOf("{:else if modal === 'features'}"),
+		game.indexOf("{:else if modal === 'rules'}"),
+	);
+	assert.match(menu, /<BuyMenu/);
+	assert.match(menu, /fit=\{buyFit\}/);
+	assert.match(menu, /available=\{availableMode\}/);
+	assert.match(menu, /\{choose\}/);
+	const buy = read('components/BuyMenu.svelte');
+	for (const key of ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'])
+		assert.match(buy, new RegExp(`key: '${key}'`));
+	const refs = [...buy.matchAll(/["'](\.\/assets\/the-gates\/buy\/[^"']+)["']/g)].map((m) => m[1]);
+	assert.equal(new Set(refs).size, 9);
+	for (const ref of refs)
+		assert.ok(statSync(new URL(`../static/${ref.slice(2)}`, import.meta.url)).size > 0, ref);
+	// Activate/Disable for the per-spin features, Buy for the one-shot bonuses, Low balance when unaffordable.
+	assert.match(buy, /t\(mode === key \? 'DEACTIVATE' : 'ACTIVATE'\)/);
+	assert.match(buy, /t\('BUY'\)/);
+	assert.match(buy, /t\('LOW BALANCE'\)/);
+});
+test('HUD bonus square names itself; its DEACTIVATE tag is plain text, not a fitted child', () => {
 	const source = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
 	const button = source.slice(
-		source.indexOf('class="feature-button"'),
-		source.indexOf('class="hud-metrics"'),
+		source.indexOf('{#snippet ppBonus('),
+		source.indexOf('{#snippet ppSpin('),
 	);
-	assert.match(button, /t\('BONUS BUTTON'\)/);
-	assert.match(button, /<span\s*>/);
+	assert.match(button, /aria-label=\{featureActive \? t\('DEACTIVATE'\) : t\('BONUS BUTTON'\)\}/);
+	assert.match(button, /<span class="pp-bonus-tag">\{t\('DEACTIVATE'\)\}<\/span>/);
 	assert.doesNotMatch(button, /ButtonLabel/);
 });

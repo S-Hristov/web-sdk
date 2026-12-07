@@ -1,9 +1,9 @@
 base-leaf.png
-size: 599,670
+size: 1006,1564
 filter: Linear,Linear
 pma: false
 gate-leaf
-  bounds: 0,0,599,670
+  bounds: 0,0,1006,1564
 
 base-portal-layers-v1.png
 size: 1774,887

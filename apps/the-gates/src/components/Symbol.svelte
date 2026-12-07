@@ -1,57 +1,29 @@
 <script lang="ts">
-	import { ART_ROOT, MOTION_ROOT, SYMBOL_ART, STATIC_SYMBOL_FILES, artTier } from '../game/art';
-	import { runtime } from '../game/playback.svelte';
+	import { SYMBOL_ICONS } from '../game/art';
 	import type { SymbolName } from '../game/contract';
-	import type { AshTiming } from '../game/symbolAsh';
-	import SpineArt from './SpineArt.svelte';
+	// Menus, paytable and dialogs show the symbol art on its own, without the board tile's card.
 	let {
 		name,
 		decorative = false,
 		fit = false,
-		animated = false,
 		paying = false,
-		seed = 0,
-		ash,
-		landing,
 	}: {
 		name: SymbolName;
 		decorative?: boolean;
 		fit?: boolean;
-		animated?: boolean;
 		paying?: boolean;
-		seed?: number;
-		ash?: AshTiming;
-		landing?: AshTiming;
 	} = $props();
-	const native = $derived(SYMBOL_ART[name]);
-	const palette = $derived(artTier(runtime.game.tier));
 </script>
 
 <span
 	class="symbol"
-	class:animated
+	class:fit
 	class:paying
-	data-art-theme={native ? 'cartoon' : 'spine-wild'}
 	role={decorative ? undefined : 'img'}
 	aria-label={decorative ? undefined : name.replaceAll('_', ' ')}
 	aria-hidden={decorative ? 'true' : undefined}
 >
-	{#if animated || !fit || !native}<SpineArt
-			rig={name}
-			atlas={native ? `symbols-${palette}` : 'symbols'}
-			assetRoot={native ? MOTION_ROOT : undefined}
-			portalRemoval={!!native}
-			viewport={native ? (fit ? 180 : name.endsWith('_GEM') ? 165 : 130) : undefined}
-			animation={paying ? 'paying' : 'idle'}
-			reduced={!animated || !!runtime.overlay}
-			{seed}
-			{ash}
-			{landing}
-		/>{:else}<img
-			class="native-icon"
-			src={STATIC_SYMBOL_FILES[name] ?? `${ART_ROOT}symbols/${native}.png`}
-			alt=""
-		/>{/if}
+	<img class="tile" src={SYMBOL_ICONS[name]} alt="" draggable="false" />
 </span>
 
 <style>
@@ -62,12 +34,29 @@
 		height: 100%;
 		filter: drop-shadow(0 5px 4px #0008);
 	}
-	/* Intentional static menu/paytable icons, never an alternate gameplay renderer. */
-	.native-icon {
+	.tile {
 		position: absolute;
-		inset: 14%;
-		width: 72%;
-		height: 72%;
+		inset: 6%;
+		width: 88%;
+		height: 88%;
 		object-fit: contain;
+	}
+	.fit .tile {
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.paying .tile {
+		animation: tile-pay 900ms ease-in-out infinite;
+	}
+	@keyframes tile-pay {
+		50% {
+			transform: scale(1.06);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.paying .tile {
+			animation: none;
+		}
 	}
 </style>

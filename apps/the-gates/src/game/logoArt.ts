@@ -18,6 +18,8 @@ export const LOGO_LAYERS = [
 		src: './assets/the-gates/logo/gates.png',
 		ink: [3, 0, 402, 136],
 		box: [108, 180, 551, 186],
+		/** The T (bar 178-252, stem 198-232 in the PNG) sits on the badge's centre gem. */
+		centerX: 215,
 	},
 ] as const;
 /** One shared texture per native PNG; only containers/sprites belong to this adapter. */
@@ -34,7 +36,9 @@ export async function createLogoArt(engine: GpuEngine) {
 		const scale = Math.min(w / iw, h / ih);
 		sprite.scale.set(scale);
 		sprite.position.set(
-			x + (w - iw * scale) / 2 - ix * scale,
+			'centerX' in layer
+				? x + w / 2 - layer.centerX * scale
+				: x + (w - iw * scale) / 2 - ix * scale,
 			y + (h - ih * scale) / 2 - iy * scale,
 		);
 		if (i === 0) root.addChild(sprite);

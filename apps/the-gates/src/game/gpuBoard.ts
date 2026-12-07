@@ -16,12 +16,11 @@ import { playGameSound, type SoundCue } from './audio';
 import { createReelAudioTracker } from './reelAudio';
 import { Container, Graphics, FillGradient, Sprite, Text } from 'pixi.js';
 import type { Board, SymbolName } from './contract';
-import { MOTION_ROOT, UI_ART_ROOT } from './art';
+import { BOARD_FRAME, MOTION_ROOT, SYMBOL_TILE_SIZE } from './art';
 import { loadAssetImage } from './imageAssets';
-import { symbolViewport } from './symbolFit';
-import { scatterCellScale, scatterOverFrame, wildCellScale } from './scatterFit';
+import { scatterOverFrame } from './scatterFit';
 import { boardGeometry } from './boardGeometry';
-import { ambientSymbolGlow, payingSymbolGlow } from './symbolGlow';
+import { payingSymbolGlow } from './symbolGlow';
 import { loadRig } from './spine';
 import { cellMotion, sampleTileTravel, landingProgress, type Wave } from './motion';
 import { portalRemovalTracks, PORTAL_SECONDS } from './portalAnimation';
@@ -104,7 +103,7 @@ export function createGpuBoard(
 				(state.mobile || frameReady) &&
 				tiles.every((t) => !t.name || !!t.pose),
 		);
-	void loadAssetImage(`${UI_ART_ROOT}reel-frame.png`)
+	void loadAssetImage(BOARD_FRAME)
 		.then((image) => {
 			if (dead) return;
 			frame.texture = engine.texture(image);
@@ -141,7 +140,6 @@ export function createGpuBoard(
 			pitch: 0,
 		};
 	});
-	const gradients = new Map<string, FillGradient>();
 	let state: BoardView,
 		dead = false,
 		dirty = true;
@@ -179,16 +177,31 @@ export function createGpuBoard(
 				.roundRect(1.5, 1.5, width - 3, height - 3, 17.5)
 				.fill(mobileGold)
 				.stroke({ width: 3, color: 0x021d42 });
+		const bedRadius = state.mobile ? 10.5 : (12 * width) / 777;
 		background
 			.roundRect(
 				opening.x + border / 2,
 				opening.y + border / 2,
 				opening.width - border,
 				opening.height - border,
-				state.mobile ? 10.5 : 16,
+				bedRadius,
 			)
-			.fill(0x0d223f);
+			.fill(0x0e2444);
 		if (border) background.stroke({ width: border, color: 0x071b2d });
+		// Figma "reel inner shadow": inset 0 0 28px 6px rgba(0,0,0,.7), as stacked soft rims.
+		const shade = (28 * width) / 777;
+		for (let i = 0; i < 7; i++) {
+			const inset = (i + 0.5) * (shade / 7);
+			background
+				.roundRect(
+					opening.x + inset,
+					opening.y + inset,
+					Math.max(1, opening.width - inset * 2),
+					Math.max(1, opening.height - inset * 2),
+					Math.max(1, bedRadius - inset / 2),
+				)
+				.stroke({ width: shade / 7 + 0.5, color: 0x000000, alpha: 0.7 * (1 - i / 7) ** 2 * 0.55 });
+		}
 		mask
 			.clear()
 			.roundRect(
@@ -196,7 +209,7 @@ export function createGpuBoard(
 				opening.y + border,
 				opening.width - border * 2,
 				opening.height - border * 2,
-				state.mobile ? 9 : 16,
+				state.mobile ? 9 : bedRadius,
 			)
 			.fill(0xffffff);
 		frame.visible = !state.mobile && frameReady;
@@ -218,66 +231,11 @@ export function createGpuBoard(
 	};
 	function paint() {
 		if (!state) return;
-		tiles.forEach((tile, index) => {
-			const key = `${Math.floor(index / 5)}:${index % 5}`,
-				name = tile.name;
-			tile.root.zIndex = name === 'KEY' || name === 'WILD' ? 10 : 0;
-			const highlight = state.winning.includes(key) && ['winning', 'gate'].includes(state.phase);
-			const color = highlight
-				? name
-					? payingSymbolGlow(name, key, state.wins)
-					: 0xffd52c
-				: ambientSymbolGlow(name);
-			const gradientKey = `${name ?? 'empty'}:${highlight ? 'pay' : 'idle'}:${color}:${tile.width}:${tile.height}`;
-			let gradient = gradients.get(gradientKey);
-			if (!gradient) {
-				gradient = new FillGradient({
-					type: 'radial',
-					textureSpace: 'global',
-					center: { x: tile.width / 2, y: tile.height / 2 },
-					innerRadius: 0,
-					outerCenter: { x: tile.width / 2, y: tile.height / 2 },
-					outerRadius: Math.max(tile.width, tile.height) * (highlight ? 0.72 : 0.8),
-					colorStops: [
-						{ offset: 0, color },
-						{ offset: highlight ? 0.45 : 0.24, color },
-						{ offset: 1, color: 0x0b192c },
-					],
-				});
-				gradients.set(gradientKey, gradient);
-			}
-			if (name === 'KEY' || name === 'WILD') {
-				const w = tile.width,
-					h = tile.height,
-					radius = Math.min(8, w * 0.08);
-				tile.pad
-					.clear()
-					.roundRect(0, 0, w, h, radius)
-					.fill(0x031222)
-					.roundRect(2, 2, Math.max(1, w - 4), Math.max(1, h - 4), radius)
-					.fill(0xffd52c)
-					.roundRect(4, 4, Math.max(1, w - 8), Math.max(1, h - 8), Math.max(1, radius - 2))
-					.fill(0x031222)
-					.roundRect(5.5, 5.5, Math.max(1, w - 11), Math.max(1, h - 11), Math.max(1, radius - 3))
-					.fill(name === 'WILD' && highlight ? gradient : 0x0753c5);
-				return;
-			}
-			tile.pad
-				.clear()
-				.roundRect(
-					0.5,
-					0.5,
-					Math.max(1, tile.width - 1),
-					Math.max(1, tile.height - 1),
-					Math.min(8, tile.width * 0.06),
-				)
-				.fill(gradient)
-				.stroke({
-					width: 1,
-					color: highlight ? 0xfbd332 : 0x46617e,
-					alpha: highlight ? 1 : 0.65,
-				});
-		});
+		// Restyle tiles carry their own card art, so the cell pad stays empty.
+		for (const tile of tiles) {
+			tile.root.zIndex = tile.name === 'KEY' || tile.name === 'WILD' ? 10 : 0;
+			tile.pad.clear();
+		}
 	}
 	const landedReels = createReelAudioTracker();
 	let keySoundWave = '';
@@ -462,16 +420,11 @@ export function createGpuBoard(
 					}
 					moving ||= !tile.cluster || payingAge < clusterGestureMs(tile.name!);
 				} else pose.actor.sample('setup', 0);
-				const viewport =
-						tile.name === 'WILD'
-							? Math.max(pose.actor.data.width, pose.actor.data.height)
-							: symbolViewport(tile.name),
-					scale =
-						tile.name === 'KEY'
-							? scatterCellScale(tile.width, tile.height)
-							: tile.name === 'WILD'
-								? wildCellScale(tile.width, tile.height)
-								: Math.min(tile.width, tile.height) / viewport;
+				// Every symbol is a full card: fit the tile to the cell.
+				const scale = Math.min(
+					tile.width / SYMBOL_TILE_SIZE.width,
+					tile.height / SYMBOL_TILE_SIZE.height,
+				);
 				const overFrame =
 						(tile.name === 'KEY' || tile.name === 'WILD') &&
 						scatterOverFrame(state.phase, travel, state.reduced, elapsed, contact),
@@ -595,7 +548,6 @@ export function createGpuBoard(
 			dead = true;
 			remove();
 			clusterArt?.destroy();
-			for (const gradient of gradients.values()) gradient.destroy();
 			mobileGold.destroy();
 		},
 	};

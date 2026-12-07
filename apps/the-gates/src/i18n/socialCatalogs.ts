@@ -34,7 +34,7 @@ export function nativeSocialLabel(
 	return undefined;
 }
 export function needsSocialFallback(english: string) {
-	return /\b(bets?|betting|paid|pay(?:s|ing)?|payouts?|buy(?:ing)?|bought|purchases?|wagers?|money|funds?|credits?|currency|stakes?|withdraw|deposit|cash|gamble)\b/i.test(
+	return /\b(bets?|betting|paid|pay(?:s|ing)?|payouts?|buy(?:ing)?|bought|purchas(?:e|es|ed|ing)|wagers?|money|funds?|credits?|currency|stakes?|withdraw|deposit|cash|gamble)\b/i.test(
 		english,
 	);
 }

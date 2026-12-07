@@ -29,6 +29,7 @@ const en: Record<string, string> = {
 	'FULLSCREEN CONTROL': 'Enter or leave fullscreen when supported.',
 	'SPACE CONTROL':
 		'Press Space to spin or continue. Hold Space for repeated Turbo spins when allowed.',
+	'SPACE KEY': 'Space',
 	'REPLAY CONTROL': 'Play the recorded round again. No new play is placed.',
 
 	...rulesCopy,
@@ -78,12 +79,6 @@ const en: Record<string, string> = {
 		'If a game round is interrupted, it will continue when the game is reloaded, where possible.',
 	'INTERRUPTED WAGERS':
 		'All valid wagers and potential winnings remain active until the round is fully completed.',
-	'LEGAL CONNECTION':
-		'Malfunction voids all pays and plays. A stable internet connection is required. If the connection is lost, reload the game to complete any unfinished rounds.',
-	'LEGAL DISPLAY':
-		'The expected return is calculated over a large number of plays. The game display is for visual and entertainment purposes only and does not represent any physical gaming device.',
-	'LEGAL SETTLEMENT':
-		'All winnings are settled according to the result received from the Remote Game Server, not from animations or events shown inside the web browser. TM and © 2026 Engine.',
 	'GENERAL DISCLAIMER':
 		'Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser. TM and © 2026 Engine.',
 	'SPIN CONTROL': 'Start a round at the selected bet and mode.',
@@ -115,7 +110,7 @@ const en: Record<string, string> = {
 		'Choose a spin count and speed, then confirm to start. Stop ends future spins only.',
 	'BUY TERMS':
 		'Full entry spin before free spins. Normal and Super are tier-locked; Mystery selects one tier. Payouts use the base bet, not the purchase cost. The 25,000× cap covers the whole round.',
-	'SYMBOL GUARDIAN_MASK': 'Guardian Mask',
+	'SYMBOL GUARDIAN_MASK': 'Sacred Scarab',
 	'SYMBOL SUN_MEDALLION': 'Sun Medallion',
 	'SYMBOL SACRED_EYE': 'Sacred Eye Relic',
 	'SYMBOL RUNE_CHALICE': 'Rune Chalice',
@@ -237,11 +232,12 @@ const en: Record<string, string> = {
 	'BASE BET': 'Base bet',
 	'COST MULTIPLIER': 'Cost multiplier',
 	'PAYOUT MULTIPLIER': 'Payout multiplier',
-	'START REPLAY': 'Play replay',
+	'BET REPLAY': 'Bet replay',
+	'START REPLAY': 'Start replay',
 	'PLAY AGAIN': 'Play again',
 	'REPLAY BASE UNIT': 'Based on base bet',
 	'REPLAY RESULT': 'Recorded result',
-	'REPLAY DISCLAIMER': 'Recorded round only. No new wager or balance change.',
+	'REPLAY DISCLAIMER': 'This is a replay of a previous bet round. No bets will be placed.',
 	'REPLAY EVENT': 'Play replay',
 	RESUME: 'Resume unfinished round',
 	RETRY: 'Reload & reconnect',
@@ -369,7 +365,8 @@ const socialText: Record<string, string> = {
 	'BOARD DESCRIPTION': '6 columns, 5 rows. Win anywhere.',
 	'PAYOUT MULTIPLIER': 'Win multiplier',
 	'BASE BET': 'Base play',
-	'REPLAY DISCLAIMER': 'Recorded round only. No new play or balance change.',
+	'BET REPLAY': 'Game replay',
+	'REPLAY DISCLAIMER': 'This is a replay of a previous game round. No plays will be made.',
 	'REPLAY BASE UNIT': 'Based on base play',
 	BET: 'Base play',
 	'BET LABEL': 'Play',

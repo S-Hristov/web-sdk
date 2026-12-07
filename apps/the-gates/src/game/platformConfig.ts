@@ -50,6 +50,8 @@ export function socialEnglish(text: string) {
 		.replace(/\bbuy bonus\b/gi, 'get bonus')
 		.replace(/\bbought\b/gi, 'instantly triggered')
 		.replace(/\bbuy(?:ing)?\b/gi, 'play')
+		.replace(/\bpurchased\b/gi, 'instantly triggered')
+		.replace(/\bpurchasing\b/gi, 'playing')
 		.replace(/\bpurchases?\b/gi, 'feature play')
 		.replace(/\bbase bets?\b/gi, 'base play')
 		.replace(/\bbetting\b/gi, 'playing')

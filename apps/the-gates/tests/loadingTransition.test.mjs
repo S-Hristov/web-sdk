@@ -13,7 +13,9 @@ test('current McSchmutzo loader selects ten native frames from real progress', (
 	const code = src('game/gpuScene.ts');
 	assert.match(code, /length: 10/);
 	assert.match(code, /loading\/frame-0\$\{i\}.webp/);
-	assert.match(code, /Math.min\(9, Math.round\(progress \* 9\)\)/);
+	// The shown fill eases toward real progress (never past it) and picks the frame.
+	assert.match(code, /Math.min\(9, Math.round\(shown \* 9\)\)/);
+	assert.match(code, /shown = reduced \? progress : shown \+ \(progress - shown\)/);
 	assert.match(code, /press-play-wordmark.webp/);
 	assert.doesNotMatch(code, /fill.mask = clip|press_play_p.webp/);
 });

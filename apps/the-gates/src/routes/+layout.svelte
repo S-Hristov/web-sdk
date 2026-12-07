@@ -9,6 +9,7 @@
 	import Game from '../components/Game.svelte';
 	import '../style.css';
 	import '../figma.css';
+	import '../pressPlayBar.css';
 	const demo = $derived(dev && page.url.searchParams.get('preview') === 'true');
 </script>
 

@@ -109,7 +109,7 @@ test('disabled, nonprimary and secondary pointer input cannot step; callback can
 	action.destroy();
 });
 
-test('holds traverse only RGS levels and stop at either bound; all four bet controls use the action', (t) => {
+test('holds traverse only RGS levels and stop at either bound; every bet control uses the action', (t) => {
 	const button = setup(t),
 		levels = [0.000001, 0.01, 0.025, 0.1, 1];
 	let amount = levels[0],
@@ -129,5 +129,12 @@ test('holds traverse only RGS levels and stop at either bound; all four bet cont
 	assert.equal(amount, 0.000001);
 	action.destroy();
 	const source = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
-	assert.equal((source.match(/use:holdBetStep=\{\(\) => stepBet\([-]?1\)\}/g) ?? []).length, 4);
+	// The buy menu's two steppers, and the bar's one stepper snippet that all of its bet controls
+	// render through (two per layout).
+	const buyMenu = readFileSync(new URL('../src/components/BuyMenu.svelte', import.meta.url), 'utf8');
+	assert.equal((buyMenu.match(/use:holdBetStep=\{\(\) => stepBet\([-]?1\)\}/g) ?? []).length, 2);
+	const snippet = source.slice(source.indexOf('{#snippet ppStep('), source.indexOf('{/snippet}', source.indexOf('{#snippet ppStep(')));
+	assert.match(snippet, /use:holdBetStep=\{\(\) => stepBet\(direction\)\}/);
+	assert.equal((source.match(/\{@render ppStep\(/g) ?? []).length, 6);
+	assert.doesNotMatch(source, /<button[^>]*aria-label=\{`\$\{t\('BET'\)\}[^>]*onclick/);
 });

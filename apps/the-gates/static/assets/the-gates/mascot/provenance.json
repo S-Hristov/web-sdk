@@ -1,0 +1,18 @@
+{
+	"date": "2026-12-07",
+	"source": {
+		"base": "HANDOFF_Sefi_Mascot_v3_Idle/frames@2x (180 RGBA PNG frames, 480x480, straight alpha, 30 fps, seamless 6 s loop; cat with key: rest, key toss, catch, blep, blink)",
+		"bonus": "HANDOFF_Sefi_Bonus_Animation/frames@2x (480 RGBA PNG frames, 480x480, straight alpha, 30 fps, seamless 16 s loop; segments.json sections dance_hops..wake_to_dance)"
+	},
+	"method": {
+		"base": "Cropped to the all-frame alpha bounds (crop=374:422:46:20), no rescale; VP9 yuva420p CRF 36 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1). Alpha verified by AVFoundation decode.",
+		"bonus": "Cropped to the all-frame alpha bounds (crop=432:422:20:26), Lanczos-scaled to 346x338; VP9 yuva420p CRF 33 (libvpx-vp9) and HEVC with alpha (hevc_videotoolbox, alpha_quality 0.6, q 38, hvc1)"
+	},
+	"purpose": "Sefi the sphinx cat, desktop mascot right of the board: base-game loop and bonus loop",
+	"assets": {
+		"sefi-bonus.mp4": "f6057a820250ba57f14762126586d372423484a4911e14d407b952e2b9dfc673",
+		"sefi-bonus.webm": "cb62a0c78043e6500e1f7ae73d70a716846eda51275d758240eccaf836e25e78",
+		"sefi-v3.mp4": "81fdd50b9d05e8ac41a5dbe0c6522bba3cf3653482eeb562496018aa6dabe81d",
+		"sefi-v3.webm": "06867fdf30658fe4facac7a9255a1d293792e92962451adb61fd7ad8e0c43ca8"
+	}
+}

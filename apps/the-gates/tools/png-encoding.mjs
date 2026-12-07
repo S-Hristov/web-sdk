@@ -1,5 +1,7 @@
 /** Lossless PNG IDAT encoding only. Never alters pixels, filters, palette or metadata. */
-import { inflateSync, deflateSync } from 'node:zlib';
+import { inflateSync, deflateSync, deflate } from 'node:zlib';
+import { promisify } from 'node:util';
+const deflateAsync = promisify(deflate);
 import { createHash } from 'node:crypto';
 const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const table = Uint32Array.from({ length: 256 }, (_, i) => {
@@ -65,12 +67,11 @@ function idat(data) {
 	chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
 	return chunk;
 }
-export function optimizePng(source) {
-	const chunks = readPng(source);
-	// Do not touch animation encodings. Current game assets are ordinary PNGs.
-	if (chunks.some((c) => c.type === 'acTL')) return { bytes: source, saved: 0 };
-	const raw = scanlines(chunks),
-		compressed = deflateSync(raw, { level: 9 });
+/** Hash of the decoded scanlines: equal for any lossless re-encoding of the same image. */
+export const scanlineSha256 = (bytes) =>
+	createHash('sha256').update(scanlines(readPng(bytes))).digest('hex');
+/** Rebuilds the PNG around one level-9 IDAT; returns the smaller of source/result after verifying. */
+function assemble(source, chunks, raw, compressed) {
 	let emitted = false;
 	const result = Buffer.concat([
 		signature,
@@ -88,4 +89,19 @@ export function optimizePng(source) {
 		saved: source.length - bytes.length,
 		scanlineSha256: createHash('sha256').update(raw).digest('hex'),
 	};
+}
+export function optimizePng(source) {
+	const chunks = readPng(source);
+	// Do not touch animation encodings. Current game assets are ordinary PNGs.
+	if (chunks.some((c) => c.type === 'acTL')) return { bytes: source, saved: 0 };
+	const raw = scanlines(chunks);
+	return assemble(source, chunks, raw, deflateSync(raw, { level: 9 }));
+}
+/** Same bytes as optimizePng, but the level-9 deflate runs on libuv's thread pool so a
+ * build can compress many PNGs at once instead of one after another. */
+export async function optimizePngAsync(source) {
+	const chunks = readPng(source);
+	if (chunks.some((c) => c.type === 'acTL')) return { bytes: source, saved: 0 };
+	const raw = scanlines(chunks);
+	return assemble(source, chunks, raw, await deflateAsync(raw, { level: 9 }));
 }

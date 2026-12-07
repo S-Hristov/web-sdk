@@ -53,7 +53,7 @@ See [replacement guide](ASSETS.md). Stable paths; PNGs retain original bytes. In
 
 | File | Size | Use |
 |---|---|---|
-| [asset-manifest.json](static/assets/the-gates/art/asset-manifest.json) | 24.1 KB | Authoring / provenance |
+| [asset-manifest.json](static/assets/the-gates/art/asset-manifest.json) | 22.0 KB | Authoring / provenance |
 
 ## art/backgrounds
 
@@ -78,16 +78,6 @@ See [replacement guide](ASSETS.md). Stable paths; PNGs retain original bytes. In
 | [hidden-leaf-original.png](static/assets/the-gates/art/gates/hidden-leaf-original.png) | 1005 × 1565 · 1433.9 KB | Runtime / required metadata |
 | [normal-leaf-original.png](static/assets/the-gates/art/gates/normal-leaf-original.png) | 1006 × 1563 · 1411.4 KB | Runtime / required metadata |
 | [super-leaf-original.png](static/assets/the-gates/art/gates/super-leaf-original.png) | 1006 × 1564 · 1398.1 KB | Runtime / required metadata |
-
-## art/hud
-
-| File | Size | Use |
-|---|---|---|
-| [autoplay-en.png](static/assets/the-gates/art/hud/autoplay-en.png) | 204 × 204 · 28.6 KB | Runtime / required metadata |
-| [bet-decrease.png](static/assets/the-gates/art/hud/bet-decrease.png) | 204 × 204 · 25.4 KB | Runtime / required metadata |
-| [bonus-button-blank.png](static/assets/the-gates/art/hud/bonus-button-blank.png) | 592 × 248 · 46.5 KB | Runtime / required metadata |
-| [info.png](static/assets/the-gates/art/hud/info.png) | 204 × 204 · 24.6 KB | Runtime / required metadata |
-| [menu.png](static/assets/the-gates/art/hud/menu.png) | 204 × 204 · 26.1 KB | Runtime / required metadata |
 
 ## art/panels
 
@@ -186,6 +176,28 @@ See [replacement guide](ASSETS.md). Stable paths; PNGs retain original bytes. In
 | [win-sweet.mp3](static/assets/the-gates/audio/sfx/win-sweet.mp3) | 45.9 KB | Runtime / required metadata |
 | [wisp-arrival.mp3](static/assets/the-gates/audio/sfx/wisp-arrival.mp3) | 18.8 KB | Runtime / required metadata |
 
+## bar
+
+| File | Size | Use |
+|---|---|---|
+| [arrow.svg](static/assets/the-gates/bar/arrow.svg) | 1.2 KB | Runtime / required metadata |
+| [auto.svg](static/assets/the-gates/bar/auto.svg) | 3.4 KB | Runtime / required metadata |
+| [bonus-mark.svg](static/assets/the-gates/bar/bonus-mark.svg) | 1.0 KB | Runtime / required metadata |
+| [menu.svg](static/assets/the-gates/bar/menu.svg) | 0.8 KB | Runtime / required metadata |
+| [minus.svg](static/assets/the-gates/bar/minus.svg) | 0.5 KB | Runtime / required metadata |
+| [plus.svg](static/assets/the-gates/bar/plus.svg) | 0.8 KB | Runtime / required metadata |
+| [spin.svg](static/assets/the-gates/bar/spin.svg) | 2.3 KB | Runtime / required metadata |
+| [turbo-off.svg](static/assets/the-gates/bar/turbo-off.svg) | 1.3 KB | Runtime / required metadata |
+| [turbo-super.svg](static/assets/the-gates/bar/turbo-super.svg) | 2.5 KB | Runtime / required metadata |
+| [turbo.svg](static/assets/the-gates/bar/turbo.svg) | 1.3 KB | Runtime / required metadata |
+
+## controls
+
+| File | Size | Use |
+|---|---|---|
+| [bet-minus.svg](static/assets/the-gates/controls/bet-minus.svg) | 1.8 KB | Runtime / required metadata |
+| [bet-plus.svg](static/assets/the-gates/controls/bet-plus.svg) | 2.0 KB | Runtime / required metadata |
+
 ## gates-base
 
 | File | Size | Use |
@@ -196,15 +208,6 @@ See [replacement guide](ASSETS.md). Stable paths; PNGs retain original bytes. In
 | [gate-base.json](static/assets/the-gates/gates-base/gate-base.json) | 52.6 KB | Runtime / required metadata |
 | [portal-provenance.json](static/assets/the-gates/gates-base/portal-provenance.json) | 0.8 KB | Runtime / required metadata |
 | [provenance.json](static/assets/the-gates/gates-base/provenance.json) | 0.3 KB | Runtime / required metadata |
-
-## hud
-
-| File | Size | Use |
-|---|---|---|
-| [bonus-mobile.svg](static/assets/the-gates/hud/bonus-mobile.svg) | 0.8 KB | Runtime / required metadata |
-| [speed-2.svg](static/assets/the-gates/hud/speed-2.svg) | 6.4 KB | Runtime / required metadata |
-| [spin-mobile.svg](static/assets/the-gates/hud/spin-mobile.svg) | 7.4 KB | Runtime / required metadata |
-| [stop.svg](static/assets/the-gates/hud/stop.svg) | 2.0 KB | Runtime / required metadata |
 
 ## licenses
 
@@ -288,7 +291,6 @@ See [replacement guide](ASSETS.md). Stable paths; PNGs retain original bytes. In
 | File | Size | Use |
 |---|---|---|
 | [provenance.json](static/assets/the-gates/stat-panels/provenance.json) | 0.6 KB | Runtime / required metadata |
-| [speed-normal.svg](static/assets/the-gates/stat-panels/speed-normal.svg) | 4.4 KB | Runtime / required metadata |
 | [stat-frame.png](static/assets/the-gates/stat-panels/stat-frame.png) | 208 × 131 · 22.0 KB | Runtime / required metadata |
 | [tumble-gem.png](static/assets/the-gates/stat-panels/tumble-gem.png) | 108 × 108 · 14.3 KB | Runtime / required metadata |
 
@@ -351,7 +353,7 @@ See [replacement guide](ASSETS.md). Stable paths; PNGs retain original bytes. In
 
 | File | Size | Use |
 |---|---|---|
-| [asset-manifest.json](static/assets/the-gates/ui/asset-manifest.json) | 4.5 KB | Authoring / provenance |
+| [asset-manifest.json](static/assets/the-gates/ui/asset-manifest.json) | 3.5 KB | Authoring / provenance |
 
 ## ui/backgrounds
 
@@ -365,12 +367,9 @@ See [replacement guide](ASSETS.md). Stable paths; PNGs retain original bytes. In
 | File | Size | Use |
 |---|---|---|
 | [base-background.png](static/assets/the-gates/ui/base-background.png) | 1672 × 941 · 1392.2 KB | Runtime / required metadata |
-| [bet-coins.svg](static/assets/the-gates/ui/bet-coins.svg) | 2.5 KB | Runtime / required metadata |
-| [bet-plus.svg](static/assets/the-gates/ui/bet-plus.svg) | 4.3 KB | Runtime / required metadata |
 | [button-primary.png](static/assets/the-gates/ui/button-primary.png) | 253 × 51 · 10.2 KB | Runtime / required metadata |
 | [button-secondary.png](static/assets/the-gates/ui/button-secondary.png) | 253 × 51 · 9.3 KB | Runtime / required metadata |
 | [confirmation-frame.png](static/assets/the-gates/ui/confirmation-frame.png) | 841 × 470 · 255.0 KB | Runtime / required metadata |
-| [hud-panel.png](static/assets/the-gates/ui/hud-panel.png) | 1024 × 73 · 16.6 KB | Runtime / required metadata |
 | [landing-card-frame.png](static/assets/the-gates/ui/landing-card-frame.png) | 1738 × 1572 · 728.2 KB | Runtime / required metadata |
 | [logo-badge.png](static/assets/the-gates/ui/logo-badge.png) | 1448 × 1086 · 796.6 KB | Runtime / required metadata |
 | [logo-blue-gem.png](static/assets/the-gates/ui/logo-blue-gem.png) | 1254 × 1254 · 809.8 KB | Runtime / required metadata |
@@ -379,8 +378,6 @@ See [replacement guide](ASSETS.md). Stable paths; PNGs retain original bytes. In
 | [modal-close.png](static/assets/the-gates/ui/modal-close.png) | 2896 × 2172 · 1282.7 KB | Runtime / required metadata |
 | [modal-frame.png](static/assets/the-gates/ui/modal-frame.png) | 1319 × 1193 · 812.3 KB | Runtime / required metadata |
 | [reel-frame.png](static/assets/the-gates/ui/reel-frame.png) | 1494 × 1052 · 451.2 KB | Runtime / required metadata |
-| [speed-fast.svg](static/assets/the-gates/ui/speed-fast.svg) | 3.8 KB | Runtime / required metadata |
-| [spin.svg](static/assets/the-gates/ui/spin.svg) | 7.2 KB | Runtime / required metadata |
 | [studio-mark.svg](static/assets/the-gates/ui/studio-mark.svg) | 1.1 KB | Runtime / required metadata |
 | [studio-wordmark.svg](static/assets/the-gates/ui/studio-wordmark.svg) | 7.9 KB | Runtime / required metadata |
 

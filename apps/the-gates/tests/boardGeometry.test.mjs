@@ -19,11 +19,22 @@ test('Pixi owns all thirty tile coordinates without querying HTML cells', () => 
 			assert.ok(cell.x + cell.width <= field.x + field.width - border + 1e-9);
 			assert.ok(cell.y + cell.height <= field.y + field.height - border + 1e-9);
 			if (i % 5 < 4) assert.equal(cells[i + 1].x, cell.x);
-			assert.equal(cell.pitch, cell.height + 2);
+			if (mobile) assert.equal(cell.pitch, cell.height + 2);
 		}
-		assert.ok(Math.abs(cells[29].x + cells[29].width - (field.x + field.width - border)) < 1e-9);
-		assert.ok(Math.abs(cells[29].y + cells[29].height - (field.y + field.height - border)) < 1e-9);
+		if (mobile) {
+			assert.ok(Math.abs(cells[29].x + cells[29].width - (field.x + field.width - border)) < 1e-9);
+			assert.ok(Math.abs(cells[29].y + cells[29].height - (field.y + field.height - border)) < 1e-9);
+		}
 	}
+	// Desktop: the restyle's 110x89 cards on a 112.6 x 91.2 pitch, first at (264.3, 63.9) - (209, 9).
+	const { cells } = boardGeometry(777, 574, false);
+	const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} vs ${b}`);
+	near(cells[0].x, 55.3);
+	near(cells[0].y, 54.9);
+	near(cells[0].width, 110);
+	near(cells[0].height, 89);
+	near(cells[5].x - cells[0].x, 112.6);
+	near(cells[0].pitch, 91.2);
 	assert.doesNotMatch(src('game/gpuBoard.ts'), /querySelectorAll|querySelector\(|getComputedStyle/);
 	assert.match(src('game/gpuBoard.ts'), /boardGeometry\(width, height, state.mobile\)/);
 });
@@ -50,7 +61,6 @@ test('GPU board remains behind overlays; covered animations stop and failures ar
 		/paused: paused \|\| \(gpu.presenting && !runtime.scatterCelebration\)/,
 	);
 	assert.match(src('game/gpuBoard.ts'), /failed\(error\)/);
-	assert.match(src('components/SpineArt.svelte'), /gpu.error = String\(error\)/);
 });
 
 test('mobile generated rim has equal horizontal and vertical insets', () => {

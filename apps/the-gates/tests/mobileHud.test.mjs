@@ -5,11 +5,13 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync(new URL('../src/figma.css', import.meta.url), 'utf8');
 const game = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
 const style = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
-const mobile = '.figma-layout:is(.portrait, .compact)';
-const rule = (selector) => {
+const bar = readFileSync(new URL('../src/pressPlayBar.css', import.meta.url), 'utf8');
+const ruleIn = (sheet, selector) => {
 	const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-	return [...css.matchAll(new RegExp(`${escaped}\\s*\\{([^}]+)\\}`, 'g'))].at(-1)?.[1] ?? '';
+	return [...sheet.matchAll(new RegExp(`${escaped}\\s*\\{([^}]+)\\}`, 'g'))].at(-1)?.[1] ?? '';
 };
+const rule = (selector) => ruleIn(css, selector);
+const barRule = (selector) => ruleIn(bar, selector);
 
 test('HTML HUD and status remain above the viewport Pixi scene without opaque host fills', () => {
 	const ancestor = rule('.temple.figma-temple');
@@ -27,73 +29,6 @@ test('HTML HUD and status remain above the viewport Pixi scene without opaque ho
 	assert.doesNotMatch(status, /background:/);
 });
 
-test('extra dark HUD contours are mobile-only; desktop keeps native art', () => {
-	assert.match(rule('.figma-layout .hud-button-rail'), /display: contents/);
-	assert.doesNotMatch(rule('.figma-layout .control-deck::before'), /box-shadow/);
-	assert.doesNotMatch(rule('.figma-layout .feature-button'), /outline|box-shadow/);
-	assert.match(rule(`${mobile} .control-deck::before`), /display: none/);
-	assert.match(rule(`${mobile} .hud-button-rail::before`), /#071f35/);
-	assert.match(rule(`${mobile} .hud-button-rail::before`), /box-sizing: border-box/);
-	assert.match(rule(`${mobile} .hud-button-rail .feature-button`), /border-radius: 11px/);
-	assert.match(rule(`${mobile} .hud-button-rail .feature-button`), /height: 30px/);
-});
-
-test('landscape rail, branding and win card share an axis with a positive bottom gap', () => {
-	assert.match(rule('.figma-layout.compact .hud-button-rail'), /left: calc\(var\(--hud-axis\)/);
-	assert.match(rule('.figma-layout.compact .topbar'), /left: var\(--hud-axis\)/);
-	const win = rule('.figma-layout.compact .hud-metrics .win-display');
-	assert.match(win, /left: calc\(var\(--hud-axis\) - 52px\)/);
-	assert.match(win, /width: 104px/);
-	assert.match(win, /top: calc\(var\(--hud-rail-top\) \+ var\(--hud-rail-height\) \+ 7px\)/);
-});
-
-test('Bonus and Spin render one native rim, without extra CSS ring stacks', () => {
-	for (const name of ['feature-button', 'spin-button'])
-		assert.match(rule(`${mobile} .hud-button-rail .${name}`), /box-shadow: none/);
-	assert.match(
-		game,
-		/layoutWidth === 1200\s*\? `\$\{UI_ART_ROOT\}spin.svg`\s*: '\.\/assets\/the-gates\/hud\/spin-mobile.svg'/,
-	);
-	const art = (name) =>
-		readFileSync(
-			new URL(`../static/assets/the-gates/ui/${name}`, import.meta.url),
-			'utf8',
-		);
-	const mobileArt = readFileSync(
-		new URL('../static/assets/the-gates/hud/spin-mobile.svg', import.meta.url),
-		'utf8',
-	);
-	assert.match(mobileArt, /r="46.5"/);
-	assert.match(mobileArt, /r="54.5" fill="url\(#mobile-rim\)"/);
-	assert.match(mobileArt, /r="46.5"[^>]*stroke-width="2.5"/);
-	assert.doesNotMatch(mobileArt, /r="51.5"/);
-	assert.match(art('spin.svg'), /r="51.5"/);
-	const bonus = rule(`${mobile} .hud-button-rail .feature-button`);
-	assert.match(bonus, /bonus-mobile\.svg/);
-	assert.match(bonus, /background-size: 100% 100%/);
-	const capsule = readFileSync(
-		new URL('../static/assets/the-gates/hud/bonus-mobile.svg', import.meta.url),
-		'utf8',
-	);
-	assert.equal((capsule.match(/<rect\b/g) ?? []).length, 2);
-	assert.match(capsule, /viewBox="0 0 108 60"/);
-});
-
-test('desktop control sizes derive top offsets from the same centerline', () => {
-	const desktop = '.figma-layout:not(.portrait):not(.compact)';
-	assert.match(rule(`${desktop} .control-deck`), /--hud-center-y: 610px/);
-	assert.match(rule(`${desktop} .bet-stepper`), /top: calc\(var\(--hud-center-y\) - 25\.5px\)/);
-	assert.match(rule(`${desktop} .feature-button`), /top: calc\(var\(--hud-center-y\) - 31px\)/);
-	assert.match(rule(`${desktop} .feature-button`), /min-height: 0/);
-	assert.match(rule(`${desktop} .spin-button`), /top: calc\(var\(--hud-center-y\) - 58\.5px\)/);
-	for (const [height, offset] of [
-		[51, 25.5],
-		[62, 31],
-		[117, 58.5],
-	])
-		assert.equal(610 - offset + height / 2, 610);
-});
-
 test('disabled controls retain opaque artwork while native disabled state blocks input', () => {
 	const disabled = /button:disabled\s*\{([^}]+)\}/.exec(style)?.[1] ?? '';
 	assert.match(disabled, /opacity: 1/);
@@ -105,80 +40,130 @@ test('disabled controls retain opaque artwork while native disabled state blocks
 	assert.match(game, /disabled=\{!canPlay/);
 });
 
-test('mobile rail uses a single centered grid instead of independent button offsets', () => {
-	assert.match(game, /<div class="hud-button-rail">/);
-	const base = rule(`${mobile} .hud-button-rail`);
-	assert.match(base, /display: grid/);
-	assert.match(base, /align-items: center/);
-	assert.match(base, /justify-items: center/);
-	for (const [name, index] of [
-		['menu-button', 1],
-		['feature-button', 2],
-		['spin-button', 3],
-		['speed', 4],
-	]) {
-		assert.match(
-			rule(`.figma-layout.portrait .hud-button-rail .${name}`),
-			new RegExp(`grid-column: ${index}`),
-		);
-		const landscape = rule(`.figma-layout.compact .hud-button-rail .${name}`);
-		assert.match(landscape, /grid-column: 1/);
-		assert.match(landscape, new RegExp(`grid-row: ${index}`));
-	}
+// The Press Play bar (2026-11-26, Figma THE-GATES 11591:94731): src/pressPlayBar.css + the
+// <footer class="pp-deck"> in Game.svelte. Geometry is in stage px.
+test('desktop Press Play bar matches the design 1:1 in the 1200-wide stage', () => {
+	const group = barRule('.figma-layout .pp-bar');
+	assert.match(group, /left: 122px;[^}]*top: 560px;[^}]*width: 951px;/);
+	assert.match(barRule('.figma-layout .pp-d-bonus'), /left: 0;[^}]*top: 8px;[^}]*width: 113px;/);
 	assert.match(
-		rule(`${mobile} .hud-button-rail .spin-actions > .icon-button:not(.speed)`),
-		/position: relative/,
+		barRule('.figma-layout .pp-plate'),
+		/left: 124px;[^}]*top: 20px;[^}]*width: 827px;[^}]*height: 81px;/,
 	);
+	assert.match(barRule('.figma-layout .pp-d-spin'), /left: 760px;[^}]*width: 113px;[^}]*height: 113px;/);
+	// The disc's foot stays inside the 680 stage.
+	assert.ok(560 + 113 <= 680);
+	assert.match(game, /hudLayout === 'desktop'/);
 });
 
-test('inset mobile bet controls paint over the metric card and reserve numeric space', () => {
-	assert.match(rule(`${mobile} .bet-stepper`), /z-index: 2/);
-	assert.match(rule(`${mobile} .hud-metrics .bet-control strong`), /width: calc\(100% - 82px\)/);
-	assert.match(rule(`${mobile} .control-deck .bet-stepper .icon-button`), /width: 40px/);
-	assert.match(rule('.figma-layout.portrait .bet-stepper'), /height: 45px/);
-	assert.match(rule('.figma-layout.compact .bet-stepper'), /height: 44px/);
+test('bar colours: restyle skin (Figma 11696:20344): rose square, navy plate, sand labels', () => {
+	const deck = barRule('.figma-layout .pp-deck');
+	assert.match(deck, /--pp-accent: #c58f8c;/);
+	assert.match(deck, /--pp-fill: linear-gradient\(180deg, rgb\(18 24 47 \/ 0\.86\), rgb\(8 13 28 \/ 0\.86\)\);/);
+	assert.match(deck, /--pp-label: #aaa08c;/);
+	assert.match(barRule('.figma-layout .pp-bonus'), /background: var\(--pp-accent\);/);
 });
 
-test('autoplay stop retains circular artwork and locks bet/autoplay controls', () => {
-	const game = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
-	const stop = readFileSync(
-		new URL('../static/assets/the-gates/hud/stop.svg', import.meta.url),
-		'utf8',
-	);
+test('phone landscape takes Blob Split\'s rail; its foot clears the bonus stat cards', async () => {
 	assert.match(
-		game,
-		/autoSpinsCounter \|\| busy\}<img\s+draggable="false"\s+src="\.\/assets\/the-gates\/hud\/stop.svg"/,
+		barRule('.figma-layout .pp-l-rail'),
+		/right: 13\.5px;[^}]*bottom: 8px;[^}]*width: 65px;[^}]*height: 285px;/,
 	);
-	assert.match(stop, /<circle/);
-	assert.match(stop, /<rect[^>]*fill="white"[^>]*stroke="#021D42"/);
+	assert.match(barRule('.figma-layout .pp-l-side'), /right: 92\.5px;[^}]*bottom: 8px;[^}]*width: 46px;/);
+	const stats = barRule('.figma-layout .pp-l-stats');
+	assert.match(stats, /left: 14px;[^}]*bottom: 8px;/);
+	assert.match(barRule('.figma-layout .pp-l-box'), /width: 120px;[^}]*height: 41px;/);
+	const { statPanelLayout } = await import('../src/game/panelLayout.ts');
+	const cards = statPanelLayout(800, 0, true);
+	const lowestCard = Math.max(
+		...Object.values(cards)
+			.filter((b) => typeof b === 'object')
+			.map((b) => b.y + b.height),
+	);
+	// BALANCE over WIN: two 41 boxes, 6 apart, on the 8 foot line.
+	assert.ok(lowestCard <= 360 - 8 - (41 * 2 + 6), `cards end at ${lowestCard}`);
+});
+
+test('portrait rows keep the shared stage geometry; the spin disc cannot grow its row', () => {
+	const row = barRule('.figma-layout .pp-p-row');
+	assert.match(row, /top: var\(--portrait-hud-top\)/);
+	assert.match(row, /grid-template-rows: minmax\(0, 1fr\)/);
+	assert.match(barRule('.figma-layout .pp-p-stats'), /top: var\(--portrait-metrics-top\)/);
+	assert.match(game, /--portrait-hud-top:\$\{PORTRAIT_LAYOUT.hudTop\}px/);
+	assert.match(game, /--portrait-metrics-top:\$\{PORTRAIT_LAYOUT.metricsTop\}px/);
+});
+
+test('phone controls keep a 44px hit area at any stage zoom', () => {
+	const hit = barRule(
+		'.figma-layout:is(.portrait, .compact) .pp-deck :is(.pp-btn, .pp-bonus, .pp-spin)::after',
+	);
+	assert.match(hit, /width: max\(100%, calc\(44px \/ var\(--stage-scale, 1\)\)\)/);
+	assert.match(hit, /height: max\(100%, calc\(44px \/ var\(--stage-scale, 1\)\)\)/);
+	assert.match(game, /--stage-scale:\$\{stageScale\}/);
+});
+
+test('the deck still drops in with the board on entry, and fades under reduced motion', () => {
+	assert.match(bar, /\n\.figma-layout\.entry-leaving \.pp-deck \{\s*animation: gates-hud-arrive /);
+	assert.match(
+		barRule('.figma-temple.reduced .figma-layout.entry-leaving .pp-deck'),
+		/animation: gates-hud-fade/,
+	);
+	assert.match(css, /@keyframes gates-hud-arrive/);
+	assert.match(css, /@keyframes gates-hud-fade/);
+});
+
+test('bar glyphs are literal paths, so the packager keeps them', async () => {
+	const { runtimeAssets } = await import('../tools/package-assets.mjs');
+	const { keep } = await runtimeAssets();
+	for (const name of [
+		'menu',
+		'spin',
+		'auto',
+		'arrow',
+		'bonus-mark',
+		'turbo-off',
+		'turbo',
+		'turbo-super',
+		'minus',
+		'plus',
+	])
+		assert.ok(keep.has(`assets/the-gates/bar/${name}.svg`), name);
+	assert.doesNotMatch(game, /BAR_ROOT|\$\{BAR/);
+});
+
+test('autoplay stop: a black square over faded arrows; autoplay locks bet and autoplay controls', () => {
+	assert.match(game, /class:pp-spin--stop=\{spinStopMode\}/);
+	assert.match(game, /const spinStopMode = \$derived\(stateBet.autoSpinsCounter > 0 \|\| busy\)/);
+	assert.match(game, /\{:else if spinStopMode\}<span class="pp-spin-stop"/);
+	assert.match(barRule('.figma-layout .pp-spin-stop'), /background: #000;/);
+	assert.match(barRule('.figma-layout .pp-spin--stop .pp-spin-icon'), /opacity: 0\.25;/);
+	// Autoplay and both bet directions lock while autoplay runs.
 	assert.match(game, /disabled=\{!canPlay \|\|\s*stateBet.autoSpinsCounter > 0 \|\|\s*demo/);
-	assert.match(game, /stateBet.autoSpinsCounter > 0/);
+	for (const name of ['betDownDisabled', 'betUpDisabled'])
+		assert.match(
+			game,
+			new RegExp(`const ${name} = \\$derived\\(\\s*!canPlay \\|\\|\\s*stateBet.autoSpinsCounter > 0`),
+		);
 });
 
-test('autoplay counter sits below stop square with outlined white text; disabled cursor is explicit', () => {
-	const css = readFileSync(new URL('../src/figma.css', import.meta.url), 'utf8');
-	const style = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
-	const counter = css.match(/\.figma-layout \.spin-button > span \{([^}]+)\}/)[1];
-	assert.match(counter, /top: 70%/);
-	assert.match(counter, /bottom: auto/);
-	assert.match(counter, /color: #fff/);
-	assert.match(counter, /-webkit-text-stroke: 1px #021d42/);
-	assert.match(counter, /paint-order: stroke fill/);
+test('autoplay counter replaces the stop square in the disc; disabled cursor is explicit', () => {
+	assert.match(game, /\{#if stateBet.autoSpinsCounter > 0\}<span\s+class="pp-spin-count"/);
+	const counter = barRule('.figma-layout .pp-spin-count');
+	assert.match(counter, /background: #fff;/);
+	assert.match(counter, /color: #000;/);
 	assert.match(style, /button:disabled \{\s*cursor: not-allowed/);
+	// The bar never overrides that cursor.
+	assert.doesNotMatch(bar, /:disabled[^{]*\{[^}]*cursor:/);
 });
 
 test('speed button shows outline, one and two bolts for normal, fast and turbo', () => {
-	const game = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
 	assert.match(
 		game,
-		/speed === 'turbo'[\s\S]*hud\/speed-2.svg[\s\S]*speed === 'fast'[\s\S]*speed-fast.svg[\s\S]*speed-normal.svg/,
+		/speed === 'turbo' \? BAR.turboSuper : speed === 'fast' \? BAR.turbo : BAR.turboOff/,
 	);
-	for (const count of [2]) {
-		const art = readFileSync(
-			new URL(`../static/assets/the-gates/hud/speed-${count}.svg`, import.meta.url),
-			'utf8',
-		);
-		assert.equal((art.match(/<g transform=/g) ?? []).length, count);
-		assert.match(art, /<circle/);
-	}
+	const art = (name) =>
+		readFileSync(new URL(`../static/assets/the-gates/bar/${name}.svg`, import.meta.url), 'utf8');
+	assert.match(art('turbo-off'), /stroke="black"/);
+	assert.equal((art('turbo').match(/<path/g) ?? []).length, 1);
+	assert.equal((art('turbo-super').match(/<path/g) ?? []).length, 2);
 });

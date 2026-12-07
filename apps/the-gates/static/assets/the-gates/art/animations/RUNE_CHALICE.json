@@ -14,13 +14,13 @@
       "name": "impact",
       "parent": "root",
       "x": 0,
-      "y": -38.4
+      "y": -56.769230769230774
     },
     {
       "name": "body",
       "parent": "impact",
       "x": 0,
-      "y": 38.4
+      "y": 56.769230769230774
     },
     {
       "name": "portal-root",
@@ -68,7 +68,7 @@
           "body": {
             "path": "RUNE_CHALICE-art",
             "width": 144.0,
-            "height": 87.77142857142857
+            "height": 116.61538461538461
           }
         },
         "portal-vortex": {

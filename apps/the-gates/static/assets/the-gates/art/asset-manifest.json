@@ -17,29 +17,33 @@
     },
     {
       "path": "backgrounds/normal-original.png",
-      "bytes": 1529564,
-      "sha256": "a685962e1a1b96a99e95feff30fae845580150835fdc7eaa657ded33caf36bc1",
+      "bytes": 622514,
+      "sha256": "95617d4b769d9e9e909ad7ca7d39d9fbb9786a57f706bc1f77159b234fd7a73d",
       "width": 1672,
       "height": 941,
       "mode": "RGB",
       "alphaBounds": null,
-      "nodeId": "11232:12241",
+      "nodeId": "11737:20346",
       "exportScale": null,
       "status": "ready",
-      "notes": []
+      "notes": [
+        "Restyle 2026-12-07 from Figma 11737:20346"
+      ]
     },
     {
       "path": "backgrounds/super-original.png",
-      "bytes": 1489136,
-      "sha256": "56cc184eed445a376f16ec0460ed8ef5970860a9db77ad5e4585e09aff7d9558",
+      "bytes": 594570,
+      "sha256": "67366dc5bd77a7b18dce24f567b3d7a44aad76f50ddb99e37afb1b8d1f51f199",
       "width": 1672,
       "height": 941,
       "mode": "RGB",
       "alphaBounds": null,
-      "nodeId": "11232:13461",
+      "nodeId": "11737:30886",
       "exportScale": null,
       "status": "ready",
-      "notes": []
+      "notes": [
+        "Restyle 2026-12-07 from Figma 11737:30886"
+      ]
     },
     {
       "path": "bonus/hidden-title.png",
@@ -112,17 +116,18 @@
     },
     {
       "path": "gates/normal-leaf-original.png",
-      "bytes": 1445305,
-      "sha256": "57bbc6c6236ee97ab1d082bee0de1c8a6929abb32e49b0e02a71f62b8bffe95f",
+      "bytes": 925358,
+      "sha256": "51597ed9728f514b2d49a969b213349202fdeae647ac0deac248ccd5eac82622",
       "width": 1006,
       "height": 1563,
       "mode": "RGB",
       "alphaBounds": null,
-      "nodeId": "11232:28699",
+      "nodeId": "11737:22975",
       "exportScale": null,
       "status": "ready",
       "notes": [
-        "Whole native source leaf. Left/right share source; mirror only per Figma transform. Vectorized variants may differ; verify before integration."
+        "Whole native source leaf. Left/right share source; mirror only per Figma transform. Vectorized variants may differ; verify before integration.",
+        "Restyle 2026-12-07 from Figma 11737:22975"
       ]
     },
     {
@@ -139,100 +144,6 @@
       "notes": [
         "Whole native source leaf. Left/right share source; mirror only per Figma transform. Vectorized variants may differ; verify before integration."
       ]
-    },
-    {
-      "path": "hud/autoplay-en.png",
-      "bytes": 29291,
-      "sha256": "3ff5b20ebf1c31aa3d226db03a8da10b98b9583223813e8998c79f298ec6b3cf",
-      "width": 204,
-      "height": 204,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        204,
-        204
-      ],
-      "nodeId": "11267:107197",
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [
-        "English text baked into export. Export blank layer for localization; keep current live text dynamic."
-      ]
-    },
-    {
-      "path": "hud/bet-decrease.png",
-      "bytes": 25987,
-      "sha256": "f5de940b120d195779d841d8d6a408a6a07d814eb79a9a87dc0aad7a7beaa951",
-      "width": 204,
-      "height": 204,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        204,
-        204
-      ],
-      "nodeId": "11267:107184",
-      "exportScale": 4,
-      "status": "ready",
-      "notes": []
-    },
-    {
-      "path": "hud/bonus-button-blank.png",
-      "bytes": 47586,
-      "sha256": "12cbe0675ef45920f297a5b716dd278176c1394c88c2ffb4bc99cbf6b1ecddc2",
-      "width": 592,
-      "height": 248,
-      "mode": "RGBA",
-      "alphaBounds": [
-        20,
-        20,
-        572,
-        228
-      ],
-      "nodeId": "11267:107179",
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [
-        "Blank button artwork; label remains localized dynamic UI."
-      ]
-    },
-    {
-      "path": "hud/info.png",
-      "bytes": 25232,
-      "sha256": "fd0964774f78f516289d9e570f7b0754a86bf7e13d2858600893ae92a98d23bd",
-      "width": 204,
-      "height": 204,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        204,
-        204
-      ],
-      "nodeId": "11267:107085",
-      "exportScale": 4,
-      "status": "ready",
-      "notes": []
-    },
-    {
-      "path": "hud/menu.png",
-      "bytes": 26763,
-      "sha256": "91bd0097a8ac5c800e7708099bbe36b6cc50f8ef4dcbe921b2c9cce70b477258",
-      "width": 204,
-      "height": 204,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        204,
-        204
-      ],
-      "nodeId": "11267:107167",
-      "exportScale": 4,
-      "status": "ready",
-      "notes": []
     },
     {
       "path": "panels/bonus-counter-blank.png",
@@ -253,227 +164,6 @@
       "notes": [
         "Blank current bonus intro panel; spin/amount text remains dynamic."
       ]
-    },
-    {
-      "path": "symbols/blue-gem.png",
-      "bytes": 13300,
-      "sha256": "3b0ab06c07620d2842947b8870589684425eb41b77773310642b10d28316b2b7",
-      "width": 302,
-      "height": 312,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        302,
-        312
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "Group 301.png",
-      "sourceArchive": "/Users/simeonhristov/Downloads/THE-GATES-symbols-4x-20261012.zip"
-    },
-    {
-      "path": "symbols/coin.png",
-      "bytes": 120056,
-      "sha256": "2bf3b76d427476d6e82cb421f36d215f7e1f12d8f51e2894e11fe9bedcba9b5e",
-      "width": 400,
-      "height": 312,
-      "mode": "RGBA",
-      "alphaBounds": [
-        52,
-        12,
-        349,
-        305
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "coin.png",
-      "sourceArchive": "/Users/simeonhristov/Downloads/THE-GATES-symbols-4x-20261012.zip"
-    },
-    {
-      "path": "symbols/eye.png",
-      "bytes": 24837,
-      "sha256": "ccf27982ae96d838f67cbbacc427da7d4528265c190db551f671d4c69a6d0e41",
-      "width": 346,
-      "height": 270,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        346,
-        269
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "eye.png",
-      "source": "User replacement 2026-10-16: eye.png",
-      "sourceFile": "/Users/simeonhristov/Downloads/eye.png"
-    },
-    {
-      "path": "symbols/gold-gem.png",
-      "bytes": 12468,
-      "sha256": "07baa4951452d7ec76b8bbb485600c218a2c38b53df0b74efa57f045790e520b",
-      "width": 300,
-      "height": 305,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        300,
-        305
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "Group 307.png",
-      "sourceArchive": "/Users/simeonhristov/Downloads/THE-GATES-symbols-4x-20261012.zip"
-    },
-    {
-      "path": "symbols/green-gem.png",
-      "bytes": 14650,
-      "sha256": "33a5f5829ca7d6652d52752bc575b601b5bad021c0272801e2ec6aac8b659f83",
-      "width": 297,
-      "height": 308,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        297,
-        308
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "Group 304.png",
-      "sourceArchive": "/Users/simeonhristov/Downloads/THE-GATES-symbols-4x-20261012.zip"
-    },
-    {
-      "path": "symbols/key.png",
-      "bytes": 203341,
-      "sha256": "fdcd7f444a8861f36c8fffeb2fa165069c0e5fa7365f2d2362a9fd1da5b84a8f",
-      "width": 930,
-      "height": 926,
-      "mode": "RGBA",
-      "alphaBounds": [
-        56,
-        29,
-        848,
-        889
-      ],
-      "nodeId": "11255:62227",
-      "exportScale": null,
-      "status": "ready",
-      "notes": [],
-      "source": "User replacement 2026-10-15: The Gates Slot Group 313.png"
-    },
-    {
-      "path": "symbols/envelope.png",
-      "bytes": 69107,
-      "sha256": "1f90da66fab4c44957c4b89ec0e7ed29f1698a5ae183b2f39a3cb177c5a3fd26",
-      "width": 315,
-      "height": 192,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        301,
-        180
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "pismo.png",
-      "source": "User replacement 2026-10-16: pismo.png",
-      "sourceFile": "/Users/simeonhristov/Downloads/pismo.png"
-    },
-    {
-      "path": "symbols/orb.png",
-      "bytes": 30387,
-      "sha256": "9323fad30dde99c6d82d8141d7d27449f684b0b792f559dd833bb04c8fc734e3",
-      "width": 400,
-      "height": 312,
-      "mode": "RGBA",
-      "alphaBounds": [
-        55,
-        13,
-        345,
-        303
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "atmosphere.png",
-      "sourceArchive": "/Users/simeonhristov/Downloads/THE-GATES-symbols-4x-20261012.zip"
-    },
-    {
-      "path": "symbols/pharaoh.png",
-      "bytes": 41514,
-      "sha256": "7fb4c005ec71f1c369661780dd78050702c42b2d26a4b95ba524e52e610f6dfe",
-      "width": 400,
-      "height": 312,
-      "mode": "RGBA",
-      "alphaBounds": [
-        44,
-        8,
-        360,
-        305
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "pharaon.png",
-      "sourceArchive": "/Users/simeonhristov/Downloads/THE-GATES-symbols-4x-20261012.zip"
-    },
-    {
-      "path": "symbols/purple-gem.png",
-      "bytes": 14478,
-      "sha256": "a512d9ac5c3dfab41983444fc2825f90099cd120e740a08fb6d3a9ce40ef6cd8",
-      "width": 305,
-      "height": 312,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        305,
-        312
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "Group 306.png",
-      "sourceArchive": "/Users/simeonhristov/Downloads/THE-GATES-symbols-4x-20261012.zip"
-    },
-    {
-      "path": "symbols/red-gem.png",
-      "bytes": 13833,
-      "sha256": "fa126e65ab04de6db9eea08b922188f02deef74f6d54ab046c36ff4a7fe13e2a",
-      "width": 309,
-      "height": 314,
-      "mode": "RGBA",
-      "alphaBounds": [
-        0,
-        0,
-        309,
-        314
-      ],
-      "nodeId": null,
-      "exportScale": 4,
-      "status": "ready",
-      "notes": [],
-      "exportName": "Group 302.png",
-      "sourceArchive": "/Users/simeonhristov/Downloads/THE-GATES-symbols-4x-20261012.zip"
     },
     {
       "path": "wins/epic-banner.png",

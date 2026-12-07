@@ -1,6 +1,6 @@
-flower.png
-size: 304,304
+../art/animations/symbol-body-stub.png
+size: 2,2
 filter: Linear,Linear
 pma: false
 rainbow-wild
-  bounds: 12,6,278,292
+  bounds: 0,0,2,2

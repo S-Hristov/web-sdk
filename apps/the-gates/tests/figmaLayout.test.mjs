@@ -44,11 +44,12 @@ test('portrait intro has independent clearance after shortening the game stage',
 	}
 });
 
-test('native frame opening has no added left padding and ends before bottom frame', () => {
-	assert.equal(BOARD_WINDOW.left * 1494, 91);
-	assert.equal(BOARD_WINDOW.top * 1052, 103);
-	assert.equal((BOARD_WINDOW.left + BOARD_WINDOW.width) * 1494, 1403);
-	assert.ok(Math.abs((BOARD_WINDOW.top + BOARD_WINDOW.height) * 1052 - 933) < 1e-9);
+test('reel window is the restyle frame\'s navy bed (Figma 11696:20344, frame 777x574 at 209,9)', () => {
+	const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+	near(BOARD_WINDOW.left * 777, 252 - 209);
+	near(BOARD_WINDOW.top * 574, 56.5 - 9);
+	near((BOARD_WINDOW.left + BOARD_WINDOW.width) * 777, 252 + 695 - 209);
+	near((BOARD_WINDOW.top + BOARD_WINDOW.height) * 574, 56.5 + 475 - 9);
 });
 
 test('short desktop windows never switch to mobile landscape', () => {

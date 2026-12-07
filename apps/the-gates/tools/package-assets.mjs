@@ -5,7 +5,7 @@ import { readFile, readdir, stat, unlink } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { ART_ROOT, UI_ART_ROOT, MOTION_ROOT, SYMBOL_ART } from '../src/game/art.ts';
+import { ART_ROOT, UI_ART_ROOT, MOTION_ROOT, SYMBOL_TILES } from '../src/game/art.ts';
 import { samePixelPng } from './png-encoding.mjs';
 import { WIN_TIERS } from '../src/game/winPresentation.ts';
 
@@ -26,11 +26,11 @@ export async function filesIn(directory) {
 export function staticAssetReferences(text) {
 	const refs = new Set();
 	for (const match of text.matchAll(
-		/(?:\.\/|%sveltekit\.assets%\/)((?:assets\/the-gates\/|fonts\/)[^'"\s)`{}]+\.(?:png|webp|svg|ttf|woff2?|atlas|json))/g,
+		/(?:\.\/|%sveltekit\.assets%\/)((?:assets\/the-gates\/|fonts\/)[^'"\s)`{}]+\.(?:png|jpe?g|webp|svg|ttf|woff2?|atlas|json))/g,
 	))
 		refs.add(match[1]);
 	for (const match of text.matchAll(
-		/\$\{(ART_ROOT|UI_ART_ROOT|MOTION_ROOT)\}([^'"`\s{}]+\.(?:png|webp|svg|atlas|json))/g,
+		/\$\{(ART_ROOT|UI_ART_ROOT|MOTION_ROOT)\}([^'"`\s{}]+\.(?:png|jpe?g|webp|svg|atlas|json))/g,
 	)) {
 		// Fully literal suffixes only; dynamic symbols/tier families are seeded below.
 		if (!match[2].includes('$')) refs.add(`${roots[match[1]]}${match[2]}`.replace(/^\.\//, ''));
@@ -82,7 +82,7 @@ export async function runtimeAssets() {
 		add(`assets/the-gates/audio/${file}.mp3`);
 	add('assets/the-gates/audio/provenance.json');
 	add('assets/the-gates/stat-panels/provenance.json');
-	add('assets/the-gates/symbol-parts/provenance.json');
+	add('assets/the-gates/restyle/provenance.json');
 	// Distribution notices are required package dependencies, never unused artwork.
 	add('assets/the-gates/licenses/THIRD-PARTY.txt');
 	add('assets/the-gates/logo/provenance.json');
@@ -108,10 +108,9 @@ export async function runtimeAssets() {
 	for (const tier of ['normal', 'super', 'hidden']) {
 		rig('assets/the-gates/portrait/', `gate-${tier}`);
 	}
-	for (const [name, bitmap] of Object.entries(SYMBOL_ART)) {
-		add(`${ART_ROOT}symbols/${bitmap}.png`);
-		rig(MOTION_ROOT, name, 'symbols-normal');
-	}
+	// Rigs only drive motion; every symbol draws its restyle tile (one 2x2 stub atlas page).
+	for (const name of Object.keys(SYMBOL_TILES)) if (name !== 'WILD') rig(MOTION_ROOT, name, 'symbols-normal');
+	add(`${MOTION_ROOT}symbol-body-stub.png`);
 	for (const tier of ['normal', 'super', 'hidden']) {
 		add(`${MOTION_ROOT}symbols-${tier}.atlas`);
 		rig(MOTION_ROOT, `gate-${tier}`);
@@ -129,7 +128,15 @@ export async function runtimeAssets() {
 	add('assets/the-gates/gates-base/portal-provenance.json');
 	add('assets/the-gates/gates-base/provenance.json');
 	rig('./assets/the-gates/wild/', 'WILD', 'symbols');
-	add('assets/the-gates/wild/provenance.json');
+	// Mascot loop plays as a <video>; the source scanner only knows image/rig extensions.
+	for (const file of [
+		'sefi-v3.webm',
+		'sefi-v3.mp4',
+		'sefi-bonus.webm',
+		'sefi-bonus.mp4',
+		'provenance.json',
+	])
+		add(`assets/the-gates/mascot/${file}`);
 	// Every atlas page is a real loader dependency, including portal/spark layers.
 	for (const file of [...keep].filter((file) => file.endsWith('.atlas'))) {
 		for (const page of atlasPageReferences(

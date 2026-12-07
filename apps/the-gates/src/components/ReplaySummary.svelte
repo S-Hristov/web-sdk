@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { backdropIn, backdropOut, panelIn, panelOut } from '../game/dialogMotion';
 	import { onMount } from 'svelte';
 	import ButtonLabel from './ButtonLabel.svelte';
 	import FitNumber from './FitNumber.svelte';
@@ -7,9 +8,6 @@
 	import { t } from '../i18n';
 	let {
 		mode,
-		eventId,
-		gameId = '',
-		version = '',
 		bet,
 		cost,
 		costMultiplier,
@@ -20,9 +18,6 @@
 		play,
 	}: {
 		mode: string;
-		eventId: string;
-		gameId?: string;
-		version?: string;
 		bet: string;
 		cost: string;
 		costMultiplier: string;
@@ -48,8 +43,12 @@
 	aria-label={t('REPLAY')}
 	tabindex="-1"
 	data-pixi-overlay
+	in:backdropIn
+	out:backdropOut
 >
 	<section
+		in:panelIn
+		out:panelOut
 		class="replay-summary"
 		class:portrait={fit.portrait}
 		class:compact={fit.compact}
@@ -57,28 +56,28 @@
 	>
 		<header>
 			<span class="replay-brand">{t('THE GATES')}</span>
-			<h2>{t('REPLAY')}</h2>
+			<h2>{t('BET REPLAY')}</h2>
 		</header>
+		<!-- Stake's Bet Replay card (R-15): Mode, Base Bet, Cost Multiplier, Total Bet Cost,
+		     Payout Multiplier, Total Win. No event / game / version ids. -->
 		<dl class="replay-meta">
 			<div>
 				<dt>{t('MODE')}</dt>
 				<dd>{mode}</dd>
-			</div>
-			<div>
-				<dt>{t('EVENT')}</dt>
-				<dd class="replay-id">{eventId || '—'}</dd>
 			</div>
 		</dl>
 		<dl class="replay-stats">
 			<div>
 				<dt>{t('BASE BET')}</dt>
 				<dd><FitNumber text={bet} /></dd>
-				<small>{t('REPLAY BASE UNIT')}</small>
+			</div>
+			<div>
+				<dt>{t('COST MULTIPLIER')}</dt>
+				<dd><FitNumber text={costMultiplier} /></dd>
 			</div>
 			<div>
 				<dt>{t('TOTAL COST')}</dt>
 				<dd><FitNumber text={cost} /></dd>
-				<small>{t('COST MULTIPLIER')} <strong>{costMultiplier}</strong></small>
 			</div>
 			<div>
 				<dt>{t('PAYOUT MULTIPLIER')}</dt>
@@ -91,11 +90,6 @@
 				<small>{t('REPLAY RESULT')}</small>
 			</div>
 		</dl>
-		{#if gameId || version}<div class="replay-version">
-				{#if gameId}<span>{t('GAME')} <b>{gameId}</b></span>{/if}{#if version}<span
-						>{t('VERSION')} <b>{version}</b></span
-					>{/if}
-			</div>{/if}
 		<button class="gold-button" disabled={!ready} onclick={play}
 			><ButtonLabel text={t(played ? 'PLAY AGAIN' : 'START REPLAY')} /></button
 		>
@@ -158,7 +152,7 @@
 	}
 	.replay-meta {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: 1fr;
 		gap: 12px;
 		text-align: start;
 	}
@@ -180,14 +174,9 @@
 		margin-top: 5px;
 		overflow-wrap: anywhere;
 	}
-	.replay-meta .replay-id {
-		font:
-			600 12px/1.3 ui-monospace,
-			monospace;
-	}
 	.replay-stats {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		grid-template-rows: repeat(2, minmax(0, 1fr));
 		gap: 10px;
 		flex: 1;
@@ -215,32 +204,13 @@
 			sans-serif;
 		color: #bbd0e7;
 	}
-	.replay-stats strong {
-		color: #ffe467;
-	}
 	.replay-stats .replay-win {
+		grid-column: span 2;
 		border-color: #e9b83e;
 		background: linear-gradient(135deg, #124d7d, #102c54);
 	}
 	.replay-win dd {
 		color: #ffdf49;
-	}
-	.replay-version {
-		display: flex;
-		justify-content: center;
-		gap: 14px;
-		font:
-			10px/1.2 system-ui,
-			sans-serif;
-		color: #bbd0e7;
-		overflow-wrap: anywhere;
-	}
-	.replay-version span {
-		min-width: 0;
-	}
-	.replay-version b {
-		font-weight: 600;
-		color: #fff;
 	}
 	.replay-summary > button {
 		align-self: center;
@@ -276,9 +246,6 @@
 	.portrait .replay-meta dd {
 		font-size: 16px;
 	}
-	.portrait .replay-meta .replay-id {
-		font-size: 11px;
-	}
 	.portrait .replay-stats > div {
 		padding: 8px;
 	}
@@ -298,13 +265,13 @@
 	.compact .replay-meta dd {
 		font-size: 16px;
 	}
-	.compact .replay-meta .replay-id {
-		font-size: 12px;
-	}
 	.compact .replay-stats {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		grid-template-rows: minmax(0, 1fr);
 		gap: 8px;
+	}
+	.compact .replay-stats .replay-win {
+		grid-column: auto;
 	}
 	.compact .replay-stats > div {
 		padding: 8px;

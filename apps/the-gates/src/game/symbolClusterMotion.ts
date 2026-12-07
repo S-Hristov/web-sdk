@@ -13,12 +13,16 @@ export const CLUSTER_SYMBOLS: readonly SymbolName[] = [
 	'GREEN_GEM',
 	'PURPLE_GEM',
 	'AMBER_GEM',
+	// Restyle 2026-12-07: the Key is a full tile too.
+	'KEY',
 ];
 export const CLUSTER_GESTURE_MS = 900;
-// Gem light sweeps need more breathing room; keep Eye / Sun / Orb unchanged.
+// Gem light sweeps (and the Ankh's turning gem) need more breathing room; keep Eye / Sun / Orb unchanged.
 export const GEM_GESTURE_MS = 1800;
 export function clusterGestureMs(name: SymbolName) {
-	return name.endsWith('_GEM') || name === 'WILD' ? GEM_GESTURE_MS : CLUSTER_GESTURE_MS;
+	return name.endsWith('_GEM') || name === 'WILD' || name === 'RUNE_CHALICE'
+		? GEM_GESTURE_MS
+		: CLUSTER_GESTURE_MS;
 }
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (v: number) => {
@@ -71,36 +75,3 @@ export function clusterFrame(age: number, reduced = false, duration = CLUSTER_GE
 		sparkle: active * Math.max(0, Math.sin((p - 0.48) * Math.PI * 5)),
 	};
 }
-/** Keep the previous ink footprint despite transparent margins in the old atlas. */
-export function clusterArtUnits(name: SymbolName) {
-	return name === 'WILD'
-		? (260 * 292) / 278 / 0.9
-		: name === 'RUNE_CHALICE'
-			? 152.88888888888889
-			: name === 'SACRED_EYE'
-				? 144
-				: name.endsWith('_GEM')
-					? 160
-					: 120;
-}
-export const SYMBOL_PART_FILES = {
-	sunBadge: './assets/the-gates/symbol-parts/sun/badge.png',
-	sunRays: './assets/the-gates/symbol-parts/sun/rays.png',
-	sunFace: './assets/the-gates/symbol-parts/sun/face.png',
-	orbFrame: './assets/the-gates/symbol-parts/orb/frame.png',
-	orbSpiral: './assets/the-gates/symbol-parts/orb/spiral.png',
-	eyeBorder: './assets/the-gates/symbol-parts/eye/border.png',
-	eyeBackground: './assets/the-gates/symbol-parts/eye/background.png',
-	eyeIris: './assets/the-gates/symbol-parts/eye/iris.png',
-	pharaohBody: './assets/the-gates/symbol-parts/pharaoh/body.png',
-	pharaohEyeLeft: './assets/the-gates/symbol-parts/pharaoh/eye-left.png',
-	pharaohEyeRight: './assets/the-gates/symbol-parts/pharaoh/eye-right.png',
-	pharaohBrowLeft: './assets/the-gates/symbol-parts/pharaoh/brow-left.png',
-	pharaohBrowRight: './assets/the-gates/symbol-parts/pharaoh/brow-right.png',
-	pharaohGem: './assets/the-gates/symbol-parts/pharaoh/gem.png',
-	envelopeClosed: './assets/the-gates/art/symbols/envelope.png',
-	envelopeBody: './assets/the-gates/symbol-parts/envelope/body.png',
-	envelopeFlap: './assets/the-gates/symbol-parts/envelope/flap.png',
-	envelopeSealLower: './assets/the-gates/symbol-parts/envelope/seal-lower.png',
-	wildFlower: './assets/the-gates/wild/flower.png',
-} as const;

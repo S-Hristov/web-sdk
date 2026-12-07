@@ -8,7 +8,7 @@ import {
 	SkeletonJson,
 } from '@esotericsoftware/spine-core';
 import { SpinePose } from '../src/game/spine.ts';
-import { SYMBOL_ART } from '../src/game/art.ts';
+import { SYMBOL_TILES } from '../src/game/art.ts';
 import {
 	portalRemovalTracks,
 	SYMBOL_FULL_SIZE_SECONDS,
@@ -38,7 +38,7 @@ test('every native symbol and portal palette preserves full start pose, rear rim
 		const atlas = new TextureAtlas(readFileSync(new URL(`symbols-${palette}.atlas`, root), 'utf8'));
 		for (const page of atlas.pages)
 			page.setTexture(new FakeTexture({ width: page.width, height: page.height }));
-		for (const name of Object.keys(SYMBOL_ART))
+		for (const name of Object.keys(SYMBOL_TILES).filter((n) => n !== 'WILD'))
 			for (const seed of ['round-1', 'round-2']) {
 				const json = JSON.parse(readFileSync(new URL(`${name}.json`, root), 'utf8'));
 				json.animations.remove = portalRemovalTracks(`${seed}:${name}`);

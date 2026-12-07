@@ -2,7 +2,7 @@
 	import { multiplierRewardText } from '../game/rewardVisual';
 	import { panelCounters, panelBonusWin } from '../game/panelPresentation';
 	import { effectiveSpeed } from '../game/uiPolicy';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import { requestEndRound } from 'rgs-requests';
 	import { finishUnfinishedRound } from '../game/finishUnfinished';
 	import { dev } from '$app/environment';
@@ -54,12 +54,16 @@
 	import Icon from './Icon.svelte';
 	import OptionsIcon from './OptionsIcon.svelte';
 	import Modal from './Modal.svelte';
+	import { leanConnection, startAssetWarmup } from '../game/assetWarmup';
+	import BuyMenu from './BuyMenu.svelte';
+	import Mascot from './Mascot.svelte';
+	import { mascotClip } from '../game/mascot';
 	import { validAutoplayCount } from '../game/autoplayCounts';
 	import AutoplayControls from './AutoplayControls.svelte';
 	import ResumeRound from './ResumeRound.svelte';
 	import ReplaySummary from './ReplaySummary.svelte';
 	import { liveSpinWin } from '../game/tumbleLabels';
-	import { PORTRAIT_ART_ROOT } from '../game/art';
+	import { PORTRAIT_ART_ROOT, BAR } from '../game/art';
 	import { formatReplayMultiplier } from '../game/replayLayout';
 	import Welcome from './Welcome.svelte';
 	import GpuSurface from './GpuSurface.svelte';
@@ -84,7 +88,7 @@
 	import { fitFigmaLayout } from '../game/figmaLayout';
 	import { PORTRAIT_LAYOUT } from '../game/panelLayout';
 	import { isMobileDevice } from '../game/deviceType';
-	import { ART_ROOT, UI_ART_ROOT, artTier } from '../game/art';
+	import { ART_ROOT, UI_ART_ROOT, artTier, BASE_BACKGROUND, BOARD_FRAME, SYMBOL_TILES } from '../game/art';
 	let { demo = false }: { demo?: boolean } = $props();
 	stateConfig.jurisdiction = normalizeGatesJurisdiction(
 		stateConfig.jurisdiction,
@@ -112,6 +116,20 @@
 		landingReady = $state(false),
 		entryLeavingAt = $state(0);
 	let entryTimer: ReturnType<typeof setTimeout> | undefined;
+	// Once the splash is up (or a replay is ready), quietly warm the gate/win/bonus art so
+	// the first gate, big win or bonus doesn't stall on a download. Starts once, stops on unmount.
+	let warmup: ReturnType<typeof startAssetWarmup> | undefined;
+	$effect(() => {
+		if (warmup || !(landingReady || (replay && ready))) return;
+		warmup = startAssetWarmup({
+			portrait: untrack(() => windowWidth < windowHeight),
+			lean: leanConnection(
+				(navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+					.connection,
+			),
+		});
+	});
+	onDestroy(() => warmup?.stop());
 	function enterGame() {
 		if (entered || entryLeavingAt || !landingReady || !loadingMinDone) return;
 		entryLeavingAt = performance.now();
@@ -131,7 +149,7 @@
 	let stageScale = $state(1);
 	let windowWidth = $state(1200),
 		windowHeight = $state(800);
-	const buyFit = $derived(fitBuyMenu(windowWidth, windowHeight, mode !== 'BASE'));
+	const buyFit = $derived(fitBuyMenu(windowWidth, windowHeight));
 	const currentSpinWin = $derived(
 		liveSpinWin(
 			runtime.game.raw,
@@ -146,6 +164,7 @@
 	const visualTier = $derived(
 		runtime.sceneTierOverride ? runtime.sceneTierOverride.tier : runtime.game.tier,
 	);
+	const sefi = $derived(mascotClip({ layoutWidth, bonus: !!visualTier, entered }));
 	$effect(() => {
 		setGameMusic(musicForScene(entered, visualTier));
 	});
@@ -156,7 +175,7 @@
 				? `${ART_ROOT}backgrounds/${artTier(visualTier)}-original.png`
 				: layoutWidth === 360 || layoutWidth === 800
 					? `${UI_ART_ROOT}backgrounds/cloud-castle-original.png`
-					: `${UI_ART_ROOT}base-background.png`,
+					: BASE_BACKGROUND,
 	);
 	const speed = $derived(
 		effectiveSpeed(
@@ -215,6 +234,34 @@
 			!stateConfig.jurisdiction.disabledTurbo,
 	);
 	const money = (n: number) => formatWalletAmount(stateBet.currency, n);
+	// The Press Play bar's state (see the footer): which of its three layouts the stage is in, and
+	// the three amounts it reads out.
+	const hudLayout = $derived(
+		layoutWidth === 360 ? 'portrait' : layoutWidth === 800 ? 'landscape' : 'desktop',
+	);
+	const featureActive = $derived(mode === 'CHANCE' || mode === 'FEATURE');
+	const spinStopMode = $derived(stateBet.autoSpinsCounter > 0 || busy);
+	const betDownDisabled = $derived(
+		!canPlay ||
+			stateBet.autoSpinsCounter > 0 ||
+			stateBet.betAmount <= stateConfig.betAmountOptions[0],
+	);
+	const betUpDisabled = $derived(
+		!canPlay ||
+			stateBet.autoSpinsCounter > 0 ||
+			stateBet.betAmount >= stateConfig.betAmountOptions.at(-1)!,
+	);
+	const hudBalanceText = $derived(money(stateBet.balanceAmount));
+	const hudWinText = $derived(
+		winnings(
+			runtime.game.tier ? currentSpinWin : runtime.busy ? currentSpinWin : runtime.game.total,
+		),
+	);
+	const hudBetText = $derived(
+		replay
+			? formatWinAmount(stateBet.currency, hudBetAmount(stateBet.betAmount, mode))
+			: money(hudBetAmount(stateBet.betAmount, mode)),
+	);
 	const winnings = (n: number, target = n) =>
 		formatWinAmount(
 			stateBet.currency,
@@ -230,6 +277,24 @@
 					? t(playerErrorKey(stateModal.modal.error))
 					: '',
 	);
+	// R-06: a rejected wager (balance, limits, a network blip) leaves the round idle and the
+	// session valid, so the player closes it and carries on. Only a broken session, failed
+	// presentation or lost GPU still needs a reload.
+	// Authenticate mounts the game even when it fails; an error already present at mount means
+	// there is no session to return to.
+	const sessionFailedAtBoot = stateModal.modal?.name === 'error';
+	const errorDismissible = $derived(
+		!sessionFailedAtBoot &&
+			!replay &&
+			!gpu.error &&
+			!runtime.error &&
+			ready &&
+			!runtime.busy &&
+			stateModal.modal?.name === 'error',
+	);
+	function closeError() {
+		if (errorDismissible) stateModal.modal = null;
+	}
 	const insufficientBalance = $derived(
 		!demo && ready && entered && !replay && !busy && !stateBetDerived.isBetCostAvailable(),
 	);
@@ -304,12 +369,14 @@
 		)
 			return;
 		menuOpen = false;
-		modal = null;
 		if ((key === 'CHANCE' || key === 'FEATURE') && mode === key) {
+			modal = null;
 			stateBet.activeBetModeKey = 'BASE';
 		} else if (COSTS[key] <= 5) {
+			modal = null;
 			stateBet.activeBetModeKey = key;
 		} else {
+			// Keep the buy menu underneath: Back on the confirmation returns to it.
 			selected = key;
 		}
 	}
@@ -326,6 +393,7 @@
 		const next = selected;
 		stateBet.activeBetModeKey = next;
 		selected = null;
+		modal = null;
 		if (['BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'].includes(next)) void spin(true);
 	}
 	function resume() {
@@ -603,11 +671,12 @@
 		let disposed = false;
 		Promise.all(
 			[
-				`${UI_ART_ROOT}base-background.png`,
+				BASE_BACKGROUND,
 				`${UI_ART_ROOT}backgrounds/cloud-castle-original.png`,
-				`${UI_ART_ROOT}reel-frame.png`,
+				BOARD_FRAME,
 				`${UI_ART_ROOT}logo-badge.png`,
-				`${ART_ROOT}symbols/gold-gem.png`,
+				SYMBOL_TILES.AMBER_GEM,
+				...Object.values(BAR),
 			].map(async (src, _index, assets) => {
 				const image = await loadAssetImage(src);
 				if (!disposed) loadingProgress += 0.8 / assets.length;
@@ -618,6 +687,8 @@
 				Promise.all([
 					document.fonts.load('18px GatesCartoon'),
 					document.fonts.load('900 16px GatesBody'),
+					document.fonts.load('600 16px GatesBar'),
+					document.fonts.load('700 16px GatesBar'),
 				]),
 			)
 			.then(() => {
@@ -710,6 +781,22 @@
 		style={`width:${layoutWidth}px;height:${layoutHeight}px;zoom:${stageScale};--portrait-board-top:${PORTRAIT_LAYOUT.boardTop}px;--portrait-hud-top:${PORTRAIT_LAYOUT.hudTop}px;--portrait-metrics-top:${PORTRAIT_LAYOUT.metricsTop}px;--stage-scale:${stageScale};--entry-lift:${-(layoutHeight + windowHeight / stageScale)}px`}
 		data-design-node="11270:125205"
 	>
+		<!-- Count from the click, not the end of the 1.25s splash exit. The bonus clip
+		     downloads once the player is in the base game, ready for the first trigger. -->
+		<Mascot
+			clip="base"
+			{layoutWidth}
+			visible={sefi === 'base'}
+			reduced={runtime.reduced}
+			warm={landingReady && (layoutWidth === 1200 || layoutWidth === 360)}
+		/>
+		<Mascot
+			clip="bonus"
+			{layoutWidth}
+			visible={sefi === 'bonus'}
+			reduced={runtime.reduced}
+			warm={entered && layoutWidth === 1200}
+		/>
 		<div
 			class="game-logo"
 			bind:this={sceneLogoHost}
@@ -772,194 +859,235 @@
 				</div>
 			</div>
 		</section>
-		<footer class="control-deck">
-			<div class="hud-button-rail">
-				<div class="hud-left">
-					<div class="hud-utilities">
-						<button
-							class="icon-button menu-button"
-							aria-label={t('MENU')}
-							aria-expanded={menuOpen}
-							aria-controls="gates-utility-menu"
-							disabled={!entered}
-							onclick={() => (menuOpen = !menuOpen)}
-						>
-							<img draggable="false" src={`${ART_ROOT}hud/menu.png`} alt="" />
-						</button>
-						{#if menuOpen}<div
-								class="utility-menu"
-								id="gates-utility-menu"
-								aria-label={t('OPTIONS')}
-							>
-								<button
-									class="audio-toggle"
-									aria-label={t('SOUND')}
-									aria-pressed={stateSound.volumeValueSoundEffect > 0}
-									onclick={() => toggleAudio('sound')}
-								>
-									<span class="option-icon" class:muted={stateSound.volumeValueSoundEffect === 0}
-										><OptionsIcon name="sound" /></span
-									><ButtonLabel text={t('SOUND').toUpperCase()} /></button
-								>
-								<button
-									class="audio-toggle"
-									aria-label={t('MUSIC')}
-									aria-pressed={stateSound.volumeValueMusic > 0}
-									onclick={() => toggleAudio('music')}
-								>
-									<span class="option-icon" class:muted={stateSound.volumeValueMusic === 0}
-										><OptionsIcon name="music" /></span
-									><ButtonLabel text={t('MUSIC').toUpperCase()} /></button
-								>
-								<button
-									aria-label={t('INFO')}
-									onclick={() => {
-										menuOpen = false;
-										modal = 'rules';
-									}}
-									><span class="option-icon"><OptionsIcon name="info" /></span><ButtonLabel
-										text={t('INFO').toUpperCase()}
-									/></button
-								>
-							</div>{/if}
-					</div>
+		<!-- The Press Play bar (2026-11-26, THE-GATES Figma 11591:94731): the studio bottom bar Blob
+		     Split, Forest Gang and the others wear, here with a coral Press Play square. Desktop is
+		     Blob's bar 1:1 in this 1200-wide stage; phone landscape (the 800x360 stage) is Blob's rail;
+		     portrait keeps its two rows and wears the look. Styles: src/pressPlayBar.css. -->
+		{#snippet ppMenu()}
+			<button
+				class="pp-btn pp-menu"
+				class:pp-menu--open={menuOpen}
+				aria-label={t('MENU')}
+				aria-expanded={menuOpen}
+				aria-controls="gates-utility-menu"
+				disabled={!entered}
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				{#if menuOpen}<span class="pp-close-x" aria-hidden="true"></span>{:else}<img
+						class="pp-menu-bars"
+						draggable="false"
+						src={BAR.menu}
+						alt=""
+					/>{/if}
+			</button>
+			{#if menuOpen}<button
+					class="pp-menu-backdrop"
+					tabindex="-1"
+					aria-hidden="true"
+					onclick={() => (menuOpen = false)}
+				></button>
+				<div class="pp-menu-popup" id="gates-utility-menu" aria-label={t('OPTIONS')}>
 					<button
-						class="feature-button"
-						class:return-to-base={mode === 'CHANCE' || mode === 'FEATURE'}
-						hidden={stateConfig.jurisdiction.disabledBuyFeature}
-						disabled={!canPlay ||
-							stateBet.autoSpinsCounter > 0 ||
-							stateConfig.jurisdiction.disabledBuyFeature}
+						class="pp-menu-row"
+						aria-label={t('SOUND')}
+						aria-pressed={stateSound.volumeValueSoundEffect > 0}
+						onclick={() => toggleAudio('sound')}
+					>
+						<span class="pp-menu-icon" class:is-off={stateSound.volumeValueSoundEffect === 0}
+							><OptionsIcon name="sound" /></span
+						><span class="pp-menu-label">{t('SOUND').toUpperCase()}</span>
+					</button>
+					<button
+						class="pp-menu-row"
+						aria-label={t('MUSIC')}
+						aria-pressed={stateSound.volumeValueMusic > 0}
+						onclick={() => toggleAudio('music')}
+					>
+						<span class="pp-menu-icon" class:is-off={stateSound.volumeValueMusic === 0}
+							><OptionsIcon name="music" /></span
+						><span class="pp-menu-label">{t('MUSIC').toUpperCase()}</span>
+					</button>
+					<button
+						class="pp-menu-row"
+						aria-label={t('INFO')}
 						onclick={() => {
-							if (mode === 'CHANCE' || mode === 'FEATURE') stateBet.activeBetModeKey = 'BASE';
-							else modal = 'features';
+							menuOpen = false;
+							modal = 'rules';
 						}}
 					>
-						<span
-							>{mode === 'CHANCE' || mode === 'FEATURE' ? t('DEACTIVATE') : t('BONUS BUTTON')}</span
-						></button
-					>
-				</div>
-				<div class="spin-actions">
-					<button
-						class="spin-button"
-						title={insufficientBalance ? t('ERROR BALANCE') : t('SPIN')}
-						aria-describedby={insufficientBalance ? 'balance-explanation' : undefined}
-						aria-label={stateBet.autoSpinsCounter || busy ? t('STOP') : t('SPIN')}
-						disabled={stateBet.autoSpinsCounter <= 0 &&
-							!runtime.busy &&
-							(!canPlay || (!demo && !stateBetDerived.isBetCostAvailable()))}
-						onclick={() =>
-							stateBet.autoSpinsCounter > 0
-								? (stateBet.autoSpinsCounter = 0)
-								: runtime.busy
-									? runtime.waiting
-										? continuePresentation()
-										: requestSkip()
-									: spin()}
-						>{#if stateBet.autoSpinsCounter || busy}<img
-								draggable="false"
-								src="./assets/the-gates/hud/stop.svg"
-								alt=""
-							/>{#if stateBet.autoSpinsCounter > 0}<span>{stateBet.autoSpinsCounter}</span>{/if}
-						{:else}<img
-								draggable="false"
-								src={layoutWidth === 1200
-									? `${UI_ART_ROOT}spin.svg`
-									: './assets/the-gates/hud/spin-mobile.svg'}
-								alt=""
-							/>{/if}</button
-					>
-					<button
-						class="icon-button speed"
-						hidden={stateConfig.jurisdiction.disabledTurbo}
-						class:active={speed !== 'normal'}
-						data-speed={speed}
-						aria-label={`${t('SPEED')}: ${t('SPEED ' + speed.toUpperCase())}`}
-						title={t('SPEED ' + speed.toUpperCase())}
-						aria-pressed={speed !== 'normal'}
-						disabled={!canChangeSpeed}
-						onclick={changeSpeed}
-						><img
-							draggable="false"
-							src={speed === 'turbo'
-								? './assets/the-gates/hud/speed-2.svg'
-								: speed === 'fast'
-									? `${UI_ART_ROOT}speed-fast.svg`
-									: './assets/the-gates/stat-panels/speed-normal.svg'}
-							alt=""
-						/></button
-					><button
-						class="icon-button"
-						aria-label={t('AUTO')}
-						hidden={stateConfig.jurisdiction.disabledAutoplay}
-						disabled={!canPlay ||
-							stateBet.autoSpinsCounter > 0 ||
-							demo ||
-							stateConfig.jurisdiction.disabledAutoplay}
-						onclick={() => {
-							modal = 'auto';
-						}}><img draggable="false" src={`${ART_ROOT}hud/autoplay-en.png`} alt="" /></button
-					>
-				</div>
-			</div>
-			<div class="bet-stepper">
-				<button
-					class="icon-button"
-					aria-label={`${t('BET')} −`}
-					disabled={!canPlay ||
-						stateBet.autoSpinsCounter > 0 ||
-						stateBet.betAmount <= stateConfig.betAmountOptions[0]}
-					use:holdBetStep={() => stepBet(-1)}
-					><img draggable="false" src={`${ART_ROOT}hud/bet-decrease.png`} alt="" /><span
-						class="bet-step-label"
-						><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></span
-					></button
-				>
-				<button
-					class="icon-button"
-					aria-label={`${t('BET')} +`}
-					disabled={!canPlay ||
-						stateBet.autoSpinsCounter > 0 ||
-						stateBet.betAmount >= stateConfig.betAmountOptions.at(-1)!}
-					use:holdBetStep={() => stepBet(1)}
-					><img draggable="false" src={`${UI_ART_ROOT}bet-plus.svg`} alt="" /><span
-						class="bet-step-label"
-						><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></span
-					></button
-				>
-			</div>
-			<div class="hud-metrics">
-				<div class="wallet">
-					<span>{t('BALANCE')}</span><strong
-						><FitNumber text={money(stateBet.balanceAmount)} /></strong
-					>
-				</div>
-				<div class="win-display" aria-live="polite">
-					<span>{t('WIN')}</span><strong
-						><FitNumber
-							text={winnings(
-								runtime.game.tier
-									? currentSpinWin
-									: runtime.busy
-										? currentSpinWin
-										: runtime.game.total,
-							)}
-						/></strong
-					>
-				</div>
-				<div class="bet-control" class:feature-cost={mode === 'FEATURE' || mode === 'CHANCE'}>
-					<div>
-						<span>{t('BET LABEL')}</span><strong
-							><FitNumber
-								text={replay
-									? formatWinAmount(stateBet.currency, hudBetAmount(stateBet.betAmount, mode))
-									: money(hudBetAmount(stateBet.betAmount, mode))}
-							/></strong
+						<span class="pp-menu-icon"><OptionsIcon name="info" /></span><span
+							class="pp-menu-label">{t('INFO').toUpperCase()}</span
 						>
-					</div>
-				</div>
+					</button>
+				</div>{/if}
+		{/snippet}
+		{#snippet ppBonus(cls: string)}
+			<button
+				class={`pp-bonus ${cls}`}
+				class:is-active={featureActive}
+				aria-label={featureActive ? t('DEACTIVATE') : t('BONUS BUTTON')}
+				hidden={stateConfig.jurisdiction.disabledBuyFeature}
+				disabled={!canPlay ||
+					stateBet.autoSpinsCounter > 0 ||
+					stateConfig.jurisdiction.disabledBuyFeature}
+				onclick={() => {
+					if (featureActive) stateBet.activeBetModeKey = 'BASE';
+					else modal = 'features';
+				}}
+			>
+				<img class="pp-bonus-mark" draggable="false" src={BAR.bonusMark} alt="" />
+				{#if featureActive}<span class="pp-bonus-tag">{t('DEACTIVATE')}</span>{/if}
+			</button>
+		{/snippet}
+		{#snippet ppSpin(cls: string)}
+			<button
+				class={`pp-spin ${cls}`}
+				class:pp-spin--stop={spinStopMode}
+				title={insufficientBalance ? t('ERROR BALANCE') : t('SPIN')}
+				aria-describedby={insufficientBalance ? 'balance-explanation' : undefined}
+				aria-label={spinStopMode ? t('STOP') : t('SPIN')}
+				disabled={stateBet.autoSpinsCounter <= 0 &&
+					!runtime.busy &&
+					(!canPlay || (!demo && !stateBetDerived.isBetCostAvailable()))}
+				onclick={() =>
+					stateBet.autoSpinsCounter > 0
+						? (stateBet.autoSpinsCounter = 0)
+						: runtime.busy
+							? runtime.waiting
+								? continuePresentation()
+								: requestSkip()
+							: spin()}
+			>
+				<img class="pp-spin-icon" draggable="false" src={BAR.spin} alt="" />
+				{#if stateBet.autoSpinsCounter > 0}<span
+						class="pp-spin-count"
+						style={`--count-scale:${String(stateBet.autoSpinsCounter).length >= 3 ? 0.8 : 1}`}
+						>{stateBet.autoSpinsCounter}</span
+					>{:else if spinStopMode}<span class="pp-spin-stop" aria-hidden="true"></span>{/if}
+			</button>
+		{/snippet}
+		{#snippet ppTurbo(cls: string)}
+			<button
+				class={`pp-btn pp-round ${cls}`}
+				class:is-on={speed !== 'normal'}
+				hidden={stateConfig.jurisdiction.disabledTurbo}
+				data-speed={speed}
+				aria-label={`${t('SPEED')}: ${t('SPEED ' + speed.toUpperCase())}`}
+				title={t('SPEED ' + speed.toUpperCase())}
+				aria-pressed={speed !== 'normal'}
+				disabled={!canChangeSpeed}
+				onclick={changeSpeed}
+				><img
+					class="pp-glyph pp-glyph--turbo"
+					draggable="false"
+					src={speed === 'turbo' ? BAR.turboSuper : speed === 'fast' ? BAR.turbo : BAR.turboOff}
+					alt=""
+				/></button
+			>
+		{/snippet}
+		{#snippet ppAuto(cls: string)}
+			<button
+				class={`pp-btn pp-round ${cls}`}
+				aria-label={t('AUTO')}
+				hidden={stateConfig.jurisdiction.disabledAutoplay}
+				disabled={!canPlay ||
+					stateBet.autoSpinsCounter > 0 ||
+					demo ||
+					stateConfig.jurisdiction.disabledAutoplay}
+				onclick={() => {
+					modal = 'auto';
+				}}
+				><img class="pp-glyph pp-glyph--auto" draggable="false" src={BAR.auto} alt="" /></button
+			>
+		{/snippet}
+		{#snippet ppStep(direction: 1 | -1, cls: string, glyph: 'chevron' | 'sign')}
+			<button
+				class={`pp-btn ${cls}`}
+				aria-label={`${t('BET')} ${direction > 0 ? '+' : '−'}`}
+				disabled={direction > 0 ? betUpDisabled : betDownDisabled}
+				use:holdBetStep={() => stepBet(direction)}
+			>
+				{#if glyph === 'chevron'}<img
+						class="pp-chevron"
+						class:pp-chevron--down={direction < 0}
+						draggable="false"
+						src={BAR.arrow}
+						alt=""
+					/>{:else}<img
+						class="pp-sign"
+						draggable="false"
+						src={direction > 0 ? BAR.plus : BAR.minus}
+						alt=""
+					/>{/if}
+			</button>
+		{/snippet}
+		{#snippet ppStat(kind: 'balance' | 'win' | 'bet', cls: string)}
+			<div
+				class={`pp-stat pp-stat--${kind} ${cls}`}
+				class:feature-cost={kind === 'bet' && featureActive}
+				aria-live={kind === 'win' ? 'polite' : undefined}
+			>
+				<span class="pp-label"
+					>{kind === 'balance' ? t('BALANCE') : kind === 'win' ? t('WIN') : t('BET LABEL')}</span
+				><strong class="pp-value"
+					><FitNumber
+						text={kind === 'balance' ? hudBalanceText : kind === 'win' ? hudWinText : hudBetText}
+					/></strong
+				>
 			</div>
+		{/snippet}
+		<footer class={`pp-deck pp-deck--${hudLayout}`}>
+			{#if hudLayout === 'desktop'}
+				<div class="pp-bar">
+					<div class="pp-plate"></div>
+					{@render ppBonus('pp-d-bonus')}
+					<div class="pp-d-menu">{@render ppMenu()}</div>
+					{@render ppStat('balance', 'pp-d-balance')}
+					{@render ppStat('win', 'pp-d-win')}
+					{@render ppStat('bet', 'pp-d-bet')}
+					{@render ppStep(1, 'pp-chev pp-d-up', 'chevron')}
+					{@render ppStep(-1, 'pp-chev pp-d-down', 'chevron')}
+					{@render ppSpin('pp-d-spin')}
+					{@render ppAuto('pp-d-auto')}
+					{@render ppTurbo('pp-d-turbo')}
+				</div>
+			{:else if hudLayout === 'landscape'}
+				<div class="pp-l-stats">
+					{@render ppStat('balance', 'pp-l-box')}
+					{@render ppStat('win', 'pp-l-box')}
+				</div>
+				<div class="pp-l-side">
+					<div class="pp-l-bet">
+						{@render ppStep(1, 'pp-chev pp-l-chev', 'chevron')}
+						{@render ppStat('bet', 'pp-l-bet-val')}
+						{@render ppStep(-1, 'pp-chev pp-l-chev', 'chevron')}
+					</div>
+					{@render ppBonus('pp-l-bonus')}
+				</div>
+				<div class="pp-l-rail">
+					<div class="pp-l-menu">{@render ppMenu()}</div>
+					{@render ppTurbo('pp-l-round')}
+					{@render ppSpin('pp-l-spin')}
+					{@render ppAuto('pp-l-round')}
+				</div>
+			{:else}
+				<div class="pp-p-row">
+					<div class="pp-p-menu">{@render ppMenu()}</div>
+					{@render ppBonus('pp-p-bonus')}
+					{@render ppSpin('pp-p-spin')}
+					{@render ppTurbo('pp-p-round')}
+					{@render ppAuto('pp-p-round')}
+				</div>
+				<div class="pp-p-stats">
+					{@render ppStat('balance', 'pp-p-box')}
+					<div class="pp-p-bet">
+						{@render ppStep(-1, 'pp-round pp-p-step', 'sign')}
+						{@render ppStat('bet', 'pp-p-bet-val')}
+						{@render ppStep(1, 'pp-round pp-p-step', 'sign')}
+					</div>
+					{@render ppStat('win', 'pp-p-box pp-p-win')}
+				</div>
+			{/if}
 		</footer>
 	</div>
 	<div class="status-line">
@@ -994,10 +1122,17 @@
 	/>
 {/if}
 
-{#if errorMessage}<Modal title={t('ERROR')} close={() => {}} locked compact framed
+{#if errorMessage}<Modal
+		title={t('ERROR')}
+		close={errorDismissible ? closeError : () => {}}
+		locked={!errorDismissible}
+		compact
+		framed
 		><p class="error-copy">{errorMessage}</p>
 		<div class="confirmation-actions single-action">
-			<button class="gold-button" onclick={reload}><ButtonLabel text={t('CONTINUE')} /></button>
+			<button class="gold-button" onclick={errorDismissible ? closeError : reload}
+				><ButtonLabel text={t('CONTINUE')} /></button
+			>
 		</div></Modal
 	>
 {:else if !ready || !gpu.engine || !loadingMinDone || (!entered && !landingReady) || (dev && demo && page.url.searchParams.get('uiPreview') === 'loading')}<LoadingScene
@@ -1031,9 +1166,6 @@
 		/>{/key}
 {:else if dev && demo && !busy && page.url.searchParams.get('uiPreview') === 'replay'}<ReplaySummary
 		mode={t('MODE SUPER TITLE')}
-		eventId="preview-event-00042"
-		gameId="the-gates"
-		version="preview"
 		bet={money(1)}
 		cost={money(300)}
 		costMultiplier="300×"
@@ -1047,9 +1179,6 @@
 	/>
 {:else if replay && !busy}<ReplaySummary
 		mode={gatesStakeDerived.modeTitle()}
-		eventId={gatesStakeState.replayEventId}
-		gameId={stateUrlDerived.game()}
-		version={stateUrlDerived.version()}
 		bet={formatWinAmount(stateBet.currency, gatesStakeDerived.replayBetAmount())}
 		cost={formatWinAmount(stateBet.currency, gatesStakeDerived.replayCostAmount())}
 		costMultiplier={formatReplayMultiplier(gatesStakeDerived.modeCostMultiplier())}
@@ -1092,83 +1221,19 @@
 			>
 		</div></Modal
 	>
-{:else if modal === 'features'}<Modal
-		title={t('FEATURES')}
+{:else if modal === 'features'}<BuyMenu
+		fit={buyFit}
+		{mode}
+		{busy}
+		betAmount={stateBet.betAmount}
+		canLower={stateBet.betAmount > stateConfig.betAmountOptions[0]}
+		canRaise={stateBet.betAmount < stateConfig.betAmountOptions.at(-1)!}
+		{money}
+		available={availableMode}
+		{choose}
+		{stepBet}
 		close={() => (modal = null)}
-		wide
-		fitted={buyFit}
-		><div class="mode-cards">
-			{#each ['CHANCE', 'FEATURE', 'BONUS', 'SUPER', 'MYSTERY', 'MYSTERY_EXTREME'] as key}<button
-					class="mode-card"
-					class:rare={key === 'MYSTERY' || key === 'MYSTERY_EXTREME'}
-					class:extreme={key === 'MYSTERY_EXTREME'}
-					onclick={() => choose(key as Mode)}
-					data-mode={key}
-					title={!availableMode(key as Mode) ? t('ERROR BALANCE') : t(key)}
-					aria-pressed={key === 'CHANCE' || key === 'FEATURE' ? mode === key : undefined}
-					disabled={!availableMode(key as Mode)}
-				>
-					<div class="mode-art">
-						<Symbol
-							name={key === 'CHANCE'
-								? 'RED_GEM'
-								: key === 'FEATURE'
-									? 'KEY'
-									: key === 'BONUS'
-										? 'SACRED_EYE'
-										: key === 'SUPER'
-											? 'GUARDIAN_MASK'
-											: 'CRYSTAL_ORB'}
-							decorative
-							fit
-						/>
-					</div>
-					<div>
-						<h3>{t(key)}</h3>
-						<p>{t(`${key} DESC`)}</p>
-						<strong
-							><span class="cost-tier"><FitNumber text={`${COSTS[key as Mode]}×`} /></span><span
-								class="buy-price"
-								><FitNumber text={money(stateBet.betAmount * COSTS[key as Mode])} /></span
-							></strong
-						>
-						<span class="mode-action"
-							>{!availableMode(key as Mode)
-								? t('LOW BALANCE')
-								: key === 'CHANCE' || key === 'FEATURE'
-									? t(mode === key ? 'DEACTIVATE' : 'ACTIVATE')
-									: t('BUY')}</span
-						>
-					</div></button
-				>{/each}
-		</div>
-		<div class="buy-bet-adjuster" aria-label={t('BASE BET')}>
-			<button
-				class="icon-button"
-				aria-label={`${t('BET')} −`}
-				disabled={busy || stateBet.betAmount <= stateConfig.betAmountOptions[0]}
-				use:holdBetStep={() => stepBet(-1)}
-				><img draggable="false" src={`${ART_ROOT}hud/bet-decrease.png`} alt="" /></button
-			>
-			<div>
-				<span>{t('BET LABEL')}</span><strong><FitNumber text={money(stateBet.betAmount)} /></strong>
-			</div>
-			<button
-				class="icon-button"
-				aria-label={`${t('BET')} +`}
-				disabled={busy || stateBet.betAmount >= stateConfig.betAmountOptions.at(-1)!}
-				use:holdBetStep={() => stepBet(1)}
-				><img draggable="false" src={`${UI_ART_ROOT}bet-plus.svg`} alt="" /></button
-			>
-		</div>
-		{#if mode !== 'BASE'}<button
-				class="quiet-button"
-				onclick={() => {
-					stateBet.activeBetModeKey = 'BASE';
-					modal = null;
-				}}>{t('DEACTIVATE')}</button
-			>{/if}
-	</Modal>
+	/>
 {:else if modal === 'rules'}<Modal title={t('PAYTABLE')} close={() => (modal = null)} wide rules>
 		<Rules />
 	</Modal>

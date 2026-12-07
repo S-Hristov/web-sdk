@@ -71,9 +71,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 	const execute = process.argv.includes('--execute');
 	if (execute && report.removed.length) {
 		// Save deletion ledger before deletion, including exact hashes. User requested retirement.
+		// The ledger is cumulative: each run is appended, earlier runs are never overwritten.
+		const ledgerPath = path.join(app, 'reports/asset-source-cleanup.json');
+		const previous = await readFile(ledgerPath, 'utf8')
+			.then((text) => JSON.parse(text))
+			.catch(() => null);
+		const runs = previous?.runs ?? (previous ? [previous] : []);
+		runs.push({ ...report, execute, date: new Date().toISOString().slice(0, 10) });
 		await writeFile(
-			path.join(app, 'reports/asset-source-cleanup.json'),
-			JSON.stringify({ ...report, execute }, null, 2) + '\n',
+			ledgerPath,
+			JSON.stringify(
+				{
+					note: 'Cumulative deletion ledger: one entry per tools/clean-assets.mjs --execute run, oldest first.',
+					runs,
+				},
+				null,
+				2,
+			) + '\n',
 		);
 		for (const file of report.removed) await unlink(path.join(app, 'static', file.path));
 		for (const file of inventories) {

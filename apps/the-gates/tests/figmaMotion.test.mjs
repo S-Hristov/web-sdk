@@ -55,9 +55,9 @@ test('landing visibly squashes at a fixed floor pivot then returns exactly to ne
   const rebound=pose(entry,'land',.066).skeleton.findBone('impact');
   assert.ok(rebound.scaleX<.91&&rebound.scaleY>1.12);
   const art=setup.findSlot('body').getAttachment();
-  const registered=JSON.parse(readFileSync(new URL('asset-manifest.json',root),'utf8')).assets;
-  const src=registered.find(a=>a.path.endsWith('/'+art.region.page.name.split('/').pop()));
-  const localY=entry.name==='KEY' ? -.5*art.height : (.5-(src.alphaBounds?.[3]??src.height)/src.height)*art.height;
+  // Retired bitmaps' [alpha bottom, height], frozen in tools/build-figma-motion.mjs SYMBOL_BOXES.
+  const [bottom,height]={GUARDIAN_MASK:[305,312],SUN_MEDALLION:[305,312],SACRED_EYE:[269,270],RUNE_CHALICE:[374,379],CRYSTAL_ORB:[303,312],RED_GEM:[314,314],BLUE_GEM:[312,312],GREEN_GEM:[308,308],PURPLE_GEM:[312,312],AMBER_GEM:[305,305],KEY:[0,1]}[entry.name];
+  const localY=entry.name==='KEY' ? -.5*art.height : (.5-bottom/height)*art.height;
   const foot=s=>{const body=s.findBone('body');return body.d*localY+body.worldY;};
   approximately([foot(setup)],[foot(impact)]);
   approximately([foot(setup)],[a.worldY]);

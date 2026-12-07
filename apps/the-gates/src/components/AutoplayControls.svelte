@@ -5,7 +5,6 @@
 	import { autoplaySettings } from '../game/autoplaySettings.svelte';
 	import { t } from '../i18n';
 	import { AUTOPLAY_COUNTS, autoplayCountAt, validAutoplayCount } from '../game/autoplayCounts';
-	import { ART_ROOT, UI_ART_ROOT } from '../game/art';
 	import ButtonLabel from './ButtonLabel.svelte';
 	let {
 		count = $bindable(100),
@@ -72,7 +71,7 @@
 				disabled={countIndex <= 0}
 				onclick={() => stepCount(-1)}
 			>
-				<img draggable="false" src={`${ART_ROOT}hud/bet-decrease.png`} alt="" />
+				<img draggable="false" src="./assets/the-gates/controls/bet-minus.svg" alt="" />
 			</button>
 			<output aria-live="polite" aria-atomic="true">{count}</output>
 			<button
@@ -82,7 +81,7 @@
 				disabled={countIndex >= AUTOPLAY_COUNTS.length - 1}
 				onclick={() => stepCount(1)}
 			>
-				<img draggable="false" src={`${UI_ART_ROOT}bet-plus.svg`} alt="" />
+				<img draggable="false" src="./assets/the-gates/controls/bet-plus.svg" alt="" />
 			</button>
 		</div>
 	</div>

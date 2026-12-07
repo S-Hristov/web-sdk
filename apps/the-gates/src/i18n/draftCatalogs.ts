@@ -113,7 +113,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 Freispiele. Multiplikatoren, haftende Wilds und zusätzliche Freispiele durch Tore. Nur Super.',
 		'MYSTERY DESC':
 			'15 Freispiele. 65% Normal · 30% Super · 5% Verborgen. Verborgen: zwei Belohnungen pro Tor.',
-		'SYMBOL GUARDIAN_MASK': 'Wächtermaske',
+		'SYMBOL GUARDIAN_MASK': 'Heiliger Skarabäus',
 		'SYMBOL SUN_MEDALLION': 'Sonnenmedaillon',
 		'SYMBOL SACRED_EYE': 'Relikt des heiligen Auges',
 		'SYMBOL RUNE_CHALICE': 'Runenkelch',
@@ -234,7 +234,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 giros gratis. Multiplicadores, Wild persistentes y giros extra de las puertas. Solo Super.',
 		'MYSTERY DESC':
 			'15 giros gratis. 65% Normal · 30% Super · 5% Oculto. Oculto: dos recompensas por puerta.',
-		'SYMBOL GUARDIAN_MASK': 'Máscara del guardián',
+		'SYMBOL GUARDIAN_MASK': 'Escarabajo sagrado',
 		'SYMBOL SUN_MEDALLION': 'Medallón solar',
 		'SYMBOL SACRED_EYE': 'Reliquia del ojo sagrado',
 		'SYMBOL RUNE_CHALICE': 'Cáliz rúnico',
@@ -356,7 +356,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 tours gratuits. Multiplicateurs, Wilds persistants et tours supplémentaires accordés par les portes. Super uniquement.',
 		'MYSTERY DESC':
 			'15 tours gratuits. 65% Normal · 30% Super · 5% Caché. Caché : deux récompenses par porte.',
-		'SYMBOL GUARDIAN_MASK': 'Masque du gardien',
+		'SYMBOL GUARDIAN_MASK': 'Scarabée sacré',
 		'SYMBOL SUN_MEDALLION': 'Médaillon solaire',
 		'SYMBOL SACRED_EYE': 'Relique de l’œil sacré',
 		'SYMBOL RUNE_CHALICE': 'Calice runique',
@@ -477,7 +477,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 rodadas grátis. Multiplicadores, Wilds persistentes e rodadas extras dos portais. Apenas Super.',
 		'MYSTERY DESC':
 			'15 rodadas grátis. 65% Normal · 30% Super · 5% Oculto. Oculto: duas recompensas por portal.',
-		'SYMBOL GUARDIAN_MASK': 'Máscara do guardião',
+		'SYMBOL GUARDIAN_MASK': 'Escaravelho sagrado',
 		'SYMBOL SUN_MEDALLION': 'Medalhão solar',
 		'SYMBOL SACRED_EYE': 'Relíquia do olho sagrado',
 		'SYMBOL RUNE_CHALICE': 'Cálice rúnico',
@@ -598,7 +598,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 darmowych obrotów. Mnożniki, trwałe Wildy i dodatkowe obroty z bram. Tylko Super.',
 		'MYSTERY DESC':
 			'15 darmowych obrotów. 65% Zwykły · 30% Super · 5% Ukryty. Ukryty: dwie nagrody na bramę.',
-		'SYMBOL GUARDIAN_MASK': 'Maska strażnika',
+		'SYMBOL GUARDIAN_MASK': 'Święty skarabeusz',
 		'SYMBOL SUN_MEDALLION': 'Medalion słońca',
 		'SYMBOL SACRED_EYE': 'Relikwia świętego oka',
 		'SYMBOL RUNE_CHALICE': 'Runiczny kielich',
@@ -719,7 +719,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 бесплатных вращений. Множители, закреплённые Wild и дополнительные вращения от врат. Только Супер.',
 		'MYSTERY DESC':
 			'15 бесплатных вращений. 65% Обычный · 30% Супер · 5% Скрытый. Скрытый: две награды за врата.',
-		'SYMBOL GUARDIAN_MASK': 'Маска стража',
+		'SYMBOL GUARDIAN_MASK': 'Священный скарабей',
 		'SYMBOL SUN_MEDALLION': 'Медальон солнца',
 		'SYMBOL SACRED_EYE': 'Реликвия священного ока',
 		'SYMBOL RUNE_CHALICE': 'Рунная чаша',
@@ -840,7 +840,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 ilmaiskierrosta. Kertoimia, pysyviä Wildeja ja porttien lisäkierroksia. Vain Super.',
 		'MYSTERY DESC':
 			'15 ilmaiskierrosta. 65% Normaali · 30% Super · 5% Piilotettu. Piilotettu: kaksi palkintoa portista.',
-		'SYMBOL GUARDIAN_MASK': 'Vartijan naamio',
+		'SYMBOL GUARDIAN_MASK': 'Pyhä skarabee',
 		'SYMBOL SUN_MEDALLION': 'Aurinkomedaljonki',
 		'SYMBOL SACRED_EYE': 'Pyhän silmän reliikki',
 		'SYMBOL RUNE_CHALICE': 'Riimumalja',
@@ -960,7 +960,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 безплатни врътки. Множители, залепващи Wild и допълнителни врътки от портали. Само Супер.',
 		'MYSTERY DESC':
 			'15 безплатни врътки. 65% Нормален · 30% Супер · 5% Скрит. Скритият дава две награди на портал.',
-		'SYMBOL GUARDIAN_MASK': 'Маска на пазителя',
+		'SYMBOL GUARDIAN_MASK': 'Свещен скарабей',
 		'SYMBOL SUN_MEDALLION': 'Слънчев медальон',
 		'SYMBOL SACRED_EYE': 'Реликва на свещеното око',
 		'SYMBOL RUNE_CHALICE': 'Руническа чаша',
@@ -1077,7 +1077,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 		'BONUS DESC': '15フリースピン。加算倍率は持続。通常ボーナスのみ。',
 		'SUPER DESC': '15フリースピン。倍率、固定ワイルド、ゲートから追加スピン。スーパーのみ。',
 		'MYSTERY DESC': '15フリースピン。通常65%・スーパー30%・隠し5%。隠しはゲートごとに報酬2個。',
-		'SYMBOL GUARDIAN_MASK': '守護者の仮面',
+		'SYMBOL GUARDIAN_MASK': '聖なるスカラベ',
 		'SYMBOL SUN_MEDALLION': '太陽のメダリオン',
 		'SYMBOL SACRED_EYE': '聖なる目の遺物',
 		'SYMBOL RUNE_CHALICE': 'ルーンの聖杯',
@@ -1195,7 +1195,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 		'BONUS DESC': '무료 스핀 15회. 가산 배수가 유지됩니다. 일반 보너스만 적용.',
 		'SUPER DESC': '무료 스핀 15회. 배수, 고정 와일드, 게이트의 추가 스핀. 슈퍼만 적용.',
 		'MYSTERY DESC': '무료 스핀 15회. 일반 65% · 슈퍼 30% · 히든 5%. 히든은 게이트당 보상 두 개.',
-		'SYMBOL GUARDIAN_MASK': '수호자의 가면',
+		'SYMBOL GUARDIAN_MASK': '신성한 스카라브',
 		'SYMBOL SUN_MEDALLION': '태양 메달',
 		'SYMBOL SACRED_EYE': '성스러운 눈의 유물',
 		'SYMBOL RUNE_CHALICE': '룬 성배',
@@ -1312,7 +1312,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 		'BONUS DESC': '15次免费旋转。加算倍数持续保留。仅普通奖励。',
 		'SUPER DESC': '15次免费旋转。倍数、固定百搭及大门提供的额外旋转。仅超级奖励。',
 		'MYSTERY DESC': '15次免费旋转。普通65% · 超级30% · 隐藏5%。隐藏模式每扇大门提供两项奖励。',
-		'SYMBOL GUARDIAN_MASK': '守护者面具',
+		'SYMBOL GUARDIAN_MASK': '神圣圣甲虫',
 		'SYMBOL SUN_MEDALLION': '太阳徽章',
 		'SYMBOL SACRED_EYE': '圣眼遗物',
 		'SYMBOL RUNE_CHALICE': '符文圣杯',
@@ -1433,7 +1433,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 putaran gratis. Pengali, Wild menetap dan putaran ekstra dari gerbang. Hanya Super.',
 		'MYSTERY DESC':
 			'15 putaran gratis. 65% Normal · 30% Super · 5% Tersembunyi. Tersembunyi: dua hadiah per gerbang.',
-		'SYMBOL GUARDIAN_MASK': 'Topeng Penjaga',
+		'SYMBOL GUARDIAN_MASK': 'Skarabeus Suci',
 		'SYMBOL SUN_MEDALLION': 'Medali Matahari',
 		'SYMBOL SACRED_EYE': 'Relik Mata Suci',
 		'SYMBOL RUNE_CHALICE': 'Piala Rune',
@@ -1554,7 +1554,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 lượt quay miễn phí. Hệ số, Wild cố định và lượt quay thêm từ cổng. Chỉ Siêu thưởng.',
 		'MYSTERY DESC':
 			'15 lượt quay miễn phí. 65% Thường · 30% Siêu · 5% Ẩn. Thưởng Ẩn: hai phần thưởng mỗi cổng.',
-		'SYMBOL GUARDIAN_MASK': 'Mặt nạ hộ vệ',
+		'SYMBOL GUARDIAN_MASK': 'Bọ hung thiêng',
 		'SYMBOL SUN_MEDALLION': 'Huy chương mặt trời',
 		'SYMBOL SACRED_EYE': 'Thánh tích mắt thiêng',
 		'SYMBOL RUNE_CHALICE': 'Chén cổ tự',
@@ -1672,7 +1672,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 		'SUPER DESC': '15 मुफ़्त स्पिन। गुणक, स्थिर वाइल्ड और द्वार से अतिरिक्त स्पिन। केवल सुपर।',
 		'MYSTERY DESC':
 			'15 मुफ़्त स्पिन। 65% सामान्य · 30% सुपर · 5% छिपा। छिपे बोनस में हर द्वार से दो इनाम।',
-		'SYMBOL GUARDIAN_MASK': 'रक्षक का मुखौटा',
+		'SYMBOL GUARDIAN_MASK': 'पवित्र स्कारब',
 		'SYMBOL SUN_MEDALLION': 'सूर्य पदक',
 		'SYMBOL SACRED_EYE': 'पवित्र नेत्र अवशेष',
 		'SYMBOL RUNE_CHALICE': 'रून पात्र',
@@ -1790,7 +1790,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 		'SUPER DESC': '15 دورة مجانية. مضاعفات ووايلد ثابت ودورات إضافية من البوابات. سوبر فقط.',
 		'MYSTERY DESC':
 			'15 دورة مجانية. 65% عادية · 30% سوبر · 5% خفية. الخفية تمنح مكافأتين لكل بوابة.',
-		'SYMBOL GUARDIAN_MASK': 'قناع الحارس',
+		'SYMBOL GUARDIAN_MASK': 'الجعران المقدس',
 		'SYMBOL SUN_MEDALLION': 'قلادة الشمس',
 		'SYMBOL SACRED_EYE': 'أثر العين المقدسة',
 		'SYMBOL RUNE_CHALICE': 'كأس الرون',
@@ -1911,7 +1911,7 @@ export const draftCatalogs: Record<string, Record<string, string>> = {
 			'15 ücretsiz çevrim. Çarpanlar, sabit Wild ve kapılardan ek çevrimler. Yalnızca Süper.',
 		'MYSTERY DESC':
 			'15 ücretsiz çevrim. %65 Normal · %30 Süper · %5 Gizli. Gizli: her kapıda iki ödül.',
-		'SYMBOL GUARDIAN_MASK': 'Muhafız Maskesi',
+		'SYMBOL GUARDIAN_MASK': 'Kutsal Skarabe',
 		'SYMBOL SUN_MEDALLION': 'Güneş Madalyonu',
 		'SYMBOL SACRED_EYE': 'Kutsal Göz Yadigârı',
 		'SYMBOL RUNE_CHALICE': 'Rün Kadehi',

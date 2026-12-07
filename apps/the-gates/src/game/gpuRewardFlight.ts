@@ -1,6 +1,5 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import type { GpuEngine } from './gpuRenderer';
-import type { SkeletonData } from '@esotericsoftware/spine-core';
 import { rewardVisual, rewardMotion } from './rewardVisual';
 import { drawRewardBadge } from './gpuRewardBadge';
 import {
@@ -14,7 +13,7 @@ export function createRewardFlight(
 	engine: GpuEngine,
 	parent: Container,
 	arrive: (id: string, index: number) => void,
-	wildData: SkeletonData,
+	wildTexture: Texture,
 ) {
 	const root = new Container(),
 		rings = new Graphics();
@@ -49,11 +48,11 @@ export function createRewardFlight(
 				labels = deliveryTargets(delivery).map(() => {
 					if (delivery.reward.kind === 'stickyWild') {
 						const symbol = new Container(),
-							pose = engine.pose(wildData);
-						pose.begin();
-						pose.actor.sample('idle', 0);
-						pose.view.scale.set(0.48, -0.48);
-						symbol.addChild(pose.view);
+							tile = new Sprite(wildTexture);
+						tile.anchor.set(0.5);
+						tile.width = 134;
+						tile.height = (134 * 180) / 220;
+						symbol.addChild(tile);
 						root.addChild(symbol);
 						return symbol;
 					}

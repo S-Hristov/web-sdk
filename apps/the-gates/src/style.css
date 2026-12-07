@@ -202,87 +202,7 @@ button:not(:disabled):active {
 		symbol-drop var(--motion-duration) cubic-bezier(0.11, 0, 0.5, 0) var(--motion-delay) both,
 		land-impact var(--impact-duration) linear var(--impact-delay) forwards;
 }
-.control-deck {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 18px;
-	max-width: 1380px;
-	width: 100%;
-	padding: 8px 20px;
-	background: linear-gradient(110deg, #162727ed, #071318f5 40%, #101f22f5);
-	border: 1px solid #b49b535e;
-	border-radius: 12px;
-	box-shadow:
-		0 -1px 0 #d8c39218,
-		inset 0 0 20px #0005,
-		0 10px 40px #0009;
-	margin-top: 6px;
-	z-index: 2;
-}
-.feature-button {
-	display: flex;
-	align-items: center;
-	gap: 11px;
-	padding: 13px 16px;
-	text-align: left;
-	border: 1px solid #ccad6577;
-	border-radius: 4px;
-	background: linear-gradient(125deg, #71623b55, #152e2e);
-	font: 600 12px var(--serif);
-	color: var(--gold-light);
-}
-.feature-button > svg {
-	width: 27px;
-	height: 35px;
-	color: var(--gold);
-}
-.feature-button small {
-	display: block;
-	color: #b5c2b8;
-	font: 9px Arial;
-	letter-spacing: 1px;
-	margin-top: 5px;
-}
-.wallet > span,
-.win-display > span,
-.bet-control > div > span {
-	display: block;
-	font-size: 9px;
-	letter-spacing: 1.6px;
-	text-transform: uppercase;
-	color: var(--muted);
-	margin-bottom: 7px;
-}
-.wallet > strong,
-.win-display > strong,
-.bet-control strong {
-	font-size: 18px;
-	font-weight: 500;
-	white-space: nowrap;
-}
-.win-display {
-	text-align: center;
-	min-width: 95px;
-}
-.win-display > strong {
-	color: var(--gold-light);
-	font-size: 23px;
-}
-.bet-control {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	text-align: center;
-	border-inline: 1px solid #cfb17220;
-	padding-inline: 12px;
-}
-.bet-control small {
-	display: block;
-	font-size: 9px;
-	color: var(--gold);
-	margin-top: 4px;
-}
+
 .icon-button {
 	border: 1px solid #b0a37940;
 	border-radius: 50%;
@@ -299,42 +219,7 @@ button:not(:disabled):active {
 	border-color: var(--cyan);
 	box-shadow: 0 0 12px #7beede33;
 }
-.spin-actions {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-.spin-button {
-	width: 86px;
-	height: 86px;
-	border-radius: 50%;
-	border: 3px double #f4de95;
-	background: radial-gradient(circle at 40% 25%, #ede1ac, #b79a53 57%, #77582d 100%);
-	box-shadow:
-		0 0 0 4px #373c2f,
-		0 0 0 5px #9d8549,
-		0 8px 20px #0007;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex-direction: column;
-	color: #243125;
-}
-.spin-button svg {
-	width: 48px;
-	height: 48px;
-	stroke-width: 2.4;
-}
-.spin-button > span {
-	font-size: 9px;
-	letter-spacing: 1px;
-	font-weight: bold;
-	text-transform: uppercase;
-	margin-top: 3px;
-}
-.spin-button:disabled {
-	opacity: 1;
-}
+
 .status-line {
 	width: 100%;
 	max-width: 1380px;
@@ -638,72 +523,10 @@ dialog::backdrop {
 	}
 }
 
-.icon-button[hidden],
-.feature-button[hidden] {
+.icon-button[hidden] {
 	display: none;
 }
 
-/* Shared studio HUD hierarchy: utilities / feature / balance-win-bet / stepper-spin-speed-auto. */
-.hud-left,
-.hud-utilities,
-.hud-metrics {
-	display: flex;
-	align-items: center;
-}
-.hud-left {
-	gap: 16px;
-}
-.hud-utilities {
-	flex-direction: column;
-	gap: 6px;
-}
-.hud-utilities .icon-button {
-	width: 38px;
-	height: 38px;
-}
-.hud-metrics {
-	flex: 1;
-	justify-content: space-evenly;
-	gap: 12px;
-	text-align: center;
-	min-width: 0;
-}
-.hud-metrics > div {
-	min-width: 0;
-}
-.bet-control {
-	border: 0;
-	padding: 0;
-}
-.bet-stepper {
-	display: flex;
-	flex-direction: column-reverse;
-	gap: 6px;
-	margin-right: 8px;
-}
-.bet-stepper .icon-button {
-	border-radius: 9px;
-	width: 40px;
-	height: 38px;
-	background: #283633;
-}
-.spin-actions > .icon-button {
-	width: 52px;
-	height: 52px;
-	border: 2px solid #a4967255;
-	background: #172c2d;
-}
-.feature-button {
-	min-height: 72px;
-	font-size: 13px;
-	justify-content: center;
-}
-.feature-button > svg {
-	display: none;
-}
-.spin-button {
-	flex-shrink: 0;
-}
 .temple.super-tier {
 	--aura: #71ffc4;
 }
@@ -791,47 +614,7 @@ dialog.wide {
 		grid-template-columns: 115px minmax(0, 1fr) 210px;
 		gap: 18px;
 	}
-	.control-deck {
-		gap: 12px;
-		padding: 9px 12px;
-	}
-	.hud-left {
-		gap: 10px;
-	}
-	.hud-metrics {
-		gap: 8px;
-	}
-	.feature-button {
-		font-size: 11px;
-		padding-inline: 12px;
-	}
-	.feature-button small {
-		font-size: 8px;
-	}
-	.wallet > strong,
-	.bet-control strong {
-		font-size: 16px;
-	}
-	.win-display {
-		min-width: 60px;
-	}
-	.win-display > strong {
-		font-size: 19px;
-	}
-	.spin-button {
-		width: 82px;
-		height: 82px;
-	}
-	.spin-actions {
-		gap: 8px;
-	}
-	.spin-actions > .icon-button {
-		width: 42px;
-		height: 42px;
-	}
-	.bet-stepper {
-		margin: 0;
-	}
+
 	.mode-cards {
 		grid-auto-columns: minmax(185px, 1fr);
 	}
@@ -847,48 +630,7 @@ dialog.wide {
 		grid-row: 2;
 		width: 100%;
 	}
-	.control-deck {
-		gap: 8px;
-	}
-	.hud-metrics {
-		gap: 5px;
-	}
-	.wallet > strong,
-	.bet-control strong {
-		font-size: 14px;
-	}
-	.wallet > span,
-	.win-display > span,
-	.bet-control > div > span {
-		font-size: 8px;
-		letter-spacing: 0.5px;
-	}
-	.feature-button {
-		font-size: 9px;
-		padding-inline: 8px;
-	}
-	.feature-button small {
-		font-size: 7px;
-		letter-spacing: 0.3px;
-	}
-	.hud-left {
-		gap: 6px;
-	}
-	.spin-actions {
-		gap: 5px;
-	}
-	.spin-button {
-		width: 70px;
-		height: 70px;
-	}
-	.spin-actions > .icon-button {
-		width: 38px;
-		height: 38px;
-	}
-	.bet-stepper .icon-button {
-		width: 34px;
-		height: 34px;
-	}
+
 }
 @media (max-width: 620px) {
 	.temple {
@@ -934,75 +676,7 @@ dialog.wide {
 	.board-area {
 		width: 100%;
 	}
-	.control-deck {
-		display: grid;
-		grid-template-columns: 112px 1fr;
-		gap: 10px 6px;
-		padding: 10px 8px;
-		margin: 5px 0 0;
-		max-width: 480px;
-	}
-	.hud-metrics {
-		grid-column: 1/-1;
-		grid-row: 1;
-		justify-content: space-between;
-		padding: 0 4px;
-	}
-	.hud-metrics > div {
-		flex: 1;
-	}
-	.hud-left {
-		grid-column: 1;
-		grid-row: 2;
-		gap: 6px;
-	}
-	.hud-utilities {
-		gap: 4px;
-	}
-	.hud-utilities .icon-button {
-		width: 32px;
-		height: 32px;
-	}
-	.hud-utilities svg {
-		width: 18px;
-		height: 18px;
-	}
-	.feature-button {
-		min-height: 57px;
-		font-size: 9px;
-		padding: 6px;
-		text-align: center;
-	}
-	.feature-button small {
-		font-size: 7px;
-	}
-	.spin-actions {
-		grid-column: 2;
-		grid-row: 2;
-		justify-content: space-between;
-		gap: 4px;
-	}
-	.bet-stepper {
-		gap: 4px;
-	}
-	.bet-stepper .icon-button {
-		width: 28px;
-		height: 30px;
-	}
-	.spin-button {
-		width: 68px;
-		height: 68px;
-	}
-	.spin-button svg {
-		width: 35px;
-		height: 35px;
-	}
-	.spin-actions > .icon-button {
-		width: 32px;
-		height: 38px;
-		border: 0;
-		background: transparent;
-	}
+
 	.status-line {
 		font-size: 7px;
 		padding-top: 8px;
@@ -1051,9 +725,6 @@ dialog.wide {
 	.topbar .wordmark > span {
 		font-size: 8px;
 	}
-	.hud-metrics span {
-		margin-bottom: 3px;
-	}
 
 	.topbar {
 		min-height: 40px;
@@ -1068,45 +739,7 @@ dialog.wide {
 	.board-area {
 		width: 100%;
 	}
-	.control-deck {
-		padding: 7px;
-		/* Leave room for the paid-mode cost line without shrinking the board. */
-		gap: 3px 4px;
-		grid-template-columns: 103px 1fr;
-	}
-	.spin-button {
-		width: 54px;
-		height: 54px;
-	}
-	.spin-button svg {
-		width: 28px;
-		height: 28px;
-	}
-	.spin-actions > .icon-button {
-		width: 29px;
-	}
-	.hud-utilities .icon-button {
-		width: 28px;
-		height: 28px;
-	}
-	.feature-button {
-		min-height: 49px;
-		font-size: 8px;
-	}
-	.bet-stepper .icon-button {
-		width: 26px;
-		height: 26px;
-	}
-	.hud-utilities {
-		gap: 2px;
-	}
-	.wallet > strong,
-	.bet-control strong {
-		font-size: 13px;
-	}
-	.win-display > strong {
-		font-size: 16px;
-	}
+
 }
 @media (max-height: 500px) and (min-width: 621px) {
 	.temple {
@@ -1142,68 +775,7 @@ dialog.wide {
 	.board-area {
 		width: 100%;
 	}
-	.control-deck {
-		padding: 5px 10px;
-		margin: 0;
-		max-width: 850px;
-		gap: 8px;
-	}
-	.feature-button {
-		min-height: 46px;
-		font-size: 9px;
-	}
-	.hud-utilities {
-		flex-direction: row;
-		gap: 4px;
-	}
-	.hud-utilities .icon-button {
-		width: 30px;
-		height: 30px;
-	}
-	.hud-left,
-	.hud-metrics {
-		gap: 6px;
-	}
-	.wallet > strong,
-	.bet-control strong {
-		font-size: 13px;
-	}
-	.wallet > span,
-	.bet-control > div > span,
-	.win-display > span {
-		font-size: 7px;
-		letter-spacing: 0.5px;
-		margin-bottom: 3px;
-	}
-	.win-display > strong {
-		font-size: 16px;
-	}
-	.spin-button {
-		width: 56px;
-		height: 56px;
-	}
-	.spin-button svg {
-		width: 30px;
-		height: 30px;
-	}
-	.spin-button > span {
-		font-size: 7px;
-	}
-	.spin-actions {
-		gap: 7px;
-	}
-	.spin-actions > .icon-button {
-		width: 32px;
-		height: 32px;
-	}
-	.bet-stepper {
-		flex-direction: row;
-		gap: 4px;
-	}
-	.bet-stepper .icon-button {
-		width: 30px;
-		height: 30px;
-	}
+
 	.status-line {
 		padding-top: 4px;
 		min-height: 14px;
@@ -1295,7 +867,6 @@ dialog.presentation {
 	transform-origin: center;
 }
 .topbar,
-.control-deck,
 .status-line {
 	flex-shrink: 0;
 }
@@ -1305,35 +876,18 @@ img.studio-mark {
 	object-fit: contain;
 	object-position: left center;
 }
-.spin-actions > .speed {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	gap: 2px;
-}
-.speed small {
-	font:
-		700 8px/1 Arial,
-		sans-serif;
-}
+
 @media (max-width: 620px) {
 	img.studio-mark {
 		width: 65px;
 		height: 30px;
 	}
-	.speed small {
-		font-size: 6px;
-	}
+	
 }
 @media (max-height: 500px) {
 	img.studio-mark {
 		height: 30px;
 	}
-}
-
-.spin-actions > .speed[hidden] {
-	display: none;
 }
 
 /* Board owns its compact title: both share a center even when the gate offsets the layout. */

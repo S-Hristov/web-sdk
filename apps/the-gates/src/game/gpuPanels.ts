@@ -7,6 +7,7 @@ import { tumbleFlightTiming, tumbleDestination, tumbleFlightPoint } from './tumb
 import type { Position } from './contract';
 import { loadAssetImage } from './imageAssets';
 import { statPanelLayout } from './panelLayout';
+import { STAT_PANEL, PIP_ON, PIP_OFF } from './art';
 export type PanelState = {
 	speed?: 'normal' | 'fast' | 'turbo';
 	width: number;
@@ -134,18 +135,17 @@ export function createGpuPanels(
 		background
 			.clear()
 			.roundRect(16 * scale, 12 * scale, width - 32 * scale, height - 24 * scale, 12 * scale)
-			.fill(0x092e60);
+			.fill(0x172436);
 		if (frame) {
 			frame.scale.set(scale);
 			frame.width = width / scale;
 			frame.height = height / scale;
 		}
 	};
-	void Promise.all([
-		loadAssetImage('./assets/the-gates/stat-panels/stat-frame.png'),
-		loadAssetImage('./assets/the-gates/stat-panels/tumble-gem.png'),
-	])
-		.then(([frame, gem]) => {
+	let pipOn = Texture.EMPTY,
+		pipOff = Texture.EMPTY;
+	void Promise.all([loadAssetImage(STAT_PANEL), loadAssetImage(PIP_ON), loadAssetImage(PIP_OFF)])
+		.then(([frame, on, off]) => {
 			if (dead) return;
 			const texture = engine.texture(frame);
 			for (const target of [tumbleFrame, multiplierFrame, fsFrame, bonusTotalFrame])
@@ -158,7 +158,8 @@ export function createGpuPanels(
 						bottomHeight: 24,
 					}),
 				);
-			for (const sprite of orbValues) sprite.texture = engine.texture(gem);
+			pipOn = engine.texture(on);
+			pipOff = engine.texture(off);
 			engine.layout();
 		})
 		.catch((reason) => {
@@ -219,94 +220,101 @@ export function createGpuPanels(
 			sb = geometry.freeSpins,
 			wb = geometry.totalWin,
 			short = compact && fs.visible,
-			titleSize = portrait ? 11 : compact ? (short ? 10 : 11) : 20,
-			titleY = portrait ? 14 : tb.height * (compact ? 0.3 : 0.31),
-			valueY = portrait ? 33 : tb.height * (compact ? 0.68 : 0.69);
+			titleSize = portrait ? 11 : compact ? (short ? 9 : 11) : 20,
+			valueSize = portrait ? 17 : compact ? (short ? 14 : 21) : 30,
+			gap = portrait || compact ? 3 : 7;
+		// The frame's well (inside its rims), in card px: desktop's native frame rims are 18 over
+		// and 20 under at scale 1; the drawn mobile rim is 9.5 deep at 77px tall.
+		const well = (height: number) => {
+			if (portrait || compact) {
+				const rim = 9.5 * Math.min(1, height / 77) + 1;
+				return [rim, height - rim] as const;
+			}
+			const scale = Math.min(1, height / 90);
+			return [18 * scale, height - 20 * scale] as const;
+		};
+		// Title over value as one block, centred in the well (trimmed text: height = ink).
+		const stack = (height: number, titleH: number, valueH: number) => {
+			const [top, bottom] = well(height),
+				y = (top + bottom) / 2 - (titleH + gap + valueH) / 2;
+			return { title: y + titleH / 2, value: y + titleH + gap + valueH / 2 };
+		};
+		const placeCard = (
+			title: Text,
+			titleText: string,
+			value: Text,
+			valueText: string,
+			box: { width: number; height: number },
+			size = titleSize,
+			vSize = valueSize,
+		) => {
+			fit(title, titleText, box.width / 2, 0, box.width - 24, size);
+			fit(value, valueText, box.width / 2, 0, box.width - 24, vSize);
+			const y = stack(box.height, title.height, value.height);
+			title.y = y.title;
+			value.y = y.value;
+		};
 		tumbles.position.set(tb.x, tb.y);
 		multiplier.position.set(mb.x, mb.y);
 		panel(tumbleFrame, tb.width, tb.height);
 		panel(multiplierFrame, mb.width, mb.height);
+		const orbRadius = portrait ? 8 : compact ? (short ? 6 : 9) : 13;
 		fit(
 			tumbleLabel,
 			state.translate('TUMBLES').toUpperCase(),
 			tb.width / 2,
-			titleY,
+			0,
 			tb.width - 24,
 			titleSize,
 		);
+		const tumbleStack = stack(tb.height, tumbleLabel.height, orbRadius * 2 + 2);
+		tumbleLabel.y = tumbleStack.title;
 		multiLabel.visible = true;
-		fit(
+		placeCard(
 			multiLabel,
 			state.translate('MULTIPLIER').toUpperCase(),
-			mb.width / 2,
-			titleY,
-			mb.width - 24,
-			titleSize,
-		);
-		fit(
 			multiValue,
 			`${state.multiplier}×`,
-			mb.width / 2,
-			valueY,
-			mb.width - 24,
-			portrait ? 17 : compact ? (short ? 16 : 21) : 30,
+			mb,
 		);
 		orbs.clear();
 		for (let i = 0; i < 3; i++) {
 			const x = tb.width / 2 + (i - 1) * (portrait ? 23 : compact ? 25 : 41),
-				y = portrait || compact ? valueY : tb.height * 0.71,
+				y = tumbleStack.value,
 				lit =
 					(flight && performance.now() - flight.started < flight.flightMs
 						? flight.target - 1
 						: state.progress) >=
 					i + 1;
-			orbs
-				.circle(x, y, portrait ? 8 : compact ? (short ? 7 : 9) : 13)
-				.fill(lit ? 0xffce18 : 0x123653)
-				.stroke({ color: lit ? 0xfff17a : 0x576957, width: 2 });
-			const size = portrait ? 13 : compact ? (short ? 11 : 14) : 22;
+			// Restyle pips (Figma 11696:20381/20382): 36 on a 50.35 pitch, so ~1.3x the old orb.
+			const size = orbRadius * 2.6;
+			orbValues[i].texture = lit ? pipOn : pipOff;
 			orbValues[i].position.set(x, y);
 			orbValues[i].width = size;
 			orbValues[i].height = size;
-			orbValues[i].alpha = lit ? 1 : 0.35;
-			orbValues[i].tint = lit ? 0xffffff : 0x8197ad;
 		}
 		fs.position.set(sb.x, sb.y);
 		panel(fsFrame, sb.width, sb.height);
-		fit(
+		placeCard(
 			fsLabel,
 			state.translate('FREE SPINS').toUpperCase(),
-			sb.width / 2,
-			portrait ? 14 : compact ? 12 : 27,
-			sb.width - 24,
-			portrait ? 11 : compact ? 10 : 18,
-		);
-		fit(
 			fsValue,
 			`${state.freeSpin} / ${state.totalFs}`,
-			sb.width / 2,
-			portrait ? 33 : compact ? 27 : 63,
-			sb.width - 24,
-			portrait ? 17 : compact ? 16 : 28,
+			sb,
+			portrait || compact ? titleSize : 18,
+			portrait || compact ? valueSize : 28,
 		);
 		bonusTotal.visible = fs.visible;
 		bonusTotal.position.set(wb.x, wb.y);
 		panel(bonusTotalFrame, wb.width, wb.height);
-		fit(
+		placeCard(
 			bonusTotalLabel,
 			state.translate('TOTAL WIN').toUpperCase(),
-			wb.width / 2,
-			portrait ? 14 : compact ? 12 : 27,
-			wb.width - 24,
-			portrait ? 11 : compact ? 10 : 15,
-		);
-		fit(
 			bonusTotalValue,
 			state.bonusWin ?? '',
-			wb.width / 2,
-			portrait ? 33 : compact ? 27 : 63,
-			wb.width - 24,
-			portrait ? 17 : compact ? 16 : 24,
+			wb,
+			portrait || compact ? titleSize : 15,
+			portrait || compact ? valueSize : 24,
 		);
 		engine.rewardTargets.set('multiplier', {
 			x: panels.x + (multiplier.x + multiValue.x) * scale,

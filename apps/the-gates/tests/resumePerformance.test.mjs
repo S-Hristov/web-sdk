@@ -53,10 +53,6 @@ test('surviving cells stay mounted; covered board actors pause', () => {
 		/state.reduced \|\| \(state.paused && !celebrating\)/,
 	);
 	assert.match(source('game/gpuBoard.ts'), /tile.request !== request/);
-	assert.match(
-		source('components/SpineArt.svelte'),
-		/if \(element.dataset.spinePlaying !== playing\)/,
-	);
 });
 test('button captions cannot trigger self-shrinking resize loops; numeric measurements deduplicate', () => {
 	const labels = source('components/ButtonLabel.svelte');

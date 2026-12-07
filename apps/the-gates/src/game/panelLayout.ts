@@ -50,8 +50,9 @@ export function statPanelLayout(width: number, boardBottom: number, bonus: boole
 		portrait,
 		compact,
 		tumbles: box(13, 130, 196, 125),
-		multiplier: box(14, 266, 196, 125),
-		freeSpins: box(1000, 170, 175, 115),
-		totalWin: box(1000, 292, 175, 115),
+		multiplier: box(13, 266, 196, 125),
+		// Raised in bonus so the bonus Sefi has room to stand (and flip) under TOTAL WIN.
+		freeSpins: box(1000, 118, 175, 115),
+		totalWin: box(1000, 240, 175, 115),
 	};
 }

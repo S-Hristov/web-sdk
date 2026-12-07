@@ -66,7 +66,7 @@ test('PNG optimizer is idempotent and refuses changed pixels/metadata or invalid
 });
 test('transparent Wild, native backdrops and legal frames retain source encoding semantics', () => {
 	for (const file of [
-		'wild/flower.png',
+		'restyle/symbols/wild.png',
 		'art/backgrounds/normal-original.png',
 		'ui/modal-frame.png',
 	]) {
@@ -82,7 +82,9 @@ test('source cleanup has no unused public assets left; runtime and authoring dep
 	const { keep } = await runtimeAssets();
 	assert.ok(keep.has('assets/the-gates/wild/WILD.json'));
 	assert.ok(keep.has('assets/the-gates/wild/symbols.atlas'));
-	assert.ok(keep.has('assets/the-gates/wild/flower.png'));
+	assert.ok(keep.has('assets/the-gates/art/animations/symbol-body-stub.png'));
+	assert.ok(keep.has('assets/the-gates/restyle/symbols/wild.png'));
+	assert.equal(keep.has('assets/the-gates/wild/flower.png'), false);
 	assert.equal(keep.has('assets/the-gates/art/backgrounds/base-terrace.png'), false);
 	for (const file of keep)
 		assert.ok(existsSync(new URL('../static/' + file, import.meta.url)), file);
@@ -100,7 +102,6 @@ test('runtime does not import retired Canvas2D renderer or broad shared UI barre
 		read('game/spine.ts'),
 		/cachedRegion|drawImage|CanvasRenderingContext2D|function spineClock/,
 	);
-	assert.doesNotMatch(read('game/symbolAsh.ts'), /SymbolAsh|ashRig|createElement/);
 	assert.doesNotMatch(read('i18n/index.ts'), /from 'components-ui-html';/);
 	assert.doesNotMatch(read('routes/+layout.svelte'), /from 'components-shared';/);
 });

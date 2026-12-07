@@ -15,7 +15,7 @@ test('gameplay and FX share two bounded compositing layers and one clock; no per
 	assert.match(engine, /cancelAnimationFrame\(this.frame\)/);
 	assert.match(engine, /texture.destroy\(true\)/);
 	assert.match(engine, /this.images.get\(image\)/);
-	for (const name of ['Board', 'SpineArt', 'TempleGate', 'WinCoins'])
+	for (const name of ['Board', 'TempleGate', 'WinCoins'])
 		assert.doesNotMatch(
 			source(`components/${name}.svelte`),
 			/getContext\('2d'\)|<canvas|spineClock\(/,
@@ -33,10 +33,6 @@ test('GPU drops move full tiles, keep event-driven timing, and remove actors/lis
 	assert.match(board, /portalRemovalTracks\(seed\)/);
 	assert.match(board, /pose.actor.sample\(progress === null \? 'setup' : 'land'/);
 	assert.match(source('components/Board.svelte'), /observer.disconnect\(\)/);
-	assert.match(source('components/SpineArt.svelte'), /remove\(\)/);
-	const css = source('figma.css');
-	assert.match(
-		css,
-		/\.figma-layout.portrait \.hud-button-rail\s*\{[^}]*grid-template-rows: minmax\(0, 1fr\)/,
-	);
+	const bar = source('pressPlayBar.css');
+	assert.match(bar, /\.figma-layout \.pp-p-row \{[^}]*grid-template-rows: minmax\(0, 1fr\)/);
 });

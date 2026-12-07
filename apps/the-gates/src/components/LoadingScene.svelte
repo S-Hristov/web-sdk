@@ -5,6 +5,9 @@
 	const gpu = useGpu();
 	let host = $state<HTMLElement>();
 	let adapter = $state.raw<ReturnType<typeof createLoadingScene>>();
+	// Until the loader art is on the GPU this host paints the page colour, so the page never
+	// shows half-built HUD text, a white flash or a black frame before the loader.
+	let installed = $state(false);
 	$effect(() => {
 		const engine = gpu.engine,
 			target = host;
@@ -14,7 +17,9 @@
 		void import('../game/gpuScene')
 			.then(({ createLoadingScene }) => {
 				if (dead) return;
-				owned = createLoadingScene(engine, target);
+				owned = createLoadingScene(engine, target, () => {
+					if (!dead) installed = true;
+				});
 				adapter = owned;
 			})
 			.catch((error) => {
@@ -33,6 +38,7 @@
 
 <div
 	class="loading-scene-host"
+	class:booting={!installed}
 	bind:this={host}
 	role="progressbar"
 	aria-label="Loading The Gates"
@@ -50,5 +56,8 @@
 		display: grid;
 		place-items: center;
 		overflow: hidden;
+	}
+	.loading-scene-host.booting {
+		background: #071014;
 	}
 </style>

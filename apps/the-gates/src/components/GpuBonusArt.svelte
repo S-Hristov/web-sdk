@@ -86,6 +86,9 @@
 							fill: color,
 							align: 'center',
 							stroke: { color: 0x052746, width: 2, join: 'round' },
+							// Bounds = the inked glyphs, so the plaque can centre what is visible.
+							padding: 0,
+							trim: true,
 						},
 					});
 					label.anchor.set(0.5);
@@ -94,13 +97,24 @@
 				const value = makeText(isSummary ? format(target, target) : String(spinCount), 52),
 					caption = makeText(t(isSummary ? 'TOTAL WIN' : 'FREE SPINS'), 19, 0xffffff),
 					heading = makeText(t('BONUS COMPLETE'), 32, 0xffdd52);
-				value.position.y = -9;
-				caption.position.y = 36;
+				// The plaque (bonus-counter-blank.png, 260 × 145 in award space) has its navy well
+				// at y -42…+46: the amount and its caption stack as one block centred in it.
+				const WELL_TOP = -42,
+					WELL_BOTTOM = 46,
+					AWARD_GAP = 7;
+				const stackAward = () => {
+					const valueH = value.height,
+						captionH = caption.height,
+						top = (WELL_TOP + WELL_BOTTOM) / 2 - (valueH + AWARD_GAP + captionH) / 2;
+					value.position.y = top + valueH / 2;
+					caption.position.y = top + valueH + AWARD_GAP + captionH / 2;
+				};
 				heading.visible = isSummary;
 				heading.position.y = -240;
 				const reserve = value.getLocalBounds().width;
 				value.scale.set(Math.min(1, 210 / Math.max(1, reserve)));
-				caption.scale.set(Math.min(1, 218 / Math.max(1, caption.getLocalBounds().width)));
+				caption.scale.set(Math.min(1, 200 / Math.max(1, caption.getLocalBounds().width)));
+				stackAward();
 				award.addChild(value, caption);
 				root.addChild(gate.view, content);
 				content.addChild(pose.view, award, heading);
@@ -135,6 +149,7 @@
 								value.scale.set(
 									Math.min(1, 210 / Math.max(1, reserve, value.getLocalBounds().width)),
 								);
+								stackAward();
 							}
 						}
 						const scale = Math.min(bounds.width / 800, bounds.height / 600),

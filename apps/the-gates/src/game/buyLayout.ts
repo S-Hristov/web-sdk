@@ -1,29 +1,55 @@
-/** Original authored cards stay 355x295. Only row capacity and uniform zoom change. */
-export const BUY_CARD = { width: 355, height: 295 };
-export const BUY_MENU_PADDING = 12;
-export const BUY_MENU_FOOTER = 116;
-export const BUY_MENU_ACTIVE_FOOTER = 60;
-export function fitBuyMenu(viewportWidth: number, viewportHeight: number, active = false) {
-	const availableWidth = Math.max(0, viewportWidth - 24);
-	const availableHeight = Math.max(0, viewportHeight - 24);
-	let best = { width: 0, height: 0, scale: -1, columns: 1, rows: 6 };
-	for (let columns = 1; columns <= 6; columns++) {
-		const rows = Math.ceil(6 / columns);
-		const width = columns * BUY_CARD.width + BUY_MENU_PADDING * 2;
-		const height =
-			rows * BUY_CARD.height +
-			BUY_MENU_FOOTER +
-			BUY_MENU_PADDING * 2 +
-			(active ? BUY_MENU_ACTIVE_FOOTER : 0);
-		const scale = Math.min(1, availableWidth / width, availableHeight / height);
-		const empty = rows * columns - 6;
-		const bestEmpty = best.rows * best.columns - 6;
-		if (
-			scale > best.scale + 1e-9 ||
-			(Math.abs(scale - best.scale) < 1e-9 &&
-				(empty < bestEmpty || (empty === bestEmpty && rows < best.rows)))
-		)
-			best = { width, height, scale, columns, rows };
+/**
+ * Buy menu geometry from Figma 11593:106252: two 525x166 feature cards over three
+ * 346x326 bonus cards, 12px gaps, the 228x64 bet stepper underneath.
+ * Mystery Extreme adds a fourth bonus card, so the feature cards stretch to half the
+ * bonus row (704px, the width portrait already used) to keep both rows flush.
+ */
+export const BUY_GAP = 12;
+export const BUY_WIDE_CARD = { width: 525, height: 166 };
+export const BUY_TALL_CARD = { width: 346, height: 326 };
+export const BUY_STEPPER = { width: 228, height: 64 };
+/** Room the overlay keeps clear around the menu. */
+export const BUY_MARGIN = 24;
+/** The screen close button sits in the top-right corner: keep clear of it on one axis. */
+export const BUY_CLOSE_CLEARANCE = 60;
+export const BUY_MAX_SCALE = 1.6;
+export const BUY_BONUS_COUNT = 4;
+/** Two feature cards span the bonus row: (4 x 346 + 3 x 12 - 12) / 2. */
+export const BUY_FEATURE_WIDTH = BUY_TALL_CARD.width * 2 + BUY_GAP;
+
+export type BuyLayout = 'landscape' | 'portrait';
+export type BuyFit = { layout: BuyLayout; width: number; height: number; scale: number };
+
+/** 2 feature cards in one row, the 4 bonus cards in the next. */
+const landscape = {
+	width: BUY_TALL_CARD.width * BUY_BONUS_COUNT + BUY_GAP * (BUY_BONUS_COUNT - 1),
+	height: BUY_WIDE_CARD.height + BUY_TALL_CARD.height + BUY_STEPPER.height + BUY_GAP * 2,
+};
+/** Narrow screens: feature cards stacked full width, bonus cards 2 + 2. */
+const portrait = {
+	width: BUY_TALL_CARD.width * 2 + BUY_GAP,
+	height: BUY_WIDE_CARD.height * 2 + BUY_TALL_CARD.height * 2 + BUY_STEPPER.height + BUY_GAP * 4,
+};
+
+export function fitBuyMenu(viewportWidth: number, viewportHeight: number): BuyFit {
+	let best: BuyFit | undefined;
+	for (const [marginX, marginY] of [
+		[BUY_CLOSE_CLEARANCE, BUY_MARGIN],
+		[BUY_MARGIN, BUY_CLOSE_CLEARANCE],
+	]) {
+		const availableWidth = Math.max(0, viewportWidth - marginX * 2);
+		const availableHeight = Math.max(0, viewportHeight - marginY * 2);
+		for (const [layout, size] of [
+			['landscape', landscape],
+			['portrait', portrait],
+		] as const) {
+			const scale = Math.min(
+				BUY_MAX_SCALE,
+				availableWidth / size.width,
+				availableHeight / size.height,
+			);
+			if (!best || scale > best.scale + 1e-9) best = { layout, ...size, scale };
+		}
 	}
-	return best;
+	return best!;
 }

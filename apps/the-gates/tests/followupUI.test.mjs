@@ -47,7 +47,7 @@ test('skip existing round settles wallet without reload; presentation has no con
 	assert.doesNotMatch(src('components/GpuSurface.svelte'), /z-index: 40/);
 	assert.match(game, /onkeyup=/);
 	assert.match(game, /onblur=\{releaseSpace\}/);
-	assert.match(game, /buy-bet-adjuster/);
+	assert.match(src('components/BuyMenu.svelte'), /class="buy-stepper"/);
 });
 
 test('each symbol type gets one summed label and original authoritative arrays remain untouched', () => {

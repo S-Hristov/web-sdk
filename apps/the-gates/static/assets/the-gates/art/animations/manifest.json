@@ -5,57 +5,57 @@
   "symbols": [
     {
       "name": "GUARDIAN_MASK",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "SUN_MEDALLION",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "SACRED_EYE",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "RUNE_CHALICE",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "CRYSTAL_ORB",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "RED_GEM",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "BLUE_GEM",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "GREEN_GEM",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "PURPLE_GEM",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "AMBER_GEM",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     },
     {
       "name": "KEY",
-      "atlas": "symbols",
+      "atlas": "symbols-normal",
       "singleBitmap": true
     }
   ],
@@ -329,61 +329,6 @@
   },
   "sourceAssets": [
     {
-      "path": "symbols/pharaoh.png",
-      "sha256": "7fb4c005ec71f1c369661780dd78050702c42b2d26a4b95ba524e52e610f6dfe",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/coin.png",
-      "sha256": "2bf3b76d427476d6e82cb421f36d215f7e1f12d8f51e2894e11fe9bedcba9b5e",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/eye.png",
-      "sha256": "ccf27982ae96d838f67cbbacc427da7d4528265c190db551f671d4c69a6d0e41",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/envelope.png",
-      "sha256": "1f90da66fab4c44957c4b89ec0e7ed29f1698a5ae183b2f39a3cb177c5a3fd26",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/orb.png",
-      "sha256": "9323fad30dde99c6d82d8141d7d27449f684b0b792f559dd833bb04c8fc734e3",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/red-gem.png",
-      "sha256": "fa126e65ab04de6db9eea08b922188f02deef74f6d54ab046c36ff4a7fe13e2a",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/blue-gem.png",
-      "sha256": "3b0ab06c07620d2842947b8870589684425eb41b77773310642b10d28316b2b7",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/green-gem.png",
-      "sha256": "33a5f5829ca7d6652d52752bc575b601b5bad021c0272801e2ec6aac8b659f83",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/purple-gem.png",
-      "sha256": "a512d9ac5c3dfab41983444fc2825f90099cd120e740a08fb6d3a9ce40ef6cd8",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/gold-gem.png",
-      "sha256": "07baa4951452d7ec76b8bbb485600c218a2c38b53df0b74efa57f045790e520b",
-      "nodeId": null
-    },
-    {
-      "path": "symbols/key.png",
-      "sha256": "fdcd7f444a8861f36c8fffeb2fa165069c0e5fa7365f2d2362a9fd1da5b84a8f",
-      "nodeId": "11255:62227"
-    },
-    {
       "path": "wins/sweet-banner.png",
       "sha256": "1820d740b189daad87f32c108e6f820fdefaf60681c2633f96b5dd5e8e3c0086",
       "nodeId": "11145:5151"
@@ -525,8 +470,8 @@
     },
     {
       "path": "gates/normal-leaf-original.png",
-      "sha256": "57bbc6c6236ee97ab1d082bee0de1c8a6929abb32e49b0e02a71f62b8bffe95f",
-      "nodeId": "11232:28699"
+      "sha256": "51597ed9728f514b2d49a969b213349202fdeae647ac0deac248ccd5eac82622",
+      "nodeId": "11737:22975"
     },
     {
       "path": "gates/super-leaf-original.png",

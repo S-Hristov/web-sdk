@@ -76,7 +76,9 @@ test('packaging includes every tier, native symbol, redrawn Wild, atlas page and
 		assert.ok(keep.has(`assets/the-gates/art/wins/${tier}-crown.png`));
 	}
 	assert.ok(keep.has('assets/the-gates/wild/WILD.json'));
-	assert.ok(keep.has('assets/the-gates/wild/flower.png'));
+	for (const tile of ['key', 'wild', 'scarab', 'amber'])
+		assert.ok(keep.has(`assets/the-gates/restyle/symbols/${tile}.png`), tile);
+	assert.ok(keep.has('assets/the-gates/restyle/base-background.jpg'));
 	assert.ok(keep.has('assets/the-gates/ui/backgrounds/cloud-castle-original.png'));
 	assert.ok(keep.has('assets/the-gates/ui/modal-frame.png'));
 	assert.ok(keep.has('fonts/body/OFL.txt'));
@@ -93,13 +95,13 @@ test('packaging includes every tier, native symbol, redrawn Wild, atlas page and
 		'retired source deleted',
 	);
 });
-test('release retains Pharaoh and Envelope; Knight and Chalice remain preview-only', async () => {
-	const { SYMBOL_ART } = await import('../src/game/art.ts');
-	assert.equal(SYMBOL_ART.GUARDIAN_MASK, 'pharaoh');
-	assert.equal(SYMBOL_ART.RUNE_CHALICE, 'envelope');
+test('restyle maps Scarab to the top payer and the Ankh to Rune Chalice; retired art not shipped', async () => {
+	const { SYMBOL_TILES } = await import('../src/game/art.ts');
+	assert.match(SYMBOL_TILES.GUARDIAN_MASK, /scarab\.png$/);
+	assert.match(SYMBOL_TILES.RUNE_CHALICE, /ankh\.png$/);
 	const { keep } = await runtimeAssets();
 	for (const file of keep)
-		assert.doesNotMatch(file, /knight|palace|symbol-motion-preview|gold-chalice/i);
+		assert.doesNotMatch(file, /knight|palace|symbol-motion-preview|gold-chalice|symbol-parts|art\/symbols\/|flower\.png/i);
 });
 test('asset scanners preserve CSS, preload and literal roots; atlas pages resolve independently', () => {
 	const refs = staticAssetReferences(`url('./assets/the-gates/symbols.png')
