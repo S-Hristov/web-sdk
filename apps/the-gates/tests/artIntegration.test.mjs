@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import {
 	TextureAtlas,
 	FakeTexture,
@@ -32,8 +32,9 @@ function actor(name, atlasName, animations = {}) {
 		'idle',
 	);
 }
-test('12 restyle tiles exist; tier mapping unchanged', () => {
-	assert.equal(Object.keys(SYMBOL_TILES).length, 12);
+test('12 restyle tiles exist as authoring source; the 2 used ones ship; tier mapping unchanged', () => {
+	assert.equal(readdirSync(new URL('../tools/restyle/source/symbols/', import.meta.url)).filter((f) => f.endsWith('.png')).length, 12);
+	assert.deepEqual(Object.keys(SYMBOL_TILES).sort(), ['AMBER_GEM', 'WILD']);
 	for (const file of Object.values(SYMBOL_TILES))
 		assert.ok(readFileSync(new URL('../../../../' + file.replace(/^\.\//, ''), base)).length);
 	assert.equal(artTier(null), 'normal');
@@ -107,15 +108,6 @@ test('gateOpen waits closed without reward; authoritative reward opens doors and
 			p.skeleton.findSlot('portal-rim').color.a < 1e-6,
 			'Spine float32 end key is visually transparent',
 		);
-	}
-});
-test('all five native titles/crowns parse and anchor a blank banner for live amounts', () => {
-	for (const tier of ['sweet', 'wild', 'epic', 'mythic', 'legendary']) {
-		const p = actor(`win-${tier}`, `win-${tier}`);
-		p.sample('enter', 0.45);
-		assert.ok(p.skeleton.findBone('crown'));
-		assert.ok(p.skeleton.findBone('banner'));
-		assert.ok(p.skeleton.bones.every((b) => Number.isFinite(b.worldX)));
 	}
 });
 test('live components use approved rigs; old atmosphere removed; CSS cannot double squash or override award anchor', () => {
@@ -207,15 +199,56 @@ test('developer art fixtures preserve all win thresholds, cap and summary values
 		assert.equal(previewPresentationEvents(`summary-${tier}`)[1].tier, tier);
 });
 
-test('menu icons are the tile art without its card: transparent corners, packaged for every symbol', async () => {
-	const { SYMBOL_ICONS } = await import('../src/game/art.ts');
+test('board draws card and card-less symbol as separate 440x360 layers; both packaged for every symbol', async () => {
+	const { SYMBOL_ICONS, SYMBOL_CARDS } = await import('../src/game/art.ts');
 	const { runtimeAssets } = await import('../tools/package-assets.mjs');
 	const { keep } = await runtimeAssets();
-	assert.equal(Object.keys(SYMBOL_ICONS).length, 12);
-	for (const file of Object.values(SYMBOL_ICONS)) {
-		const png = readFileSync(new URL('../static/' + file.replace(/^\.\//, ''), import.meta.url));
-		assert.equal(png.toString('ascii', 12, 16), 'IHDR', file);
-		assert.equal(png[25], 6, `${file} is RGBA`);
-		assert.ok(keep.has(file.replace(/^\.\//, '')), `${file} ships`);
+	for (const map of [SYMBOL_ICONS, SYMBOL_CARDS]) {
+		assert.equal(Object.keys(map).length, 12);
+		for (const file of Object.values(map)) {
+			// WebP VP8X: alpha flag + 24-bit canvas size (minus one).
+			const webp = readFileSync(new URL('../static/' + file.replace(/^\.\//, ''), import.meta.url));
+			assert.equal(webp.toString('ascii', 12, 16), 'VP8X', file);
+			assert.deepEqual([webp.readUIntLE(24, 3) + 1, webp.readUIntLE(27, 3) + 1], [440, 360], file);
+			assert.ok(webp[20] & 0x10, `${file} has alpha`);
+			assert.ok(keep.has(file.replace(/^\.\//, '')), `${file} ships`);
+		}
 	}
+	const cluster = readFileSync(new URL('../src/game/gpuClusterSymbols.ts', import.meta.url), 'utf8');
+	assert.match(cluster, /loadAssetImage\(SYMBOL_CARDS\[name\]\)/);
+	assert.match(cluster, /loadAssetImage\(SYMBOL_ICONS\[name\]\)/);
+	// The card lives in its own layer the board pins to the cell; only the symbol moves.
+	assert.match(cluster, /cardLayer\.addChild\(glow, card\)/);
+	assert.match(cluster, /art\.addChild\(symbol\)/);
+	const board = readFileSync(new URL('../src/game/gpuBoard.ts', import.meta.url), 'utf8');
+	assert.match(board, /tile\.cards\.addChildAt\(tile\.card, 0\)/);
+	assert.match(board, /tile\.cards\.position\.set\(tile\.x \+ tile\.width \/ 2, tile\.y \+ tile\.height \/ 2\)/);
+	// The paying pulse moves the symbol, never its card.
+	assert.match(cluster, /symbol\.scale\.set\(symbolScale\.x \* pulse/);
+	assert.doesNotMatch(cluster, /card\.scale\.set|art\.scale\.set\(pulse/);
+});
+
+test('symbol review 2026-12-07: names match the art, the Fire Orb has no blue bead, Amber is the smallest gem', async () => {
+	const i18n = readFileSync(new URL('../src/i18n/index.ts', import.meta.url), 'utf8');
+	assert.match(i18n, /'SYMBOL RUNE_CHALICE': 'Golden Ankh'/);
+	assert.match(i18n, /'SYMBOL CRYSTAL_ORB': 'Fire Orb'/);
+	const drafts = readFileSync(new URL('../src/i18n/draftCatalogs.ts', import.meta.url), 'utf8');
+	assert.doesNotMatch(drafts, /Runenkelch|Kristallkugel|Orbe de cristal|Рунная чаша|符文圣杯/);
+	// Pixel checks run in Python/PIL elsewhere; here pin that the edited files are WebP at 440x360.
+	const { SYMBOL_ICONS } = await import('../src/game/art.ts');
+	for (const name of ['CRYSTAL_ORB', 'AMBER_GEM']) {
+		const webp = readFileSync(new URL('../static/' + SYMBOL_ICONS[name].slice(2), import.meta.url));
+		assert.deepEqual([webp.readUIntLE(24, 3) + 1, webp.readUIntLE(27, 3) + 1], [440, 360]);
+	}
+});
+
+test('win rim stays on its card (no overlap with the neighbour) and bonus intros play faster', async () => {
+	const cluster = readFileSync(new URL('../src/game/gpuClusterSymbols.ts', import.meta.url), 'utf8');
+	// Path inset 3, stroke 8 → at most 1 unit past the card edge.
+	assert.match(cluster, /roundRect\(-W \/ 2 \+ 3, -H \/ 2 \+ 3, W - 6, H - 6, Math\.max\(2, TILE_RADIUS - 3\)\)\s*\.stroke\(\{ color, width: 8/);
+	assert.doesNotMatch(cluster, /W \+ 10, H \+ 10/);
+	const { mascotRate, BONUS_INTRO_RATE } = await import('../src/game/mascot.ts');
+	for (const clip of ['evil', 'god', 'water']) assert.equal(mascotRate(clip), BONUS_INTRO_RATE);
+	for (const clip of ['base', 'bigwin', 'evilloop', 'godloop', 'waterloop']) assert.equal(mascotRate(clip), 1);
+	assert.ok(BONUS_INTRO_RATE > 1);
 });

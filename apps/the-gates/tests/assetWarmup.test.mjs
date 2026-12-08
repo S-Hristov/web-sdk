@@ -11,7 +11,12 @@ test('warm-up decodes what a first base spin can hit and only downloads bonus/ra
 	for (const portrait of [false, true]) {
 		const plan = warmupPlan(portrait);
 		const names = plan.decode.map((s) => s.name ?? s.src);
-		assert.deepEqual(names.slice(0, 4), ['gate-base', 'WILD', 'win-sweet', 'win-epic']);
+		assert.deepEqual(names.slice(0, 2), ['gate-base', 'WILD']);
+		// The two most common win tiers decode up front; rarer tiers only download.
+		for (const art of ['sweet', 'epic'])
+			assert.ok(names.includes(`./assets/the-gates/wins-v6/${art}/text-tier.webp`), art);
+		for (const art of ['wild', 'mythic', 'legendary', 'max'])
+			assert.ok(plan.fetch.some((s) => s.src === `./assets/the-gates/wins-v6/${art}/text-tier.webp`), art);
 		assert.ok(plan.fetch.every((s) => s.kind === 'file' || s.kind === 'rigFiles'));
 		for (const tier of ['normal', 'super', 'hidden'])
 			assert.ok(plan.fetch.some((s) => s.name === `gate-${tier}`), tier);

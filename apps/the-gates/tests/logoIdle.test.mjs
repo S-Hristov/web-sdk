@@ -31,13 +31,14 @@ test('reduced motion is static; presentation uses shared clock and stops on over
 	assert.match(scene, /fitLogoArt\(badge, mainLogoBox\)/);
 });
 
-test('logo uses separate native badge and wordmarks with stronger text pulse', async () => {
-	const { LOGO_LAYERS } = await import('../src/game/logoArt.ts');
-	assert.equal(LOGO_LAYERS.length, 3);
+test('logo is one flattened image with a gentle whole-logo pulse', async () => {
+	const { LOGO_ART, LOGO_PULSE_SHARE } = await import('../src/game/logoArt.ts');
+	assert.equal(LOGO_ART.src, './assets/the-gates/logo/logo-v2.png');
+	assert.ok(LOGO_PULSE_SHARE > 0 && LOGO_PULSE_SHARE < 1);
 	const scene = readFileSync(new URL('../src/game/gpuScene.ts', import.meta.url), 'utf8');
 	assert.equal((scene.match(/createLogoArt\(engine\)/g) || []).length, 2);
-	assert.match(scene, /pulseLogoText\(badge/);
-	assert.match(scene, /pulseLogoText\(\s*logo/);
+	assert.match(scene, /pulseLogo\(badge/);
+	assert.match(scene, /pulseLogo\(\s*logo/);
 });
 
 test('landing and main logo share a continuous pulse clock through the handoff', () => {

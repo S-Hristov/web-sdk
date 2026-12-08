@@ -90,6 +90,8 @@
 	import { PORTRAIT_LAYOUT } from '../game/panelLayout';
 	import { isMobileDevice } from '../game/deviceType';
 	import { ART_ROOT, UI_ART_ROOT, artTier, BASE_BACKGROUND, BOARD_FRAME, SYMBOL_TILES } from '../game/art';
+	import { LOGO_ART } from '../game/logoArt';
+	import { SPLASH_FILES, fitWelcome } from '../game/welcome';
 	let { demo = false }: { demo?: boolean } = $props();
 	stateConfig.jurisdiction = normalizeGatesJurisdiction(
 		stateConfig.jurisdiction,
@@ -136,6 +138,7 @@
 		entryLeavingAt = performance.now();
 		gpu.engine?.setEntryTransition({ startedAt: entryLeavingAt, reduced: runtime.reduced });
 		entered = true;
+		sefiFromSplash = splashCat;
 		entryTimer = setTimeout(
 			() => {
 				entryLeavingAt = 0;
@@ -165,7 +168,40 @@
 	const visualTier = $derived(
 		runtime.sceneTierOverride ? runtime.sceneTierOverride.tier : runtime.game.tier,
 	);
-	const sefi = $derived(mascotClip({ layoutWidth, bonus: !!visualTier, entered }));
+	const sefi = $derived(
+		mascotClip({ layoutWidth, bonus: !!visualTier, tier: visualTier, entered }),
+	);
+	// Landscape splash plays the base Sefi video in its corner; on continue it flies to the
+	// in-game box (desktop layout) and the base mascot takes over there without a hop.
+	const splashCat = $derived(!fitWelcome(windowWidth, windowHeight).portrait && layoutWidth === 1200);
+	let sefiFromSplash = $state(false);
+	$effect(() => {
+		if (entered && sefi !== 'base') untrack(() => (sefiFromSplash = false));
+	});
+	// Base-game win: Sefi's Big Win reaction, once per spin, desktop only; a win during the 2.6 s
+	// clip doesn't restart it. The idle loop pauses under it and resumes at frame 0.
+	let sefiBigWin = $state(false),
+		sefiWinArmed = false;
+	// Every bonus (evil / water / god): the intro finished → its loop takes over. Only one
+	// bonus Sefi runs at a time; reset whenever the clip changes.
+	let bonusIntroDone = $state(false),
+		bonusLooping = $state(false);
+	$effect(() => {
+		void sefi;
+		untrack(() => (bonusIntroDone = bonusLooping = false));
+	});
+	$effect(() => {
+		const phase = runtime.phase,
+			base = sefi === 'base' && layoutWidth === 1200;
+		untrack(() => {
+			if (!base) sefiBigWin = false;
+			else if (phase === 'spinning') sefiWinArmed = true;
+			else if (phase === 'winning' && sefiWinArmed) {
+				sefiWinArmed = false;
+				sefiBigWin = true;
+			}
+		});
+	});
 	$effect(() => {
 		setGameMusic(musicForScene(entered, visualTier));
 	});
@@ -487,8 +523,17 @@
 			return;
 		}
 		if (e.code !== 'Space') return;
-		// Entry controls retain native keyboard activation; spin hotkeys start after Continue.
-		if (!entered) return;
+		// Splash: Space continues (user, 2026-12-07) — the full-screen Continue button only got it
+		// when focused. Holding Space through the splash must not roll into held-turbo spins.
+		if (!entered) {
+			if ((e.target as HTMLElement).closest('input,select,textarea,[contenteditable="true"]')) return;
+			e.preventDefault();
+			if (!e.repeat) {
+				spaceHoldSuppressed = true;
+				enterGame();
+			}
+			return;
+		}
 		// Like the studio hotkey: HUD button focus must not turn Space into another click.
 		if ((e.target as HTMLElement).closest('input,select,textarea,[contenteditable="true"]')) return;
 		if ((e.target as HTMLElement).closest('[role="dialog"]') && !runtime.overlay) return;
@@ -680,7 +725,8 @@
 				BASE_BACKGROUND,
 				`${UI_ART_ROOT}backgrounds/cloud-castle-original.png`,
 				BOARD_FRAME,
-				`${UI_ART_ROOT}logo-badge.png`,
+				LOGO_ART.src,
+				...SPLASH_FILES,
 				SYMBOL_TILES.AMBER_GEM,
 				...Object.values(BAR),
 			].map(async (src, _index, assets) => {
@@ -793,15 +839,74 @@
 			clip="base"
 			{layoutWidth}
 			visible={sefi === 'base'}
+			suppressed={sefiBigWin}
+			instant={sefiFromSplash}
+			concealed={sefiFromSplash && !!entryLeavingAt}
 			reduced={runtime.reduced}
 			warm={landingReady && (layoutWidth === 1200 || layoutWidth === 360)}
 		/>
 		<Mascot
-			clip="bonus"
+			clip="bigwin"
 			{layoutWidth}
-			visible={sefi === 'bonus'}
+			visible={sefiBigWin}
+			reduced={runtime.reduced}
+			warm={landingReady && layoutWidth === 1200}
+			onend={() => (sefiBigWin = false)}
+		/>
+		<!-- Normal bonus: the evil transformation starts once the intro card is gone. -->
+		<Mascot
+			clip="evilloop"
+			{layoutWidth}
+			visible={sefi === 'evil' && bonusIntroDone && runtime.overlay?.kind !== 'bonus'}
 			reduced={runtime.reduced}
 			warm={entered && layoutWidth === 1200}
+			onarrive={() => (bonusLooping = true)}
+		/>
+		<Mascot
+			clip="evil"
+			{layoutWidth}
+			visible={sefi === 'evil' && runtime.overlay?.kind !== 'bonus'}
+			suppressed={bonusLooping}
+			reduced={runtime.reduced}
+			warm={entered && layoutWidth === 1200}
+			onend={() => (bonusIntroDone = true)}
+		/>
+		<!-- Super bonus: the water transformation, same cue. -->
+		<Mascot
+			clip="waterloop"
+			{layoutWidth}
+			visible={sefi === 'water' && bonusIntroDone && runtime.overlay?.kind !== 'bonus'}
+			reduced={runtime.reduced}
+			warm={entered && layoutWidth === 1200}
+			onarrive={() => (bonusLooping = true)}
+		/>
+		<Mascot
+			clip="water"
+			{layoutWidth}
+			visible={sefi === 'water' && runtime.overlay?.kind !== 'bonus'}
+			suppressed={bonusLooping}
+			reduced={runtime.reduced}
+			warm={entered && layoutWidth === 1200}
+			onend={() => (bonusIntroDone = true)}
+		/>
+		<!-- Hidden bonus (Mystery buys): the god transformation, same cue, then its loop. The loop
+		     sits under the held last frame (identical pose) and the god hides once it shows. -->
+		<Mascot
+			clip="godloop"
+			{layoutWidth}
+			visible={sefi === 'god' && bonusIntroDone && runtime.overlay?.kind !== 'bonus'}
+			reduced={runtime.reduced}
+			warm={entered && layoutWidth === 1200}
+			onarrive={() => (bonusLooping = true)}
+		/>
+		<Mascot
+			clip="god"
+			{layoutWidth}
+			visible={sefi === 'god' && runtime.overlay?.kind !== 'bonus'}
+			suppressed={bonusLooping}
+			reduced={runtime.reduced}
+			warm={entered && layoutWidth === 1200}
+			onend={() => (bonusIntroDone = true)}
 		/>
 		<div
 			class="game-logo"
@@ -1124,6 +1229,7 @@
 		{demo}
 		leavingAt={entryLeavingAt}
 		logoTarget={sceneLogoHost}
+		mascot={splashCat}
 		enter={enterGame}
 	/>
 {/if}

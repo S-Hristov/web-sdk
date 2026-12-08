@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { useGpu } from '../game/gpuContext';
 	import type { createWelcomeScene } from '../game/gpuScene';
 	import {
@@ -10,6 +10,9 @@
 		startWelcomeRotation,
 	} from '../game/welcome';
 	import { t } from '../i18n';
+	import { MASCOT_CLIPS, mascotSource, mascotStill } from '../game/mascot';
+	import { ornamentDrop, LANDING_EXIT_MS } from '../game/entryMotion';
+	import { SPLASH_MASCOT } from '../game/welcome';
 	const gpu = useGpu();
 	let host = $state<HTMLElement>();
 	let renderer = $state.raw<ReturnType<typeof createWelcomeScene>>();
@@ -23,6 +26,7 @@
 		active = true,
 		onready = () => {},
 		logoTarget,
+		mascot = false,
 	}: {
 		width: number;
 		height: number;
@@ -33,6 +37,8 @@
 		active?: boolean;
 		onready?: () => void;
 		logoTarget?: HTMLElement;
+		/** Play the live base-game Sefi in the splash corner and fly her into the game. */
+		mascot?: boolean;
 	} = $props();
 	const layout = $derived(fitWelcome(width, height));
 	let slide = $state(0),
@@ -91,6 +97,76 @@
 			renderer = undefined;
 		};
 	});
+	// Sefi: the same video as the base game, fitted into the Figma mascot box (bottom-centred).
+	const showCat = $derived(mascot && !layout.portrait);
+	let cat = $state<HTMLVideoElement>(),
+		catSrc = $state('');
+	$effect(() => {
+		if (showCat && active && !catSrc) catSrc = mascotSource(navigator.userAgent, 'base');
+	});
+	const catBox = $derived.by(() => {
+		const video = MASCOT_CLIPS.base.video,
+			k = Math.min(SPLASH_MASCOT.width / video.width, SPLASH_MASCOT.height / video.height),
+			w = video.width * k,
+			h = video.height * k,
+			s = layout.scale;
+		return {
+			left: (width - layout.width * s) / 2 + (SPLASH_MASCOT.x + (SPLASH_MASCOT.width - w) / 2) * s,
+			top: (height - layout.height * s) / 2 + (SPLASH_MASCOT.y + SPLASH_MASCOT.height - h) * s,
+			width: w * s,
+			height: h * s,
+		};
+	});
+	$effect(() => {
+		const element = cat;
+		if (!element || !showCat) return;
+		let frame = 0,
+			startedAt = 0;
+		const smooth = (p: number) => p * p * (3 - 2 * p);
+		const tick = (now: number) => {
+			frame = requestAnimationFrame(tick);
+			const box = untrack(() => catBox),
+				leaving = untrack(() => leavingAt),
+				ready = untrack(() => active),
+				still = untrack(() => reduced),
+				fit = untrack(() => layout);
+			let { left, top, width: w, height: h } = box,
+				rotation = 0,
+				alpha = 1;
+			if (!ready && !leaving) alpha = 0;
+			else if (!leaving) {
+				// Drops in with the gates and hops when the third one lands, like the art.
+				startedAt ||= now;
+				const drop = ornamentDrop(now - startedAt, 3, still);
+				top -= drop.fall * (untrack(() => height) + fit.height * fit.scale) + drop.hop * fit.scale;
+				rotation = drop.rotation * 0.5;
+			} else {
+				const p = still ? 1 : smooth(Math.min(1, (now - leaving) / LANDING_EXIT_MS));
+				const game = document.querySelector<HTMLElement>('.mascot[data-clip="base"]'),
+					rect = game?.getBoundingClientRect();
+				if (rect && rect.width > 0) {
+					left += (rect.left - left) * p;
+					top += (rect.top - top) * p;
+					w += (rect.width - w) * p;
+					h += (rect.height - h) * p;
+					// Same file, same frame: keep the in-game video on our clock for the handover.
+					if (
+						game instanceof HTMLVideoElement &&
+						!game.paused &&
+						game.readyState >= 2 &&
+						Math.abs(game.currentTime - element.currentTime) > 0.04
+					)
+						game.currentTime = element.currentTime;
+				} else alpha = 1 - p;
+			}
+			element.style.transform = `translate(${left}px, ${top}px) rotate(${rotation}rad)`;
+			element.style.width = `${w}px`;
+			element.style.height = `${h}px`;
+			element.style.opacity = String(alpha);
+		};
+		frame = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(frame);
+	});
 	$effect(() => {
 		renderer?.update({
 			width,
@@ -123,6 +199,21 @@
 	}}
 >
 	<button class="landing-enter" aria-label={t('CONTINUE')}></button>
+	{#if showCat && catSrc}<video
+			bind:this={cat}
+			class="splash-cat"
+			src={catSrc}
+			poster={mascotStill('base')}
+			autoplay
+			muted
+			loop
+			playsinline
+			preload="auto"
+			disablepictureinpicture
+			disableremoteplayback
+			aria-hidden="true"
+			tabindex="-1"
+		></video>{/if}
 	<div
 		class="landing-stage"
 		class:portrait={layout.portrait}
@@ -209,14 +300,25 @@
 		z-index: 1;
 		pointer-events: none;
 	}
+	/* Splash v2: the three gates (Figma 11803:23629). */
 	.landing-viewport {
 		position: absolute;
-		top: 280px;
-		left: 40px;
-		width: 1120px;
-		height: 307px;
+		top: 159px;
+		left: 31px;
+		width: 1035px;
+		height: 430px;
 		touch-action: manipulation;
 		pointer-events: auto;
+	}
+	.splash-cat {
+		position: fixed;
+		left: 0;
+		top: 0;
+		z-index: 2;
+		opacity: 0;
+		background: transparent;
+		pointer-events: none;
+		transform-origin: 50% 96%;
 	}
 	.landing-enter {
 		position: absolute;
@@ -237,23 +339,17 @@
 		background: transparent;
 		transform: none;
 	}
-	.compact .landing-viewport {
-		top: 167px;
-		left: 80px;
-		width: 800px;
-		height: 220px;
-	}
 	.portrait .landing-viewport {
-		top: 200px;
-		left: 18px;
-		width: 324px;
-		height: 267px;
+		top: 172px;
+		left: 30px;
+		width: 300px;
+		height: 333px;
 	}
 	.landing-pagination {
 		position: absolute;
-		top: 476px;
-		left: 18px;
-		width: 324px;
+		top: 498px;
+		left: 30px;
+		width: 300px;
 		display: flex;
 		justify-content: center;
 	}

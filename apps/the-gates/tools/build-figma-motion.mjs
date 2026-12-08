@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { portalRemovalTracks, PORTAL_SECONDS, SYMBOL_GONE_SECONDS } from './portal-removal-rig.mjs';
 import { gateCycleTracks, GATE_CYCLE, GATE_SPARK_COUNT } from './gate-cycle-rig.mjs';
-import { WIN_COMPOSITION as WIN, WIN_TIER_COMPOSITION } from '../src/game/winLayout.ts';
 const root = fileURLToPath(new URL('../static/assets/the-gates/art/', import.meta.url));
 const out = path.join(root, 'animations');
 mkdirSync(out, { recursive: true });
@@ -121,57 +120,8 @@ for (const [name, file] of Object.entries(symbols)) {
  write(`${name}.json`,r);
 }
 for(const [tier,a] of Object.entries(portalVariants))write(`symbols-${tier}.atlas`,symbolAtlas(symbolEntries)+portalAtlasFor(a));
+// Win screens are layered art animated in code since 2026-12-07 (src/game/winLayers.ts), not rigs.
 const winManifest = [];
-const sideFor = { sweet:[1,2], wild:[2,1], epic:[2,1], mythic:[1,2], legendary:[1,2] };
-// Letter contact points in the unmodified title bitmap, not viewport coordinates.
-const crownLetters = {
- sweet:{letter:'first E',u:.535,v:.09}, wild:{letter:'D',u:.746,v:.127},
- epic:{letter:'P',u:.449,v:.093}, mythic:{letter:'T',u:.49,v:.173},
- legendary:{letter:'N',u:.507,v:.107},
-};
-for (const tier of ['sweet','wild','epic','mythic','legendary']) {
- const r = rig(1000,720), entries = [];
- const layout=WIN_TIER_COMPOSITION[tier];
- bone(r, 'celebration');
- r.bones.find(b=>b.name==='celebration').scaleX=layout.scale;
- r.bones.find(b=>b.name==='celebration').scaleY=layout.scale;
- const add = (name,file,w,x,y) => { part(r,name,file,w,x,y,'celebration'); entries.push([name,file]); };
- add('banner',`wins/${tier}-banner.png`,700,0,WIN.bannerY);
- add('horn-left',`wins/${tier}-horn-${sideFor[tier][0]}.png`,layout.hornWidth,-layout.hornX,layout.hornY);
- r.bones.find(b=>b.name==='horn-left').rotation=-WIN.hornAngle;
- // Clean Wild plaque supports separate mirrored trumpets.
- add('horn-right',`wins/${tier}-horn-${tier==='wild'?sideFor[tier][0]:sideFor[tier][1]}.png`,layout.hornWidth,layout.hornX,layout.hornY);r.bones.find(b=>b.name==='horn-right').rotation=WIN.hornAngle; if(tier==='wild')r.bones.find(b=>b.name==='horn-right').scaleX=-1;
- const titleWidth=layout.titleWidth,title=source(`wins/${tier}-title.png`);
- add('title',`wins/${tier}-title.png`,titleWidth,0,WIN.titleY);
- bone(r,'amount','celebration',0,WIN.amountY);r.slots.push({name:'amount',bone:'amount'});
- const crown=source(`wins/${tier}-crown.png`),[left,,right,bottom]=crown.alphaBounds;
- const crownWidth=125,crownHeight=crownWidth*crown.height/crown.width;
- const letter=crownLetters[tier];
- const letterX=(letter.u-.5)*titleWidth,letterY=(.5-letter.v)*titleWidth*title.height/title.width;
- // Register visible crown bottom/center (PNG transparent padding varies per tier).
- const crownX=letterX-((left+right)/2/crown.width-.5)*crownWidth;
- const crownY=letterY-(.5-bottom/crown.height)*crownHeight+3;
- part(r,'crown',`wins/${tier}-crown.png`,crownWidth,crownX,crownY,'title');
- entries.push(['crown',`wins/${tier}-crown.png`]);
- const enter = { bones: {}, slots: {} }, idle = { bones: {} }, exit = { bones: {}, slots: {} };
- enter.bones.celebration = { scale:scale([[0,.72],[.15,.92],[.32,1.045],[.5,.985],[.68,1]]) };
- for (const [n,delay] of [['banner',0],['horn-left',.06],['horn-right',.12],['title',.12],['crown',.19],['amount',.24]]) {
-  if(!r.bones.some(b=>b.name===n))continue;
-  enter.bones[n] = { translate:translate([[0,0,-55],[delay,0,-55],[delay+.22,0,11],[delay+.38,0,-3],[delay+.5,0,0]]) };
-  enter.slots[n] = { alpha:alpha([[0,0],[delay,0],[delay+.12,1]]) };
-  exit.bones[n] = { translate:translate([[0,0,0],[.2,0,25]]) };
-  exit.slots[n] = { alpha:alpha([[0,1],[.2,0]]) };
- }
- // Crown begins touching the letter, lifts clear, drops with a short rebound.
- enter.bones.crown={translate:translate([[0,0,-30],[.19,0,-30],[.44,0,42],[.66,0,-5],[.78,0,3],[.9,0,0]]),rotate:rotate([[0,0],[.19,0],[.44,-7],[.66,3],[.9,0]])};
- idle.bones.title={scale:breathe(2.8,1.018)};
- idle.bones.crown={translate:translate([[0,0,0],[1.4,0,5],[2.8,0,0]]),rotate:sway(2.8,2)};
- idle.bones['horn-left']={rotate:sway(2.8,-5)};
- idle.bones['horn-right']={rotate:sway(2.8,5)};
- r.animations={enter,idle,exit,setup:{bones:{celebration:{scale:scale([[0,1]])}}}};
- write(`win-${tier}.json`,r);write(`win-${tier}.atlas`,atlas(entries));
- winManifest.push({name:`win-${tier}`,atlas:`win-${tier}`,tier,crownAnchor:letter,independentSlots:r.slots.map(s=>s.name),notes:[]});
-}
 const bonuses=[];
 for(const tier of ['normal','super','hidden']) {
  const r=rig(800,600);

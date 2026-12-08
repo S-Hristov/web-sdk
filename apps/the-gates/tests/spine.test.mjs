@@ -19,7 +19,6 @@ function data(name, atlasName = name) {
 }
 test('current win/bonus intros transition to idle once, with finite official Spine transforms', () => {
 	for (const name of [
-		...['sweet', 'wild', 'epic', 'mythic', 'legendary'].map((t) => 'win-' + t),
 		...['normal', 'super', 'hidden'].map((t) => 'bonus-' + t),
 	]) {
 		const p = new SpinePose(data(name), 'idle');

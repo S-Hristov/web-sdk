@@ -43,11 +43,9 @@ test('exit takes whole composition above screen; reduced mode fades without trav
 	assert.equal(winEntranceFrame(200, 1000, 1000, true).leftX, 0);
 	assert.deepEqual(winExitFrame(WIN_REDUCED_EXIT_MS, 1600, true), { y: 0, alpha: 0, done: true });
 	const gpu = src('components/GpuWinArt.svelte');
-	assert.match(gpu, /findBone\('amount'\)!\.y \+= entry.bannerY/);
 	assert.match(gpu, /root.y = exit.y/);
-	assert.match(gpu, /elapsed < 140 \|\| \(state.exitAt > 0 && !exit.done\)/);
+	assert.match(gpu, /elapsed < 200 \|\| \(state.exitAt > 0 && !exit.done\)/);
 	assert.match(gpu, /runtime.winExitAt;\s*gpu.engine\?\.invalidate/);
-	assert.match(gpu, /updateWorldTransform\(Physics.update\)/);
 	const playback = src('game/playback.svelte.ts');
 	assert.match(playback, /await present\(signal, timing.holdMs\);\s*await exitWin\(signal\)/);
 	assert.match(playback, /await present\(signal, TIMING.capAutoClose\);\s*await exitWin\(signal\)/);

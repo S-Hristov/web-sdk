@@ -49,6 +49,10 @@ export type BoardView = {
 };
 type Tile = {
 	cluster?: ClusterSymbol;
+	/** Pinned to the cell: the current symbol's card, plus the previous ones fading out. */
+	cards: Container;
+	card?: Container;
+	fading: { view: Container; at: number }[];
 	root: Container;
 	pad: Graphics;
 	fx: Graphics;
@@ -63,6 +67,8 @@ type Tile = {
 	height: number;
 	pitch: number;
 };
+/** Cross-fade when a cell's card changes to the next symbol's colour. */
+export const CARD_FADE_MS = 220;
 export function createGpuBoard(
 	engine: GpuEngine,
 	host: HTMLElement,
@@ -121,12 +127,17 @@ export function createGpuBoard(
 	const tiles: Tile[] = Array.from({ length: 30 }, () => {
 		const root = new Container(),
 			pad = new Graphics(),
-			fx = new Graphics();
+			fx = new Graphics(),
+			cards = new Container();
 		root.addChild(pad);
 		field.addChild(fx);
 		fx.zIndex = 11;
-		field.addChild(root);
+		// Cards sit under every moving symbol and never travel with it.
+		cards.zIndex = -1;
+		field.addChild(cards, root);
 		return {
+			cards,
+			fading: [],
 			root,
 			pad,
 			fx,
@@ -231,7 +242,7 @@ export function createGpuBoard(
 	};
 	function paint() {
 		if (!state) return;
-		// Restyle tiles carry their own card art, so the cell pad stays empty.
+		// Cards are pinned per cell (tile.cards), so the cell pad stays empty.
 		for (const tile of tiles) {
 			tile.root.zIndex = tile.name === 'KEY' || tile.name === 'WILD' ? 10 : 0;
 			tile.pad.clear();
@@ -349,6 +360,20 @@ export function createGpuBoard(
 				tile.fx.clear();
 				tile.root.scale.set(1);
 				tile.root.rotation = 0;
+				// Every symbol is a full card: fit the tile to the cell.
+				const scale = Math.min(
+					tile.width / SYMBOL_TILE_SIZE.width,
+					tile.height / SYMBOL_TILE_SIZE.height,
+				);
+				tile.cards.position.set(tile.x + tile.width / 2, tile.y + tile.height / 2);
+				tile.cards.scale.set(scale);
+				// A new symbol's card cross-fades in under the old one.
+				for (const old of tile.fading) {
+					old.view.alpha = state.reduced ? 0 : 1 - (now - old.at) / CARD_FADE_MS;
+					if (old.view.alpha <= 0) old.view.destroy({ children: true });
+				}
+				tile.fading = tile.fading.filter((old) => !old.view.destroyed);
+				moving ||= tile.fading.length > 0;
 				const celebration = state.scatterCelebration;
 				const celebrating = isCelebratingScatter(celebration, key, tile.name);
 				if (celebrating && celebration) {
@@ -420,11 +445,6 @@ export function createGpuBoard(
 					}
 					moving ||= !tile.cluster || payingAge < clusterGestureMs(tile.name!);
 				} else pose.actor.sample('setup', 0);
-				// Every symbol is a full card: fit the tile to the cell.
-				const scale = Math.min(
-					tile.width / SYMBOL_TILE_SIZE.width,
-					tile.height / SYMBOL_TILE_SIZE.height,
-				);
 				const overFrame =
 						(tile.name === 'KEY' || tile.name === 'WILD') &&
 						scatterOverFrame(state.phase, travel, state.reduced, elapsed, contact),
@@ -506,7 +526,12 @@ export function createGpuBoard(
 								if (dead || tile.request !== request || tile.revision !== revision) return;
 								tile.pose = engine.pose(data);
 								tile.cluster = art?.create(name);
-								if (tile.cluster) tile.pose.view.addSlotObject('body', tile.cluster.view);
+								if (tile.cluster) {
+									tile.pose.view.addSlotObject('body', tile.cluster.view);
+									if (tile.card) tile.fading.push({ view: tile.card, at: performance.now() });
+									tile.card = tile.cluster.card;
+									tile.cards.addChildAt(tile.card, 0);
+								}
 								dirty = true;
 								tile.root.addChild(tile.pose.view);
 								updateReady();

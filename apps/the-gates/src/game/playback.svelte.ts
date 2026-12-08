@@ -13,6 +13,7 @@ import { TUMBLE_FLIGHT_MS, TUMBLE_ARRIVAL_MS, tumbleFlightTiming } from './tumbl
 import {
 	bonusTransitionDuration,
 	BONUS_ENTRY_DISMISS_MS,
+	BONUS_PACE,
 	BONUS_SCENE_SWITCH_MS,
 	bonusEntryBoundary,
 	type BonusTransition,
@@ -261,7 +262,7 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 	let pendingBonus: Extract<BookEvent, { type: 'freeSpinTrigger' }> | null = null;
 	const transition = async (kind: 'entry' | 'exit', tier: Tier) => {
 		const reduced = runtime.reduced;
-		const factor = speedFactor(currentSpeed());
+		const factor = speedFactor(currentSpeed()) * (reduced ? 1 : BONUS_PACE);
 		runtime.bonusTransition = { kind, startedAt: performance.now(), reduced, speedFactor: factor };
 		const closedAt = reduced ? BONUS_SCENE_SWITCH_MS.reduced : BONUS_SCENE_SWITCH_MS[kind];
 		await delay(closedAt / factor, signal);
@@ -274,9 +275,6 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 	let capShown = false;
 	const showMaxWin = async (amount: number) => {
 		if (capShown) return;
-		// Warm native composition before starting its tally/hold clock.
-		await loadRig('win-legendary', 'win-legendary', MOTION_ROOT);
-		if (signal.aborted) return;
 		capShown = true;
 		runtime.winExitAt = 0;
 		runtime.overlay = { kind: 'cap', amount };
@@ -318,9 +316,13 @@ export async function playEvents(events: BookEvent[], demo = false, roundId?: st
 			kind: 'dismiss',
 			startedAt: performance.now(),
 			reduced: runtime.reduced,
+			speedFactor: runtime.reduced ? 1 : BONUS_PACE,
 		};
 		playGameSound('retract');
-		await delay(runtime.reduced ? BONUS_ENTRY_DISMISS_MS.reduced : BONUS_ENTRY_DISMISS_MS.normal, signal);
+		await delay(
+			runtime.reduced ? BONUS_ENTRY_DISMISS_MS.reduced : BONUS_ENTRY_DISMISS_MS.normal / BONUS_PACE,
+			signal,
+		);
 		runtime.bonusTransition = null;
 		runtime.scatterCelebration = null;
 		runtime.overlay = null;

@@ -1,0 +1,77 @@
+{
+	"note": "Full Figma symbol tiles (raw image fills, bytes unchanged; see static/assets/the-gates/restyle/provenance.json). Authoring source for tools/restyle/build-symbol-cards.py; not shipped.",
+	"files": {
+		"amber.png": {
+			"symbol": "AMBER_GEM",
+			"node": "11696:20403",
+			"sha256": "fb7573503e7846596dab8c18d279d2a53ed341ea6b5fdef6b34c4573aaf94002",
+			"bytes": 105377
+		},
+		"emerald.png": {
+			"symbol": "GREEN_GEM",
+			"node": "11696:20404",
+			"sha256": "37d762dab5b084137da8a0c669a5a2dd8599fe5cb884ee8c6b0b8a2a97a8565c",
+			"bytes": 99124
+		},
+		"amethyst.png": {
+			"symbol": "PURPLE_GEM",
+			"node": "11696:20405",
+			"sha256": "8f67d0ecb3c17957c60d721d50ca983ce49133de1ac2505d4747dfcebcc690c5",
+			"bytes": 107616
+		},
+		"ruby.png": {
+			"symbol": "RED_GEM",
+			"node": "11696:20406",
+			"sha256": "09295f7c92afd6fcdc0ac694a60a04c0bda4a5d7409f951e81f01a60aecd8246",
+			"bytes": 104716
+		},
+		"lapis.png": {
+			"symbol": "BLUE_GEM",
+			"node": "11696:20407",
+			"sha256": "870dfa748ae44768c90de31794bdbad80f6e9f7fffc17f047cdb8ccc7973ea57",
+			"bytes": 104657
+		},
+		"eye.png": {
+			"symbol": "SACRED_EYE",
+			"node": "11696:20409",
+			"sha256": "6d8c09d14e53badfdb416ba77b6b6c1814142d48f5834065148e67b616575935",
+			"bytes": 58940
+		},
+		"ankh.png": {
+			"symbol": "RUNE_CHALICE",
+			"node": "11696:20410",
+			"sha256": "3af7887f5d628ed1905d754e827f02b47203676a88b5e27a0f896c3c99225b8b",
+			"bytes": 49514
+		},
+		"sun.png": {
+			"symbol": "SUN_MEDALLION",
+			"node": "11696:20411",
+			"sha256": "515f9e2fa21584cf7adabef68c753ece57ee71f8ed2053b8d493e4bf3108f0df",
+			"bytes": 53672
+		},
+		"scarab.png": {
+			"symbol": "GUARDIAN_MASK",
+			"node": "11696:20412",
+			"sha256": "bdeae64c1f43b49f8df9dcc6e4aa91ab2fba789638ff2db9ef253bbab573161a",
+			"bytes": 60118
+		},
+		"fireorb.png": {
+			"symbol": "CRYSTAL_ORB",
+			"node": "11696:20413",
+			"sha256": "c6127e7e5806ad5da0a5288b94194e0bb9d3e41432ac60486f2cbf15ffee2a91",
+			"bytes": 54931
+		},
+		"key.png": {
+			"symbol": "KEY",
+			"node": "11749:23542",
+			"sha256": "659023ce5012fc997eab6b1626194c3fb46095f2b433df8ecc1eb264f5cfc609",
+			"bytes": 160970
+		},
+		"wild.png": {
+			"symbol": "WILD",
+			"node": "11751:23542",
+			"sha256": "be4668775fd6005cf4c83dd9d22976f2ba3e36cb669c52183fd5b10eb7e28599",
+			"bytes": 211984
+		}
+	}
+}

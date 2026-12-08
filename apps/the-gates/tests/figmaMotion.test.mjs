@@ -26,7 +26,7 @@ function pose(entry,animation,time=0){
 const signature=s=>s.bones.flatMap(b=>[b.a,b.b,b.c,b.d,b.worldX,b.worldY]);
 const approximately=(a,b)=>{assert.equal(a.length,b.length);a.forEach((v,i)=>assert.ok(Math.abs(v-b[i])<.00005,`${i}: ${v} != ${b[i]}`));};
 test('new motion uses intact verified native art; no reference-only or invented Wild',()=>{
- assert.equal(manifest.symbols.length,11);assert.equal(manifest.wins.length,5);assert.equal(manifest.bonuses.length,3);
+ assert.equal(manifest.symbols.length,11);assert.equal(manifest.wins.length,0,'win screens are layered art in code, not rigs');assert.equal(manifest.bonuses.length,3);
  assert.ok(!manifest.symbols.some(s=>s.name==='WILD'));
  const registered=JSON.parse(readFileSync(new URL('asset-manifest.json',root),'utf8')).assets;
  for(const src of manifest.sourceAssets){
@@ -98,32 +98,7 @@ test('win/bonus parts enter staggered, settle, idle seamlessly and fade away',()
   approximately(signature(pose(entry,'idle').skeleton),signature(pose(entry,'idle',d.findAnimation('idle').duration).skeleton));
   assert.ok(pose(entry,'exit',d.findAnimation('exit').duration).skeleton.slots.every(s=>s.color.a===0));
  }
- const wild=parsed('win-wild','win-wild');
- assert.equal(wild.slots.length,6,'clean plaque plus independently animated symmetric horns');
- assert.equal(wild.findSlot('amount').attachmentName,null);
- assert.ok(wild.findSlot('horn-right'));
- assert.equal(wild.findBone('horn-right').scaleX,-1);
- for(const tier of ['sweet','epic','mythic','legendary'])assert.equal(parsed('win-'+tier,'win-'+tier).slots.length,6);
-});
-test('crowns register above requested letters, lift from text, then settle without sideways drift',()=>{
- const letters={sweet:'first E',wild:'D',epic:'P',mythic:'T',legendary:'N'};
- const assets=JSON.parse(readFileSync(new URL('asset-manifest.json',root),'utf8')).assets;
- for(const entry of manifest.wins){
-  assert.equal(entry.crownAnchor.letter,letters[entry.tier]);
-  const setup=pose(entry,'setup').skeleton,title=setup.findBone('title'),crown=setup.findBone('crown');
-  assert.equal(crown.parent,title,'crown follows title, never viewport center');
-  const titleArt=setup.findSlot('title').getAttachment(),crownArt=setup.findSlot('crown').getAttachment();
-  const src=assets.find(a=>a.path===`wins/${entry.tier}-crown.png`),[left,,right,bottom]=src.alphaBounds;
-  const visibleX=crown.x+((left+right)/2/src.width-.5)*crownArt.width;
-  const visibleBottom=crown.y+(.5-bottom/src.height)*crownArt.height;
-  approximately([visibleX,visibleBottom],[(entry.crownAnchor.u-.5)*titleArt.width,(.5-entry.crownAnchor.v)*titleArt.height+3]);
-  const at=t=>pose(entry,'enter',t).skeleton.findBone('crown');
-  assert.ok(at(.19).y<crown.y&&at(.44).y>crown.y);
-  approximately([at(.19).x,at(.44).x,at(.9).x],[crown.x,crown.x,crown.x]);
-  approximately([at(.9).y],[crown.y]);
-  assert.equal(parsed(entry.name,entry.atlas).findAnimation('enter').duration,Math.fround(.9));
- }
-});
+ });
 test('portal rim stays below full-size symbol; slow suction, pinch and clear are ordered',()=>{
  assert.equal(manifest.removal.kind,'cartoon-mini-portal');assert.equal(manifest.particles,undefined);
  for(const entry of manifest.symbols){

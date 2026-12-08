@@ -55,10 +55,11 @@ test('speed change accelerates remaining gesture without reset; paused and reduc
 	assert.equal(clusterClock(1700, 100, 'turbo'), GEM_GESTURE_MS);
 	assert.deepEqual(clusterFrame(500, true), clusterFrame(0));
 });
-test('every tile file exists on disk', async () => {
-	const { SYMBOL_TILES } = await import('../src/game/art.ts');
+test('every symbol icon and card exists on disk', async () => {
+	const { SYMBOL_ICONS, SYMBOL_CARDS } = await import('../src/game/art.ts');
 	for (const name of CLUSTER_SYMBOLS)
-		await readFile(new URL('../static/' + SYMBOL_TILES[name].replace(/^\.\//, ''), import.meta.url));
+		for (const map of [SYMBOL_ICONS, SYMBOL_CARDS])
+			await readFile(new URL('../static/' + map[name].replace(/^\.\//, ''), import.meta.url));
 });
 test('layered art uses Spine slot order and existing lifecycle; no extra renderer or timer', async () => {
 	const board = await readFile(new URL('../src/game/gpuBoard.ts', import.meta.url), 'utf8');

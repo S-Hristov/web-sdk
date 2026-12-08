@@ -2,8 +2,13 @@
 	import {
 		MASCOT_ENTRY_DELAY_MS,
 		MASCOT_ENTRY_MS,
+		MASCOT_FALLBACK_MS,
 		mascotBox,
+		mascotOnce,
+		mascotRate,
+		mascotSeamless,
 		mascotSource,
+		mascotStill,
 		type MascotClip,
 	} from '../game/mascot';
 
@@ -13,14 +18,33 @@
 		visible,
 		reduced,
 		warm = false,
+		suppressed = false,
+		instant = false,
+		concealed = false,
+		onend,
+		onarrive,
 	}: {
 		clip: MascotClip;
 		layoutWidth: number;
 		visible: boolean;
 		reduced: boolean;
 		warm?: boolean;
+		/** Hidden and paused while another clip stands in (the base idle under Big Win). */
+		suppressed?: boolean;
+		/** Arrives at once without the hop: the splash cat flew here and hands over in place. */
+		instant?: boolean;
+		/** Playing but not drawn (the splash cat is still flying in on top of it). */
+		concealed?: boolean;
+		/** One-shot that returns to the idle: called when it ends, fails or is skipped. */
+		onend?: () => void;
+		/** First frame is on screen (video playing, or its still shown). */
+		onarrive?: () => void;
 	} = $props();
 	const box = $derived(mascotBox(clip, layoutWidth));
+	// One-shot clips (the Normal evil / Hidden god Sefi) start in place on cue and hold their last frame.
+	const once = $derived(mascotOnce(clip));
+	const seamless = $derived(mascotSeamless(clip));
+	const rate = $derived(mascotRate(clip));
 	let video = $state<HTMLVideoElement>();
 	// Downloads once the splash is up (`warm`, loader finished, network idle) so the cat is
 	// decoded by the time the player enters; never during the loader itself.
@@ -29,7 +53,15 @@
 	let ready = $state(false);
 	// The wait after `visible` has passed; Sefi arrives only once both are true.
 	let due = $state(false);
-	const arrived = $derived(visible && due && ready);
+	// Video can't show: 'error' (load failed / autoplay refused) or 'slow' (no frame in time).
+	let failed = $state<null | 'error' | 'slow'>(null);
+	const arrived = $derived(visible && due && (ready || !!failed));
+	// A loop that was only slow upgrades to video once a frame decodes; a one-shot keeps its
+	// still so the transformation never starts late over a running bonus.
+	const still = $derived(
+		arrived && (failed === 'error' || (failed === 'slow' && (once || !ready))),
+	);
+	const playing = $derived(arrived && !still);
 
 	$effect(() => {
 		if ((visible || warm) && !src) src = mascotSource(navigator.userAgent, clip);
@@ -37,38 +69,91 @@
 	$effect(() => {
 		if (!visible) {
 			due = false;
+			if (failed === 'slow') failed = null;
 			return;
 		}
-		const timer = setTimeout(() => (due = true), reduced ? 0 : MASCOT_ENTRY_DELAY_MS);
+		const timer = setTimeout(() => (due = true), reduced || once || seamless || instant ? 0 : MASCOT_ENTRY_DELAY_MS);
+		return () => clearTimeout(timer);
+	});
+	// Due but nothing decoded: nudge the load (some engines skip preload), then give up on time.
+	$effect(() => {
+		if (!video || !visible || !due || ready || failed) return;
+		const element = video;
+		void element.play().then(
+			() => {
+				if (!playing) element.pause();
+			},
+			() => (failed = 'error'),
+		);
+		const timer = setTimeout(() => {
+			if (!ready) failed = 'slow';
+		}, MASCOT_FALLBACK_MS);
 		return () => clearTimeout(timer);
 	});
 	$effect(() => {
+		if (onarrive && arrived) onarrive();
+	});
+	// A returning one-shot that can't play (reduced motion, still fallback) is skipped.
+	$effect(() => {
+		if (onend && arrived && (reduced || still)) onend();
+	});
+	$effect(() => {
 		if (!video || !src) return;
-		// Restart the loop on arrival so the hop lands on the calm opening pose.
-		if (arrived && !reduced) {
-			video.currentTime = 0;
-			void video.play().catch(() => {});
-		} else video.pause();
+		// Restart the loop on arrival so the hop lands on the calm opening pose (also after a
+		// stand-in clip: Big Win ends on idle frame 0).
+		if (playing && !reduced && !suppressed) {
+			const element = video;
+			element.currentTime = 0;
+			element.playbackRate = rate;
+			void element.play().catch(() => (failed = 'error'));
+		} else {
+			video.pause();
+			// Reduced motion skips a one-shot straight to its end pose.
+			if (playing && once && Number.isFinite(video.duration)) video.currentTime = video.duration;
+		}
 	});
 </script>
 
 {#if src}<video
 		bind:this={video}
 		class="mascot"
-		class:arrived
+		class:arrived={playing}
 		class:reduced
+		class:once
+		class:seamless={seamless || instant}
+		class:suppressed
+		class:concealed
+		data-clip={clip}
 		{src}
 		muted
-		loop
+		loop={!once}
 		playsinline
 		preload="auto"
 		disablepictureinpicture
 		disableremoteplayback
 		aria-hidden="true"
 		tabindex="-1"
-		onloadeddata={() => (ready = true)}
+		onloadeddata={() => {
+			ready = true;
+			if (video) video.defaultPlaybackRate = video.playbackRate = rate;
+		}}
+		onerror={() => (failed = 'error')}
+		onended={() => onend?.()}
 		style={`left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;--mascot-entry:${MASCOT_ENTRY_MS}ms`}
 	></video>{/if}
+{#if still}<img
+		class="mascot arrived"
+		class:reduced
+		class:once
+		class:seamless={seamless || instant}
+		class:concealed
+		data-clip={clip}
+		src={mascotStill(clip)}
+		alt=""
+		aria-hidden="true"
+		draggable="false"
+		style={`left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;--mascot-entry:${MASCOT_ENTRY_MS}ms`}
+	/>{/if}
 
 <style>
 	.mascot {
@@ -114,8 +199,27 @@
 			transform: none;
 		}
 	}
-	.mascot.arrived.reduced {
+	/* filter, not opacity: the finished entry animation still holds opacity at 1. */
+	.mascot.suppressed {
+		filter: opacity(0);
+		transition: filter 160ms linear;
+	}
+	.mascot.concealed {
+		filter: opacity(0);
+	}
+	.mascot.arrived.reduced,
+	.mascot.arrived.seamless,
+	.mascot.arrived.once {
 		animation: none;
+	}
+	/* Frame 0 is the idle pose at the base spot: fade in place instead of hopping. */
+	.mascot.arrived.once:not(.reduced) {
+		animation: mascot-fade 180ms ease-out both;
+	}
+	@keyframes mascot-fade {
+		from {
+			opacity: 0;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.mascot.arrived {

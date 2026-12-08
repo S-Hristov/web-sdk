@@ -1,169 +1,212 @@
 {
-  "fileKey": "XnhcL9KfnIfkShPq3yF1EK",
-  "date": "2026-12-07",
-  "note": "Restyle art, Figma raw image fills, bytes unchanged. Symbols v4 11696:20401; base game v2 11696:20344; Key v2 11749:23541; Wild v2 11751:23541.",
-  "files": {
-    "symbols/amber.png": {
-      "symbol": "AMBER_GEM",
-      "node": "11696:20403",
-      "sha256": "fb7573503e7846596dab8c18d279d2a53ed341ea6b5fdef6b34c4573aaf94002",
-      "bytes": 105377
-    },
-    "symbols/emerald.png": {
-      "symbol": "GREEN_GEM",
-      "node": "11696:20404",
-      "sha256": "37d762dab5b084137da8a0c669a5a2dd8599fe5cb884ee8c6b0b8a2a97a8565c",
-      "bytes": 99124
-    },
-    "symbols/amethyst.png": {
-      "symbol": "PURPLE_GEM",
-      "node": "11696:20405",
-      "sha256": "8f67d0ecb3c17957c60d721d50ca983ce49133de1ac2505d4747dfcebcc690c5",
-      "bytes": 107616
-    },
-    "symbols/ruby.png": {
-      "symbol": "RED_GEM",
-      "node": "11696:20406",
-      "sha256": "09295f7c92afd6fcdc0ac694a60a04c0bda4a5d7409f951e81f01a60aecd8246",
-      "bytes": 104716
-    },
-    "symbols/lapis.png": {
-      "symbol": "BLUE_GEM",
-      "node": "11696:20407",
-      "sha256": "870dfa748ae44768c90de31794bdbad80f6e9f7fffc17f047cdb8ccc7973ea57",
-      "bytes": 104657
-    },
-    "symbols/eye.png": {
-      "symbol": "SACRED_EYE",
-      "node": "11696:20409",
-      "sha256": "6d8c09d14e53badfdb416ba77b6b6c1814142d48f5834065148e67b616575935",
-      "bytes": 58940
-    },
-    "symbols/ankh.png": {
-      "symbol": "RUNE_CHALICE",
-      "node": "11696:20410",
-      "sha256": "3af7887f5d628ed1905d754e827f02b47203676a88b5e27a0f896c3c99225b8b",
-      "bytes": 49514
-    },
-    "symbols/sun.png": {
-      "symbol": "SUN_MEDALLION",
-      "node": "11696:20411",
-      "sha256": "515f9e2fa21584cf7adabef68c753ece57ee71f8ed2053b8d493e4bf3108f0df",
-      "bytes": 53672
-    },
-    "symbols/scarab.png": {
-      "symbol": "GUARDIAN_MASK",
-      "node": "11696:20412",
-      "sha256": "bdeae64c1f43b49f8df9dcc6e4aa91ab2fba789638ff2db9ef253bbab573161a",
-      "bytes": 60118
-    },
-    "symbols/fireorb.png": {
-      "symbol": "CRYSTAL_ORB",
-      "node": "11696:20413",
-      "sha256": "c6127e7e5806ad5da0a5288b94194e0bb9d3e41432ac60486f2cbf15ffee2a91",
-      "bytes": 54931
-    },
-    "symbols/key.png": {
-      "symbol": "KEY",
-      "node": "11749:23542",
-      "sha256": "659023ce5012fc997eab6b1626194c3fb46095f2b433df8ecc1eb264f5cfc609",
-      "bytes": 160970
-    },
-    "symbols/wild.png": {
-      "symbol": "WILD",
-      "node": "11751:23542",
-      "sha256": "be4668775fd6005cf4c83dd9d22976f2ba3e36cb669c52183fd5b10eb7e28599",
-      "bytes": 211984
-    },
-    "base-background.jpg": {
-      "node": "11696:20345",
-      "sha256": "c70dccd0fcf3d1bd0884f74be3e57ba8b7b981701f9cee0e8add5a3dbd4de739",
-      "bytes": 52647
-    },
-    "board-frame.png": {
-      "node": "11696:20377",
-      "sha256": "0179085a4bcff97d7ee973bd1c5827e8467461a4151d9ea035443854e6b2d8ce",
-      "bytes": 169599
-    },
-    "stat-panel.png": {
-      "node": "11696:20379",
-      "sha256": "2236a120c9c40b05c18d9ab870d13c876b822f7b1cbdc60d2db2dfd95cf7e263",
-      "bytes": 20464
-    },
-    "pip-on.png": {
-      "node": "11696:20381",
-      "sha256": "0f23779963b0d548ff3b14869783e6bb620365f66fc2a3d77f783d9c0032ae82",
-      "bytes": 3434
-    },
-    "pip-off.png": {
-      "node": "11696:20382",
-      "sha256": "a1558a0ce373e20d3fd243b3d08c50820576cb693f3e8623d904d5fad610d820",
-      "bytes": 2347
-    }
-  },
-  "icons": {
-    "method": "Card removed from the matching symbols/*.png tile by tools/restyle/cut-symbol-icons.py (colour-continuity flood fill from inside the gold border, corner rivets cleared, 0.8px feather, cropped to the art). Art pixels unchanged.",
-    "files": {
-      "icons/amber.png": {
-        "from": "symbols/amber.png",
-        "sha256": "f43e134c3b7b2ab7a656a1d97dc762035378a0715592673a3a3b79723e07e271",
-        "bytes": 76642
-      },
-      "icons/amethyst.png": {
-        "from": "symbols/amethyst.png",
-        "sha256": "921674431d596993b5748918df5d306a8c5958db0c5998cb257ccca5993ac11d",
-        "bytes": 77124
-      },
-      "icons/ankh.png": {
-        "from": "symbols/ankh.png",
-        "sha256": "41889cd8bf26c034a28c108f7f8dd122bf55377db15558438a203857cfb9080c",
-        "bytes": 35361
-      },
-      "icons/emerald.png": {
-        "from": "symbols/emerald.png",
-        "sha256": "fa23c60900411a5f28a58405a2398f277c6dd5226ac4a1922df4b79fcaa88c07",
-        "bytes": 69903
-      },
-      "icons/eye.png": {
-        "from": "symbols/eye.png",
-        "sha256": "e5e4c3249c0a6e75eb5ba856d633db506201c39fdee7d6d46137823c24c04e4a",
-        "bytes": 49005
-      },
-      "icons/fireorb.png": {
-        "from": "symbols/fireorb.png",
-        "sha256": "6d61b75dc7767e763b2ef1f638f027a05bc7ee10df71c9956294f822720b4f68",
-        "bytes": 42260
-      },
-      "icons/key.png": {
-        "from": "symbols/key.png",
-        "sha256": "c41ee9cfffc5257495463ad45061bc98f374d3584b435409e3dce4c9a220308d",
-        "bytes": 138278
-      },
-      "icons/lapis.png": {
-        "from": "symbols/lapis.png",
-        "sha256": "1d294a7f6befde8e1a077db19e4730550b411f6825cd4455d098094dcef60313",
-        "bytes": 78309
-      },
-      "icons/ruby.png": {
-        "from": "symbols/ruby.png",
-        "sha256": "7a9dea9db53d462abc26a399735c1a2c1fc09ead609dbb7d0d0f369c054d3f21",
-        "bytes": 78434
-      },
-      "icons/scarab.png": {
-        "from": "symbols/scarab.png",
-        "sha256": "c56d037214cab2e69980d23e88970629c5405bb38d8adaa6565e5856cac87977",
-        "bytes": 52625
-      },
-      "icons/sun.png": {
-        "from": "symbols/sun.png",
-        "sha256": "0b27d74c9fd3c8b71e68e3951511b36518c21de27b5b9398f53245798fd8f27a",
-        "bytes": 45866
-      },
-      "icons/wild.png": {
-        "from": "symbols/wild.png",
-        "sha256": "5cbd4eedffc06388dd030169113d83525ee0e6ebd7fc3dfdc69cc41c0e8ded0f",
-        "bytes": 196440
-      }
-    }
-  }
+	"fileKey": "XnhcL9KfnIfkShPq3yF1EK",
+	"date": "2026-12-07",
+	"note": "Restyle art, Figma raw image fills, bytes unchanged. Symbols v4 11696:20401; base game v2 11696:20344; Key v2 11749:23541; Wild v2 11751:23541. 2026-12-07: icons/cards converted to WebP q90 (alpha q95); the 12 full tiles moved to tools/restyle/source/symbols (authoring source for build-symbol-cards.py), only amber + wild ship as WebP.",
+	"files": {
+		"symbols/amber.webp": {
+			"symbol": "AMBER_GEM",
+			"node": "11696:20403",
+			"sha256": "9b57006ecb2260ed78184a28a2e8107c15109cb589d3b632c6eb708806039fb6",
+			"bytes": 12954,
+			"source": "tools/restyle/source/symbols/amber.png (original Figma bytes, sha256 fb7573503e7846596dab8c18d279d2a53ed341ea6b5fdef6b34c4573aaf94002)"
+		},
+		"symbols/wild.webp": {
+			"symbol": "WILD",
+			"node": "11751:23542",
+			"sha256": "3e044a37b6f02d97797246a1c3638f886f630009e69300751fa6ff337e2f2f0b",
+			"bytes": 32106,
+			"source": "tools/restyle/source/symbols/wild.png (original Figma bytes, sha256 be4668775fd6005cf4c83dd9d22976f2ba3e36cb669c52183fd5b10eb7e28599)"
+		},
+		"base-background.jpg": {
+			"node": "11696:20345",
+			"sha256": "c70dccd0fcf3d1bd0884f74be3e57ba8b7b981701f9cee0e8add5a3dbd4de739",
+			"bytes": 52647
+		},
+		"board-frame.png": {
+			"node": "11696:20377",
+			"sha256": "0179085a4bcff97d7ee973bd1c5827e8467461a4151d9ea035443854e6b2d8ce",
+			"bytes": 169599
+		},
+		"stat-panel.png": {
+			"node": "11696:20379",
+			"sha256": "2236a120c9c40b05c18d9ab870d13c876b822f7b1cbdc60d2db2dfd95cf7e263",
+			"bytes": 20464
+		},
+		"pip-on.png": {
+			"node": "11696:20381",
+			"sha256": "0f23779963b0d548ff3b14869783e6bb620365f66fc2a3d77f783d9c0032ae82",
+			"bytes": 3434
+		},
+		"pip-off.png": {
+			"node": "11696:20382",
+			"sha256": "a1558a0ce373e20d3fd243b3d08c50820576cb693f3e8623d904d5fad610d820",
+			"bytes": 2347
+		}
+	},
+	"icons": {
+		"method": "Designer's card-less symbols, Figma frame 11792:23628 'Symbols · transparent (no background)': each node's raw image fill (440x360 RGBA, same framing as the 220x180 tiles), unmodified.",
+		"files": {
+			"icons/amber.png": {
+				"node": "11792:23631",
+				"sha256": "fbe0e8e5941fed2406098051a8fbc3ef9a76ada4b939d7b9776d6520dd71cf9f",
+				"bytes": 79738
+			},
+			"icons/emerald.png": {
+				"node": "11792:23632",
+				"sha256": "46a2eaa4796de0884ccbc105dabe9820135ed50db5a12d707c348f24ad82aa3b",
+				"bytes": 69754
+			},
+			"icons/amethyst.png": {
+				"node": "11792:23633",
+				"sha256": "05de060aee6fd343f651d0629163818ed3b81168b282eb614cb9f2e2239010f5",
+				"bytes": 164769
+			},
+			"icons/ruby.png": {
+				"node": "11792:23634",
+				"sha256": "e04c7215a61b69556f1912b6adfe3e8c82deaf0d28f95bb9ac5812dac1204a5c",
+				"bytes": 74329
+			},
+			"icons/lapis.png": {
+				"node": "11792:23635",
+				"sha256": "11522cfbaea350f8370a8eef4518d113b851070c63e5d55a3a782c526262d0e9",
+				"bytes": 73811
+			},
+			"icons/eye.png": {
+				"node": "11792:23638",
+				"sha256": "59a06cb229e8f86f8778b7e977ced6be141acc36cdadedb511a0f32ce555c54c",
+				"bytes": 144484
+			},
+			"icons/ankh.png": {
+				"node": "11792:23639",
+				"sha256": "bc77dfef18682455ae5748b1a64a329dcf226894abe96325aea264c3319e59e0",
+				"bytes": 93655
+			},
+			"icons/sun.png": {
+				"node": "11792:23640",
+				"sha256": "ca28953ae57d91260330aa3794661087348ac8febf46f5fea83757ab073ed06f",
+				"bytes": 126196
+			},
+			"icons/scarab.png": {
+				"node": "11792:23641",
+				"sha256": "dcd0ecae77642e4dc03ade6c5ee6b3ae635d28b1a2bed5cb98bbda1cf5cf0470",
+				"bytes": 151470
+			},
+			"icons/fireorb.png": {
+				"node": "11792:23642",
+				"sha256": "9f76c6f8e693fa1db5b840d27b8093b3b7d656e485eef770630e45e90eb1dcb4",
+				"bytes": 125018
+			},
+			"icons/key.png": {
+				"node": "11792:23645",
+				"sha256": "ce47d674197a99ac2d56bcc11dc9ca058b36de68270d5f90bddfa2486e7ec4c4",
+				"bytes": 95600
+			},
+			"icons/wild.png": {
+				"node": "11792:23646",
+				"sha256": "c43b1a7e7bd552067126a55d7ff84b005b7f0fdc7fcf0a564a3627a63f06aad6",
+				"bytes": 162861
+			}
+		}
+	},
+	"cards": {
+		"method": "tools/restyle/build-symbol-cards.py: tile (symbols/*.png, scaled to 440x360) with the matching icon's area (alpha dilated 16px, key 26, wild 22) removed; covered gold rim rebuilt along the rim, the rest harmonic-filled from the surrounding card.",
+		"files": {
+			"cards/amber.png": {
+				"from": [
+					"symbols/amber.png",
+					"icons/amber.png"
+				],
+				"sha256": "2127c49b5bbabb60476ded67b58312e37c31724ab5e8638a3bb1127372e8b941",
+				"bytes": 28981
+			},
+			"cards/emerald.png": {
+				"from": [
+					"symbols/emerald.png",
+					"icons/emerald.png"
+				],
+				"sha256": "f797ee46bc85f4cb63c20070c1bb442ebd3c1694792b54358de1b39f96304dbc",
+				"bytes": 29698
+			},
+			"cards/amethyst.png": {
+				"from": [
+					"symbols/amethyst.png",
+					"icons/amethyst.png"
+				],
+				"sha256": "923cbd51c0836d1a0acd5568e233a33cbd69be26037f748f20bf7703f92f1da1",
+				"bytes": 28876
+			},
+			"cards/ruby.png": {
+				"from": [
+					"symbols/ruby.png",
+					"icons/ruby.png"
+				],
+				"sha256": "ba27aef2a8f1b381bb10f39e76ce2bbcc94b3ffc151c62d830170bd40404a8ee",
+				"bytes": 28948
+			},
+			"cards/lapis.png": {
+				"from": [
+					"symbols/lapis.png",
+					"icons/lapis.png"
+				],
+				"sha256": "eda6770e47c86abb08a3c2875d34fb99c7f177a9dde2230530783aecf06b94bf",
+				"bytes": 30001
+			},
+			"cards/eye.png": {
+				"from": [
+					"symbols/eye.png",
+					"icons/eye.png"
+				],
+				"sha256": "2159fad88f78eca2ca18d247114a07c8581dc44bdb78eabdbf418799c6e6f3e6",
+				"bytes": 40417
+			},
+			"cards/ankh.png": {
+				"from": [
+					"symbols/ankh.png",
+					"icons/ankh.png"
+				],
+				"sha256": "1d46f956bdcadff5f95aac1c611e9cae56e2cf91cf875f323fb59ef2a52b7bde",
+				"bytes": 42007
+			},
+			"cards/sun.png": {
+				"from": [
+					"symbols/sun.png",
+					"icons/sun.png"
+				],
+				"sha256": "7da4e4dc376df32ac7c136469850c653077bf5ed44690da2793acffdcd8d8655",
+				"bytes": 39004
+			},
+			"cards/scarab.png": {
+				"from": [
+					"symbols/scarab.png",
+					"icons/scarab.png"
+				],
+				"sha256": "be1decae8acf4dcf1a55cf987dbadca4d94ba98ab8d089f259724e5a28c66e59",
+				"bytes": 37390
+			},
+			"cards/fireorb.png": {
+				"from": [
+					"symbols/fireorb.png",
+					"icons/fireorb.png"
+				],
+				"sha256": "8ce7726cc00761d3e0daa8770dadd5828d8a5cfb666902ef667f8d4e9878849b",
+				"bytes": 39398
+			},
+			"cards/key.png": {
+				"from": [
+					"symbols/key.png",
+					"icons/key.png"
+				],
+				"sha256": "1488477fa1448d9c9832e5e901d433eea1ef5df051be4f28c4139aac2f4c2c78",
+				"bytes": 65427
+			},
+			"cards/wild.png": {
+				"from": [
+					"symbols/wild.png",
+					"icons/wild.png"
+				],
+				"sha256": "cbdf5bcdf694f4c1b3be1f655cc38dd8d7cf765220d08453c8c00aa0b555f826",
+				"bytes": 53685
+			}
+		}
+	}
 }

@@ -1,4 +1,5 @@
 import { ART_ROOT, BASE_GATE_ROOT, MOTION_ROOT, PORTRAIT_ART_ROOT } from './art.ts';
+import { WIN_LAYERS, winLayerSrc } from './winLayers.ts';
 import { loadAssetImage } from './imageAssets.ts';
 import { loadRig } from './spine.ts';
 
@@ -26,9 +27,10 @@ export function warmupPlan(portrait: boolean): { decode: WarmStep[]; fetch: Warm
 		// A base gate can open on the very first spin.
 		{ kind: 'rig', name: 'gate-base', atlas: 'gate-base', root: BASE_GATE_ROOT },
 		{ kind: 'rig', name: 'WILD', atlas: 'symbols' },
-		// The two win tiers a base spin reaches most often.
-		{ kind: 'rig', name: 'win-sweet', atlas: 'win-sweet', root: MOTION_ROOT },
-		{ kind: 'rig', name: 'win-epic', atlas: 'win-epic', root: MOTION_ROOT },
+		// The two win tiers a base spin reaches most often (layered art, decoded up front).
+		...(['sweet', 'epic'] as const).flatMap((art) =>
+			WIN_LAYERS[art].map((layer): WarmStep => ({ kind: 'image', src: winLayerSrc(art, layer.name) })),
+		),
 		{ kind: 'image', src: './assets/the-gates/win-coins/coin.png' },
 	];
 	const fetch: WarmStep[] = [];
@@ -45,12 +47,9 @@ export function warmupPlan(portrait: boolean): { decode: WarmStep[]; fetch: Warm
 				{ kind: 'rigFiles', name: `gate-${tier}`, atlas: `gate-${tier}`, root: PORTRAIT_ART_ROOT },
 			);
 	}
-	for (const tier of ['mythic', 'legendary', 'wild'])
-		fetch.push({ kind: 'rigFiles', name: `win-${tier}`, atlas: `win-${tier}`, root: MOTION_ROOT });
-	fetch.push(
-		{ kind: 'file', src: './assets/the-gates/max-win/max-win.png' },
-		{ kind: 'file', src: './assets/the-gates/max-win/badge.png' },
-	);
+	for (const art of ['wild', 'mythic', 'legendary', 'max'] as const)
+		for (const layer of WIN_LAYERS[art])
+			if (layer.name !== 'amount-plate') fetch.push({ kind: 'file', src: winLayerSrc(art, layer.name) });
 	return { decode, fetch };
 }
 

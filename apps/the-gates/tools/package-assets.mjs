@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { ART_ROOT, UI_ART_ROOT, MOTION_ROOT, SYMBOL_TILES } from '../src/game/art.ts';
 import { samePixelPng } from './png-encoding.mjs';
-import { WIN_TIERS } from '../src/game/winPresentation.ts';
+import { WIN_LAYER_FILES } from '../src/game/winLayers.ts';
+import { SPLASH_FILES } from '../src/game/welcome.ts';
 
 const app = fileURLToPath(new URL('../', import.meta.url));
 const roots = { ART_ROOT, UI_ART_ROOT, MOTION_ROOT };
@@ -86,7 +87,6 @@ export async function runtimeAssets() {
 	// Distribution notices are required package dependencies, never unused artwork.
 	add('assets/the-gates/licenses/THIRD-PARTY.txt');
 	add('assets/the-gates/logo/provenance.json');
-	add('assets/the-gates/max-win/provenance.json');
 	for (const file of [
 		'press-play-wordmark.webp',
 		'provenance.json',
@@ -118,11 +118,12 @@ export async function runtimeAssets() {
 		add(`${ART_ROOT}backgrounds/${tier}-original.png`);
 		add(`${ART_ROOT}bonus/${tier}-title.png`);
 	}
-	for (const { key } of WIN_TIERS) {
-		rig(MOTION_ROOT, `win-${key}`);
-		add(`${ART_ROOT}wins/${key}-title.png`);
-		add(`${ART_ROOT}wins/${key}-banner.png`);
-	}
+	// Win screens v6: layered art, paths built from WIN_LAYERS.
+	for (const file of WIN_LAYER_FILES) add(file.replace(/^\.\//, ''));
+	add('assets/the-gates/wins-v6/provenance.json');
+	// Splash v2 (Figma 11803:23629): paths built from SPLASH_GATES.
+	for (const file of SPLASH_FILES) add(file);
+	add('assets/the-gates/splash-v2/provenance.json');
 	rig('./assets/the-gates/gates-base/', 'gate-base');
 	add(`${MOTION_ROOT}symbols-base.atlas`);
 	add('assets/the-gates/gates-base/portal-provenance.json');
@@ -132,8 +133,28 @@ export async function runtimeAssets() {
 	for (const file of [
 		'sefi-v3.webm',
 		'sefi-v3.mp4',
-		'sefi-bonus.webm',
-		'sefi-bonus.mp4',
+		'sefi-evil.webm',
+		'sefi-evil.mp4',
+		'sefi-god.webm',
+		'sefi-god.mp4',
+		'sefi-water.webm',
+		'sefi-water.mp4',
+		'sefi-v3-still.webp',
+		'sefi-bigwin.webm',
+		'sefi-bigwin.mp4',
+		'sefi-bigwin-still.webp',
+		'sefi-godloop.webm',
+		'sefi-godloop.mp4',
+		'sefi-godloop-still.webp',
+		'sefi-evilloop.webm',
+		'sefi-evilloop.mp4',
+		'sefi-evilloop-still.webp',
+		'sefi-waterloop.webm',
+		'sefi-waterloop.mp4',
+		'sefi-waterloop-still.webp',
+		'sefi-water-still.webp',
+		'sefi-evil-still.webp',
+		'sefi-god-still.webp',
 		'provenance.json',
 	])
 		add(`assets/the-gates/mascot/${file}`);

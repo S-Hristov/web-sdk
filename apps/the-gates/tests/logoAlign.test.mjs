@@ -20,9 +20,12 @@ test('desktop and compact logos sit centred over their stat cards, which share o
 	assert.ok(Math.abs(+rule[1] + (LOGO_WIDTH * +rule[2]) / 2 - centre(compact.tumbles)) < 0.01);
 });
 
-test('the T of GATES is centred on the badge', async () => {
-	const { LOGO_LAYERS } = await import('../src/game/logoArt.ts');
-	const gates = LOGO_LAYERS[2];
-	assert.equal(gates.centerX, 215);
-	assert.equal(gates.box[0] + gates.box[2] / 2, 767 / 2);
+test('logo is the flattened Figma logo_v2 and its glints sit on its four gems', async () => {
+	const { LOGO_ART } = await import('../src/game/logoArt.ts');
+	const { LOGO_GEMS } = await import('../src/game/splashIdle.ts');
+	const png = readFileSync(new URL(`../static/${LOGO_ART.src.slice(2)}`, import.meta.url));
+	assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [LOGO_ART.width, LOGO_ART.height]);
+	// Top/bottom gems on the centre line, left/right mirrored.
+	assert.ok(Math.abs(LOGO_GEMS[0].x - LOGO_ART.width / 2) < 12 && Math.abs(LOGO_GEMS[2].x - LOGO_ART.width / 2) < 12);
+	assert.ok(Math.abs(LOGO_GEMS[1].x + LOGO_GEMS[3].x - LOGO_ART.width) < 12);
 });

@@ -17,39 +17,49 @@ export const portalTier = (tier: string | null | undefined): 'base' | ArtTier =>
 /**
  * 2026-12-07 restyle (Figma XnhcL9KfnIfkShPq3yF1EK: symbols v4 11696:20401, Key v2 11749:23541,
  * Wild v2 11751:23541, base game v2 11696:20344). Each symbol is a complete 220x180 tile: art on
- * its own rounded card, so the board draws no cell pad under it. Literal paths for the packager.
+ * its own rounded card. The board draws card + symbol as separate layers (SYMBOL_CARDS +
+ * SYMBOL_ICONS); only the loading warm-up (Amber) and the gate Wild still use a full tile, so only those two
+ * ship; all 12 Figma tiles live in tools/restyle/source/symbols. Literal paths for the packager.
  */
-export const SYMBOL_TILES: Record<SymbolName, string> = {
-	AMBER_GEM: './assets/the-gates/restyle/symbols/amber.png',
-	GREEN_GEM: './assets/the-gates/restyle/symbols/emerald.png',
-	PURPLE_GEM: './assets/the-gates/restyle/symbols/amethyst.png',
-	RED_GEM: './assets/the-gates/restyle/symbols/ruby.png',
-	BLUE_GEM: './assets/the-gates/restyle/symbols/lapis.png',
-	SACRED_EYE: './assets/the-gates/restyle/symbols/eye.png',
-	RUNE_CHALICE: './assets/the-gates/restyle/symbols/ankh.png',
-	SUN_MEDALLION: './assets/the-gates/restyle/symbols/sun.png',
-	GUARDIAN_MASK: './assets/the-gates/restyle/symbols/scarab.png',
-	CRYSTAL_ORB: './assets/the-gates/restyle/symbols/fireorb.png',
-	KEY: './assets/the-gates/restyle/symbols/key.png',
-	WILD: './assets/the-gates/restyle/symbols/wild.png',
-};
+export const SYMBOL_TILES = {
+	AMBER_GEM: './assets/the-gates/restyle/symbols/amber.webp',
+	WILD: './assets/the-gates/restyle/symbols/wild.webp',
+} as const;
 /**
- * The same art without its card (cut from the tiles by tools/restyle/cut-symbol-icons.py), for
- * DOM menus: the paytable and the buy confirmations. The board keeps the full tiles.
+ * The designer's card-less symbols (Figma 11792:23628, 440x360 transparent WebP, same framing as the
+ * tiles): the board's symbol layer and the DOM menus (paytable, buy confirmations).
  */
 export const SYMBOL_ICONS: Record<SymbolName, string> = {
-	AMBER_GEM: './assets/the-gates/restyle/icons/amber.png',
-	GREEN_GEM: './assets/the-gates/restyle/icons/emerald.png',
-	PURPLE_GEM: './assets/the-gates/restyle/icons/amethyst.png',
-	RED_GEM: './assets/the-gates/restyle/icons/ruby.png',
-	BLUE_GEM: './assets/the-gates/restyle/icons/lapis.png',
-	SACRED_EYE: './assets/the-gates/restyle/icons/eye.png',
-	RUNE_CHALICE: './assets/the-gates/restyle/icons/ankh.png',
-	SUN_MEDALLION: './assets/the-gates/restyle/icons/sun.png',
-	GUARDIAN_MASK: './assets/the-gates/restyle/icons/scarab.png',
-	CRYSTAL_ORB: './assets/the-gates/restyle/icons/fireorb.png',
-	KEY: './assets/the-gates/restyle/icons/key.png',
-	WILD: './assets/the-gates/restyle/icons/wild.png',
+	AMBER_GEM: './assets/the-gates/restyle/icons/amber.webp',
+	GREEN_GEM: './assets/the-gates/restyle/icons/emerald.webp',
+	PURPLE_GEM: './assets/the-gates/restyle/icons/amethyst.webp',
+	RED_GEM: './assets/the-gates/restyle/icons/ruby.webp',
+	BLUE_GEM: './assets/the-gates/restyle/icons/lapis.webp',
+	SACRED_EYE: './assets/the-gates/restyle/icons/eye.webp',
+	RUNE_CHALICE: './assets/the-gates/restyle/icons/ankh.webp',
+	SUN_MEDALLION: './assets/the-gates/restyle/icons/sun.webp',
+	GUARDIAN_MASK: './assets/the-gates/restyle/icons/scarab.webp',
+	CRYSTAL_ORB: './assets/the-gates/restyle/icons/fireorb.webp',
+	KEY: './assets/the-gates/restyle/icons/key.webp',
+	WILD: './assets/the-gates/restyle/icons/wild.webp',
+};
+/**
+ * Each tile's card on its own (440x360), built by tools/restyle/build-symbol-cards.py: the board
+ * draws it under the symbol so the symbol can move without its card.
+ */
+export const SYMBOL_CARDS: Record<SymbolName, string> = {
+	AMBER_GEM: './assets/the-gates/restyle/cards/amber.webp',
+	GREEN_GEM: './assets/the-gates/restyle/cards/emerald.webp',
+	PURPLE_GEM: './assets/the-gates/restyle/cards/amethyst.webp',
+	RED_GEM: './assets/the-gates/restyle/cards/ruby.webp',
+	BLUE_GEM: './assets/the-gates/restyle/cards/lapis.webp',
+	SACRED_EYE: './assets/the-gates/restyle/cards/eye.webp',
+	RUNE_CHALICE: './assets/the-gates/restyle/cards/ankh.webp',
+	SUN_MEDALLION: './assets/the-gates/restyle/cards/sun.webp',
+	GUARDIAN_MASK: './assets/the-gates/restyle/cards/scarab.webp',
+	CRYSTAL_ORB: './assets/the-gates/restyle/cards/fireorb.webp',
+	KEY: './assets/the-gates/restyle/cards/key.webp',
+	WILD: './assets/the-gates/restyle/cards/wild.webp',
 };
 /** Tile card size in design units; every symbol file is this aspect (1x or 2x). */
 export const SYMBOL_TILE_SIZE = { width: 220, height: 180 } as const;

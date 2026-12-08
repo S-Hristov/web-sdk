@@ -1,33 +1,45 @@
 <script lang="ts">
-	import { Physics, RegionAttachment, Vector2 } from '@esotericsoftware/spine-core';
-	import { HORN_BELL, HORN_MOUTH, hornBells, winTrumpetBlast, type HornBell } from '../game/winCoins';
-	import { CAP_GEM_LAYOUT, winGemFrame } from '../game/winGemMotion';
-	import { winEntranceFrame, winExitFrame, winTrumpetTilt } from '../game/winMotion';
 	import { untrack, onMount } from 'svelte';
-	import { Container, Graphics, FillGradient, Text, Matrix, Sprite } from 'pixi.js';
+	import { Container, Graphics, Sprite, Text } from 'pixi.js';
 	import { runtime } from '../game/playback.svelte';
 	import { useGpu } from '../game/gpuContext';
-	import { loadRig } from '../game/spine';
 	import { loadAssetImage } from '../game/imageAssets';
-	import { MOTION_ROOT } from '../game/art';
-	import { WIN_COMPOSITION, celebrationCount } from '../game/winLayout';
-	import type { WIN_ART_VIEW } from '../game/winPresentation';
+	import { SYMBOL_ICONS } from '../game/art';
+	import { hornBells, winTrumpetBlast } from '../game/winCoins';
+	import { winExitFrame } from '../game/winMotion';
+	import { celebrationCount } from '../game/winLayout';
+	import {
+		WIN_LAYERS,
+		WIN_STAGE,
+		WIN_SYMBOLS,
+		WIN_SYMBOL_SIZE,
+		WIN_SYMBOL_SLOTS,
+		winLayerFrame,
+		winLayerPivot,
+		winLayerSrc,
+		winStageFit,
+		winSymbolFrame,
+		type LayerFrame,
+		type WinArtKey,
+	} from '../game/winLayers';
+	/**
+	 * Win screens v6: the designer's separate layers (Figma 11798:23628…23697) animated in code:
+	 * the tier word drops from the top, WIN rises from the bottom, wings unfold and flap, rays turn,
+	 * glows breathe, and each tier's signature symbols spin in beside the amount plate. Coins burst
+	 * from the banner's two gems on the old trumpet beat.
+	 */
 	let {
 		art,
-		capped = false,
 		amount,
 		countMs,
 		format,
-		viewBox,
 		reduced = false,
 		onready,
 	}: {
-		art: string;
-		capped?: boolean;
+		art: WinArtKey;
 		amount: number;
 		countMs: number;
 		format: (value: number, target?: number) => string;
-		viewBox: typeof WIN_ART_VIEW;
 		reduced?: boolean;
 		onready?: (value: boolean) => void;
 	} = $props();
@@ -40,111 +52,128 @@
 			runtime.counting = false;
 		};
 	});
+	const apply = (view: Container, base: { x: number; y: number }, f: LayerFrame, extra = 1) => {
+		view.position.set(base.x + f.x, base.y + f.y);
+		view.scale.set(f.scaleX * extra, f.scaleY * extra);
+		view.rotation = f.rotation;
+		view.alpha = f.alpha;
+	};
 	$effect(() => {
 		const engine = gpu.engine,
 			element = host,
-			tier = art,
-			isCap = capped,
+			key = art,
 			target = amount,
 			duration = countMs;
 		if (!engine || !element) return;
+		const layers = WIN_LAYERS[key],
+			symbols = WIN_SYMBOLS[key];
 		let dead = false,
 			remove = () => {},
-			bounds: DOMRect,
-			gradient: FillGradient | undefined;
+			bounds: DOMRect;
+		const overlay = element.closest<HTMLElement>('[data-pixi-overlay]');
 		const layout = () => {
-			bounds = element.getBoundingClientRect();
+			bounds = (overlay ?? element).getBoundingClientRect();
 		};
 		const observer = new ResizeObserver(() => {
 			layout();
 			engine.invalidate();
 		});
-		observer.observe(element);
+		observer.observe(overlay ?? element);
+		// Coins only ever come from the banner gems: register them before the art has loaded, so
+		// the coin layer never falls back to its centre fountain for the first frames.
+		const gems = layers.filter((l) => l.name === 'gem-left' || l.name === 'gem-right');
+		const gemBells = (offsetY: number) => {
+			const origin = engine.origin,
+				fit = winStageFit(bounds.width, bounds.height),
+				x0 = bounds.left - origin.left + fit.x,
+				y0 = bounds.top - origin.top + fit.y + offsetY;
+			return gems.map((l) => ({
+				x: x0 + (l.x + l.width / 2) * fit.scale,
+				y: y0 + (l.y + l.height / 2) * fit.scale,
+				dx: (l.name === 'gem-left' ? -1 : 1) * 0.75,
+				dy: -0.66,
+				radius: (l.width / 2) * fit.scale,
+			}));
+		};
+		layout();
+		hornBells.list = reduced ? [] : gemBells(0);
+		hornBells.blast = 0;
+		hornBells.cycle = -1;
 		void Promise.all([
-			loadRig(`win-${tier}`, `win-${tier}`, MOTION_ROOT), document.fonts.ready,
-			isCap ? Promise.all([
-				loadAssetImage('./assets/the-gates/max-win/max-win.png'),
-				loadAssetImage('./assets/the-gates/max-win/badge.png'),
-				loadAssetImage('./assets/the-gates/stat-panels/tumble-gem.png'),
-				loadAssetImage('./assets/the-gates/art/wins/legendary-crown.png'),
-			]) : null,
+			Promise.all(layers.map((layer) => loadAssetImage(winLayerSrc(key, layer.name)))),
+			Promise.all(symbols.map((name) => loadAssetImage(SYMBOL_ICONS[name]))),
+			document.fonts.ready,
 		])
-			.then(([data, , capImages]) => {
+			.then(([layerImages, symbolImages]) => {
 				if (dead) return;
-				const pose = engine.pose(data),
-					root = new Container(),
-					award = new Container();
-				root.addChild(pose.view, award);
-				const capBadge = new Container(), capTitle = new Container(), capCrown = new Container();
-				root.sortableChildren = true;
-				capCrown.zIndex = 1000;
-				const capGems: { view: Container; x: number; y: number; landed: boolean }[] = [];
-				if (capImages) {
-					const badge = new Sprite(engine.texture(capImages[1]));
-					// Fit visible badge ink uniformly, compensating original transparent margins.
-					badge.scale.set(800 / 547);
-					badge.position.set(-400 - 11 * 800 / 547, -220 - 58 * 800 / 547);
-					capBadge.addChild(badge);
-					// Six decorative gems only; the badge itself has no baked-in blue gems.
-					for (const [x, y, size] of CAP_GEM_LAYOUT) {
-						const gem = new Sprite(engine.texture(capImages[2]));
-						gem.anchor.set(0.5); gem.scale.set(size / Math.max(gem.texture.width, gem.texture.height));
-						const view = new Container(), glow = new Graphics();
-						for (const [radius, alpha] of [[.68,.035],[.56,.055],[.44,.075]]) glow.circle(0,0,size*radius).fill({color:0x32cfff,alpha});
-						view.addChild(glow,gem); capBadge.addChild(view);
-						capGems.push({view,x,y,landed:false});
-					}
-					const title = new Sprite(engine.texture(capImages[0]));
-					title.anchor.set(0.5); title.scale.set(510 / title.texture.width);
-					capTitle.addChild(title);
-					const crownArt = new Sprite(engine.texture(capImages[3]));
-					crownArt.anchor.set(0.5);
-					crownArt.scale.set(125 / crownArt.texture.width);
-					capCrown.addChild(crownArt);
-					root.addChild(capBadge, capTitle, award, capCrown);
-				}
-
-				const width = WIN_COMPOSITION.amountWidth,
-					height = WIN_COMPOSITION.amountHeight;
-				gradient = new FillGradient({
-					start: { x: 0, y: 0 },
-					end: { x: 0, y: 1 },
-					colorStops: [
-						{ offset: 0, color: 0xffe950 },
-						{ offset: 0.45, color: 0xffd100 },
-						{ offset: 1, color: 0xff8a00 },
-					],
+				layout();
+				const root = new Container(),
+					stage = new Container();
+				root.addChild(stage);
+				const views = layers.map((layer, i) => {
+					const pivot = winLayerPivot(layer.name),
+						sprite = new Sprite(engine.texture(layerImages[i])),
+						view = new Container();
+					sprite.anchor.set(pivot.x, pivot.y);
+					sprite.width = layer.width;
+					sprite.height = layer.height;
+					view.addChild(sprite);
+					view.label = layer.name;
+					return {
+						layer,
+						view,
+						base: { x: layer.x + pivot.x * layer.width, y: layer.y + pivot.y * layer.height },
+					};
 				});
-				const plate = new Graphics()
-					.roundRect(-width / 2, -height / 2, width, height, height / 2)
-					.fill(gradient)
-					.stroke({ color: 0x051e39, width: 4 });
-				plate
-					.roundRect(-width / 2 + 15, -height / 2 + 12, width - 30, height - 24, (height - 24) / 2)
-					.stroke({ color: 0x051e39, width: 2.5 });
-				const finalText = untrack(() => format(target, target));
+				// Live amount on the plate, scaled with it.
+				const plate = views.find((v) => v.layer.name === 'amount-plate')!;
 				const label = new Text({
-					text: finalText,
+					text: untrack(() => format(target, target)),
 					style: {
 						fontFamily: 'GatesCartoon',
-						fontSize: 34,
+						fontSize: 40,
 						fontWeight: '400',
 						fill: 0xf4fbff,
-						stroke: { color: 0x052746, width: 5, join: 'round' },
+						stroke: { color: 0x052746, width: 6, join: 'round' },
 						align: 'center',
 						dropShadow: { color: 0x052746, alpha: 1, blur: 0, distance: 2, angle: Math.PI / 2 },
 					},
 				});
 				label.anchor.set(0.5);
-				const reserve = label.getLocalBounds().width;
-				label.scale.set(Math.min(1, (width - 42) / Math.max(1, reserve)));
-				element.dataset.displayedAmount = finalText;
-				award.addChild(plate, label);
+				label.y = -2;
+				const room = plate.layer.width - 56,
+					reserve = label.getLocalBounds().width;
+				label.scale.set(Math.min(1, room / Math.max(1, reserve)));
+				plate.view.addChild(label);
+				element.dataset.displayedAmount = label.text;
+				// Signature symbols, with a soft halo, just above the plate in the stack.
+				const symbolViews = symbols.map((name, i) => {
+					const view = new Container(),
+						halo = new Graphics(),
+						icon = new Sprite(engine.texture(symbolImages[i]));
+					for (const [r, a] of [
+						[0.62, 0.05],
+						[0.5, 0.08],
+						[0.38, 0.11],
+					])
+						halo.circle(0, 0, WIN_SYMBOL_SIZE * r).fill({ color: 0xffe28a, alpha: a });
+					icon.anchor.set(0.5);
+					// Card-less icons keep the tile framing (art ~75% of the box).
+					icon.scale.set((WIN_SYMBOL_SIZE * 1.3) / Math.max(icon.texture.width, icon.texture.height));
+					view.addChild(halo, icon);
+					view.label = `symbol-${name}`;
+					return { view, halo, base: WIN_SYMBOL_SLOTS[i] };
+				});
+				for (const v of views) {
+					stage.addChild(v.view);
+					if (v === plate) for (const s of symbolViews) stage.addChild(s.view);
+				}
+				const glow = views.find((v) => v.layer.name === 'glow');
 				const started = performance.now();
 				let finishAt: number | null = null;
 				remove = engine.register({
 					root,
-					overlay: element.closest<HTMLElement>('[data-pixi-overlay]'),
+					overlay,
 					priority: 20,
 					layout,
 					draw: (_dt, now) => {
@@ -152,16 +181,8 @@
 								reduced,
 								finish: runtime.finishCount,
 								exitAt: runtime.winExitAt,
-								viewBox,
 							})),
 							elapsed = now - started;
-						pose.begin();
-						if (state.reduced) pose.actor.sample('setup', 0);
-						else
-							pose.actor.sample(
-								'idle',
-								(elapsed / 1000) % Math.max(0.001, data.findAnimation('idle')?.duration ?? 2.8),
-							);
 						if (state.finish && finishAt === null) finishAt = elapsed;
 						const count = celebrationCount(target, elapsed, duration, state.reduced, finishAt);
 						if (count.done && runtime.counting) runtime.counting = false;
@@ -169,133 +190,44 @@
 						if (label.text !== text) {
 							label.text = text;
 							label.scale.set(
-								Math.min(1, (width - 42) / Math.max(1, reserve, label.getLocalBounds().width)),
+								Math.min(1, room / Math.max(1, reserve, label.getLocalBounds().width)),
 							);
 							element.dataset.displayedAmount = text;
 						}
 						const origin = engine.origin,
-							scale = Math.min(
-								bounds.width / state.viewBox.width,
-								bounds.height / state.viewBox.height,
-							);
-						const cx = bounds.left - origin.left + bounds.width / 2,
-							cy =
-								bounds.top - origin.top + bounds.height / 2 + (state.viewBox.offsetY ?? 0) * scale;
-						const rigScale = Math.max(
-							0.1,
-							Math.abs(pose.actor.skeleton.findBone('celebration')!.a),
-						);
-						const entry = winEntranceFrame(
-							elapsed,
-							(engine.app.screen.width + state.viewBox.width * scale) / (scale * rigScale),
-							(engine.app.screen.height + state.viewBox.height * scale) / (scale * rigScale),
-							state.reduced,
-						);
-						pose.actor.skeleton.findBone('banner')!.y += entry.bannerY;
-						pose.actor.skeleton.findBone('amount')!.y += entry.bannerY;
-						pose.actor.skeleton.findBone('title')!.y += entry.titleY;
-						pose.actor.skeleton.findBone('horn-left')!.x += entry.leftX;
-						pose.actor.skeleton.findBone('horn-right')!.x += entry.rightX;
-						for (const name of ['title', 'crown'])
-							pose.actor.skeleton.findSlot(name)!.color.a *= entry.titleAlpha;
-						if (isCap) {
-							// Native MAX WIN art replaces both old plaque/title, never overlays duplicate copy.
-							for (const slot of ['banner', 'title', 'crown']) pose.actor.skeleton.findSlot(slot)!.color.a = 0;
-							pose.actor.skeleton.findBone('amount')!.y = -235 + entry.bannerY;
-							pose.actor.skeleton.findBone('title')!.y -= 25;
-							const crown = pose.actor.skeleton.findBone('crown')!;
-							crown.y = 235 + entry.titleY;
-							crown.scaleX *= 1.3;
-							crown.scaleY *= 1.3;
-							pose.actor.skeleton.findBone('horn-left')!.x = -310 + entry.leftX;
-							pose.actor.skeleton.findBone('horn-right')!.x = 310 + entry.rightX;
+							fit = winStageFit(bounds.width, bounds.height);
+						stage.scale.set(fit.scale);
+						stage.position.set(bounds.left - origin.left + fit.x, bounds.top - origin.top + fit.y);
+						for (const v of views) {
+							// The glow is a full-stage vignette: stretch it to cover the whole screen.
+							const cover =
+								v === glow
+									? Math.max(
+											bounds.width / (WIN_STAGE.width * fit.scale),
+											bounds.height / (WIN_STAGE.height * fit.scale),
+										)
+									: 1;
+							apply(v.view, v.base, winLayerFrame(v.layer.name, elapsed, state.reduced), cover);
 						}
-						const hornTilt = winTrumpetTilt(state.exitAt ? now - state.exitAt : elapsed, !!state.exitAt, state.reduced);
-						// Each blast kicks the bells up and puffs them out; WinCoins fires on the same beat.
-						const blast = state.exitAt ? { value: 0, cycle: -1 } : winTrumpetBlast(elapsed, state.reduced);
-						for (const [name, side] of [['horn-left', 1], ['horn-right', -1]] as const) {
-							const horn = pose.actor.skeleton.findBone(name)!;
-							horn.rotation += side * (hornTilt - 7 * blast.value);
-							horn.scaleX *= 1 + 0.07 * blast.value;
-							horn.scaleY *= 1 + 0.1 * blast.value;
-						}
-						pose.actor.skeleton.updateWorldTransform(Physics.update);
+						symbolViews.forEach((s, i) => {
+							const f = winSymbolFrame(i, elapsed, state.reduced);
+							apply(s.view, s.base, f);
+							s.halo.alpha = state.reduced ? 1 : 0.7 + 0.3 * Math.sin(elapsed / 380 + i);
+						});
 						const exit = winExitFrame(
 							state.exitAt ? now - state.exitAt : 0,
-							engine.app.screen.height + state.viewBox.height * scale,
+							engine.app.screen.height + WIN_STAGE.height * fit.scale,
 							state.reduced,
 						);
 						root.y = exit.y;
-						root.alpha = entry.alpha * exit.alpha;
-						const bells: HornBell[] = [];
-						if (!state.reduced && !state.exitAt)
-							for (const name of ['horn-left', 'horn-right']) {
-								const horn = pose.actor.skeleton.findBone(name)!,
-									attachment = pose.actor.skeleton.findSlot(name)?.getAttachment();
-								if (!(attachment instanceof RegionAttachment)) continue;
-								const local = (u: number, v: number, mirror: boolean) =>
-										horn.localToWorld(
-											new Vector2(
-												attachment.x + (mirror ? 0.5 - u : u - 0.5) * attachment.width,
-												attachment.y + (0.5 - v) * attachment.height,
-											),
-										),
-									plain = local(HORN_BELL.u, HORN_BELL.v, false),
-									flipped = local(HORN_BELL.u, HORN_BELL.v, true),
-									// Right horns are either a mirrored PNG or a flipped bone: the bell is the outer end.
-									mirror = Math.abs(flipped.x) > Math.abs(plain.x),
-									bell = mirror ? flipped : plain,
-									mouth = local(HORN_MOUTH.u, HORN_MOUTH.v, mirror),
-									dx = bell.x - mouth.x,
-									dy = -(bell.y - mouth.y),
-									length = Math.hypot(dx, dy) || 1;
-								bells.push({
-									x: cx + scale * bell.x,
-									y: cy - scale * bell.y + root.y,
-									dx: dx / length,
-									dy: dy / length,
-									radius: scale * length * 0.32,
-								});
-							}
-						hornBells.list = bells;
+						root.alpha = exit.alpha;
+						// Coins burst from the banner gems, outward and up, on the blast beat.
+						const blast = state.exitAt ? { value: 0, cycle: -1 } : winTrumpetBlast(elapsed, state.reduced);
+						hornBells.list = state.reduced || state.exitAt ? [] : gemBells(root.y);
 						hornBells.blast = blast.value;
 						hornBells.cycle = blast.cycle;
-						pose.view.position.set(cx, cy);
-						pose.view.scale.set(scale, -scale);
-						if (isCap) {
-							for (const [container, name] of [[capBadge, 'banner'], [capTitle, 'title'], [capCrown, 'crown']] as const) {
-								const b = pose.actor.skeleton.findBone(name)!;
-								container.setFromMatrix(new Matrix(scale*b.a, -scale*b.c, -scale*b.b, scale*b.d, cx+scale*b.worldX, cy-scale*b.worldY));
-							}
-							capGems.forEach((gem,index) => {
-								const f = winGemFrame(elapsed,index,(engine.app.screen.width+850*scale)/(scale*rigScale),state.reduced);
-								gem.view.visible=f.visible;
-								gem.view.position.set(gem.x+f.x,gem.y+f.y);
-								gem.view.scale.set(f.scale); gem.view.rotation=f.rotation;
-								if(f.landed&&!gem.landed){
-									gem.landed=true;
-									if(!state.reduced&&!state.exitAt) engine.setBoardImpact(now);
-								}
-							});
-							capTitle.alpha = entry.titleAlpha;
-							capCrown.alpha = entry.titleAlpha;
-						}
-						const bone = pose.actor.skeleton.findBone('amount')!;
-						award.setFromMatrix(
-							new Matrix(
-								scale * bone.a,
-								-scale * bone.c,
-								-scale * bone.b,
-								scale * bone.d,
-								cx + scale * bone.worldX,
-								cy - scale * bone.worldY,
-							),
-						);
-						award.alpha = pose.actor.skeleton.findSlot('amount')?.color.a ?? 1;
-						element.dataset.spinePlaying =
-							pose.actor.state.getCurrent(0)?.animation?.name ?? 'setup';
 						if (!ready) ready = true;
-						return !state.reduced || elapsed < 140 || (state.exitAt > 0 && !exit.done);
+						return !state.reduced || elapsed < 200 || (state.exitAt > 0 && !exit.done);
 					},
 				});
 			})
@@ -308,7 +240,6 @@
 			remove();
 			hornBells.list = [];
 			hornBells.cycle = -1;
-			gradient?.destroy();
 			ready = false;
 			runtime.counting = false;
 		};
@@ -325,7 +256,7 @@
 	bind:this={host}
 	class="gpu-win-art"
 	data-renderer="pixi-webgl"
-	data-spine-rig={`win-${art}`}
+	data-win-layers={`wins-v6/${art}`}
 	data-final-amount={amount}
 	role="img"
 	aria-label={format(amount, amount)}

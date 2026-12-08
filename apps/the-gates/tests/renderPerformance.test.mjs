@@ -113,42 +113,6 @@ test('renderer metrics bounded at 180 samples; hidden gaps ignored', () => {
 	assert.equal(m.workP95, 2);
 	resetMotionMetrics();
 });
-test('larger win view contains every tier horn and crown through full entrance/idle', () => {
-	const base = new URL('../static/assets/the-gates/art/animations/', import.meta.url);
-	for (const tier of ['sweet', 'wild', 'epic', 'mythic', 'legendary']) {
-		const name = `win-${tier}`,
-			atlas = new TextureAtlas(readFileSync(new URL(`${name}.atlas`, base), 'utf8'));
-		for (const page of atlas.pages)
-			page.setTexture(new FakeTexture({ width: page.width, height: page.height }));
-		const data = new SkeletonJson(new AtlasAttachmentLoader(atlas)).readSkeletonData(
-			JSON.parse(readFileSync(new URL(`${name}.json`, base), 'utf8')),
-		);
-		const pose = new SpinePose(data, 'idle');
-		for (const animation of ['enter', 'idle'])
-			for (let t = 0; t < 3; t += 0.03) {
-				pose.sample(animation, t);
-				for (const slot of pose.skeleton.slots) {
-					const a = slot.getAttachment();
-					if (!(a instanceof RegionAttachment) || slot.color.a < 0.01) continue;
-					const v = new Float32Array(8);
-					a.computeWorldVertices(slot, v, 0, 2);
-					for (let i = 0; i < 8; i += 2) {
-						assert.ok(
-							Math.abs(v[i]) < WIN_ART_VIEW.width / 2,
-							`${name}/${animation}: no side clipping`,
-						);
-						assert.ok(
-							v[i + 1] < WIN_ART_VIEW.height / 2 + WIN_ART_VIEW.offsetY &&
-								v[i + 1] > -WIN_ART_VIEW.height / 2 + WIN_ART_VIEW.offsetY,
-							`${name}/${animation}: crown/banner within viewport`,
-						);
-					}
-				}
-			}
-	}
-	const gain = 106 / 860 / (78 / 1000);
-	assert.ok(gain > 1.57, 'desktop native art grows at least 57%');
-});
 test('win popup freezes covered board actors; coins share the GPU stage; only developer previews show diagnostics', () => {
 	const source = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
 	// Restyle: menu/paytable symbols are static tiles, so nothing animates under an overlay.
@@ -161,5 +125,5 @@ test('win popup freezes covered board actors; coins share the GPU stage; only de
 		source('components/Game.svelte'),
 		/dev && demo && page.url.searchParams.has\('motionStats'\)/,
 	);
-	assert.match(source('components/WinScreen.svelte'), /viewBox=\{capped \? \{ width: 850, height: 660, offsetY: 0 \} : WIN_ART_VIEW\}/);
+	assert.match(source('components/WinScreen.svelte'), /const art = \$derived\(capped \? 'max' : tier.key\)/);
 });

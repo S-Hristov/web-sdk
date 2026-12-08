@@ -31,13 +31,3 @@ test('board impact bounded and settles; reduced motion has no travel or shake',(
   assert.equal(f.visible,true);assert.equal(f.landed,true);
  }
 });
-test('GPU triggers one impact per gem, with glow, and moves board not HUD/background',()=>{
- const src=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
- const art=src('components/GpuWinArt.svelte'),board=src('game/gpuBoard.ts');
- assert.match(art,/f.landed&&!gem.landed/);
- assert.match(art,/!state.reduced&&!state.exitAt/);
- assert.match(art,/glow.circle/);
- assert.match(board,/root.x = baseX \+ impact.x/);
- assert.match(board,/return !impact.done/);
- assert.doesNotMatch(src('game/gpuScene.ts'),/boardImpactAt/);
-});

@@ -71,13 +71,16 @@ test('packaging includes every tier, native symbol, redrawn Wild, atlas page and
 		}
 		assert.ok(keep.has(`assets/the-gates/portals/${tier}-portal-layers-v1.png`));
 	}
-	for (const tier of ['sweet', 'wild', 'epic', 'mythic', 'legendary']) {
-		assert.ok(keep.has(`assets/the-gates/art/animations/win-${tier}.json`));
-		assert.ok(keep.has(`assets/the-gates/art/wins/${tier}-crown.png`));
+	for (const tier of ['sweet', 'wild', 'epic', 'mythic', 'legendary', 'max']) {
+		assert.ok(keep.has(`assets/the-gates/wins-v6/${tier}/text-tier.webp`), tier);
+		assert.ok(keep.has(`assets/the-gates/wins-v6/${tier}/banner.webp`), tier);
 	}
+	assert.ok(keep.has('assets/the-gates/wins-v6/amount-plate.webp'));
 	assert.ok(keep.has('assets/the-gates/wild/WILD.json'));
-	for (const tile of ['key', 'wild', 'scarab', 'amber'])
-		assert.ok(keep.has(`assets/the-gates/restyle/symbols/${tile}.png`), tile);
+	for (const tile of ['wild', 'amber'])
+		assert.ok(keep.has(`assets/the-gates/restyle/symbols/${tile}.webp`), tile);
+	for (const icon of ['key', 'wild', 'scarab', 'amber'])
+		assert.ok(keep.has(`assets/the-gates/restyle/icons/${icon}.webp`), icon);
 	assert.ok(keep.has('assets/the-gates/restyle/base-background.jpg'));
 	assert.ok(keep.has('assets/the-gates/ui/backgrounds/cloud-castle-original.png'));
 	assert.ok(keep.has('assets/the-gates/ui/modal-frame.png'));
@@ -96,10 +99,15 @@ test('packaging includes every tier, native symbol, redrawn Wild, atlas page and
 	);
 });
 test('restyle maps Scarab to the top payer and the Ankh to Rune Chalice; retired art not shipped', async () => {
-	const { SYMBOL_TILES } = await import('../src/game/art.ts');
-	assert.match(SYMBOL_TILES.GUARDIAN_MASK, /scarab\.png$/);
-	assert.match(SYMBOL_TILES.RUNE_CHALICE, /ankh\.png$/);
+	const { SYMBOL_ICONS, SYMBOL_CARDS, SYMBOL_TILES } = await import('../src/game/art.ts');
+	assert.match(SYMBOL_ICONS.GUARDIAN_MASK, /icons\/scarab\.webp$/);
+	assert.match(SYMBOL_ICONS.RUNE_CHALICE, /icons\/ankh\.webp$/);
+	assert.match(SYMBOL_CARDS.CRYSTAL_ORB, /cards\/fireorb\.webp$/);
+	// Only the two full tiles the game draws ship; the 12 Figma tiles are authoring source.
+	assert.deepEqual(Object.keys(SYMBOL_TILES).sort(), ['AMBER_GEM', 'WILD']);
 	const { keep } = await runtimeAssets();
+	assert.equal([...keep].filter((f) => /restyle\/symbols\//.test(f)).length, 2);
+	assert.equal([...keep].filter((f) => /restyle\/(icons|cards)\/.*\.png$/.test(f)).length, 0);
 	for (const file of keep)
 		assert.doesNotMatch(file, /knight|palace|symbol-motion-preview|gold-chalice|symbol-parts|art\/symbols\/|flower\.png/i);
 });

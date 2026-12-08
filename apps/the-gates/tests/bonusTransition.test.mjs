@@ -118,6 +118,9 @@ test('entry portal stays open indefinitely, then swallows popup before shrinking
 	);
 	assert.match(
 		entry,
-		/kind: 'hold'[\s\S]*?await present\(signal, undefined, TIMING.overlayGuard\);[\s\S]*?kind: 'dismiss'[\s\S]*?await delay\(runtime.reduced \? BONUS_ENTRY_DISMISS_MS.reduced : BONUS_ENTRY_DISMISS_MS.normal, signal\)/,
+		/kind: 'hold'[\s\S]*?await present\(signal, undefined, TIMING.overlayGuard\);[\s\S]*?kind: 'dismiss'[\s\S]*?speedFactor: runtime.reduced \? 1 : BONUS_PACE[\s\S]*?await delay\(\s*runtime.reduced \? BONUS_ENTRY_DISMISS_MS.reduced : BONUS_ENTRY_DISMISS_MS.normal \/ BONUS_PACE,/,
 	);
+	// Doors/portal 1.3x quicker (user, 2026-12-07), never under reduced motion.
+	assert.match(code, /const factor = speedFactor\(currentSpeed\(\)\) \* \(reduced \? 1 : BONUS_PACE\);/);
+	assert.doesNotMatch(code, /loadRig\('win-legendary'/);
 });

@@ -6,6 +6,12 @@ export type BonusTransition = {
 	speedFactor?: number;
 };
 export const BONUS_ENTRY_DISMISS_MS = { normal: 900, reduced: 160 } as const;
+/**
+ * Bonus doors, portal and intro-card dismiss play this much faster than their authored
+ * timelines (user, 2026-12-07: "a bit quicker"): entry 2.18 → 1.68 s, exit 3.08 → 2.37 s,
+ * dismiss 0.9 → 0.69 s. Applied through `speedFactor`; reduced motion keeps its short fades.
+ */
+export const BONUS_PACE = 1.3;
 export const BONUS_TRANSITION_MS = { entry: 2180, exit: 3080, reduced: 240 } as const;
 export const BONUS_SCENE_SWITCH_MS = { entry: 400, exit: 1300, reduced: 120 } as const;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));

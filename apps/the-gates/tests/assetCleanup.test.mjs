@@ -66,7 +66,7 @@ test('PNG optimizer is idempotent and refuses changed pixels/metadata or invalid
 });
 test('transparent Wild, native backdrops and legal frames retain source encoding semantics', () => {
 	for (const file of [
-		'restyle/symbols/wild.png',
+		'../../../tools/restyle/source/symbols/wild.png',
 		'art/backgrounds/normal-original.png',
 		'ui/modal-frame.png',
 	]) {
@@ -83,7 +83,7 @@ test('source cleanup has no unused public assets left; runtime and authoring dep
 	assert.ok(keep.has('assets/the-gates/wild/WILD.json'));
 	assert.ok(keep.has('assets/the-gates/wild/symbols.atlas'));
 	assert.ok(keep.has('assets/the-gates/art/animations/symbol-body-stub.png'));
-	assert.ok(keep.has('assets/the-gates/restyle/symbols/wild.png'));
+	assert.ok(keep.has('assets/the-gates/restyle/symbols/wild.webp'));
 	assert.equal(keep.has('assets/the-gates/wild/flower.png'), false);
 	assert.equal(keep.has('assets/the-gates/art/backgrounds/base-terrace.png'), false);
 	for (const file of keep)

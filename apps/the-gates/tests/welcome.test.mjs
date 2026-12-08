@@ -26,12 +26,10 @@ test('landing fits portrait, landscape and desktop without changing the card asp
 		assert.equal(frame.portrait, width < height);
 		assert.equal(frame.compact, width >= height && height < 540);
 	}
-	const source = readFileSync(new URL('../src/game/gpuScene.ts', import.meta.url), 'utf8');
-	assert.match(source, /cardWidth \* 1215\) \/ 1478/);
-	assert.match(source, /new Rectangle\(130, 178, 1478, 1215\)/);
-	assert.match(source, /backgrounds\.set\('wide', wide\)/);
-	assert.match(source, /image\(engine, BASE_BACKGROUND\)/);
-	assert.match(source, /backgrounds\/cloud-castle-original\.png/);
+	// Landscape shows the whole Figma splash stage (11803:23629); portrait its own column.
+	assert.deepEqual([fitWelcome(1440, 900).width, fitWelcome(1440, 900).height], [1200, 670]);
+	assert.deepEqual([fitWelcome(844, 390).width, fitWelcome(844, 390).height], [1200, 670]);
+	assert.deepEqual([fitWelcome(390, 844).width, fitWelcome(390, 844).height], [360, 600]);
 });
 
 test('carousel wraps all three cards and accepts only deliberate horizontal swipes', () => {
@@ -89,22 +87,21 @@ test('landing carousel is isolated and cleaned up without a pause button; taglin
 	assert.match(source, /welcomeSwipe\(/);
 	assert.match(source, /event.key === 'ArrowRight'/);
 	assert.match(source, /aria-hidden=\{layout.portrait && slide !== index\}/);
-	assert.doesNotMatch(source, /PAUSE CARDS|paused/);
+	// No pause-button state (the splash cat's `video.paused` read is fine).
+	assert.doesNotMatch(source, /PAUSE CARDS|let paused|paused = |paused\b(?!\s*&&)(?<!\.paused)/);
 	assert.doesNotMatch(source + game, /t\('INTRO'\)|Beyond every gate/);
-	assert.match(game, /if \(!entered\) return;/);
-	const gpu = readFileSync(new URL('../src/game/gpuScene.ts', import.meta.url), 'utf8');
-	assert.match(gpu, /'GUARDIAN_MASK',[\s\S]*'RED_GEM',[\s\S]*'GREEN_GEM'/);
-	assert.match(gpu, /'SUN_MEDALLION',[\s\S]*'CRYSTAL_ORB',[\s\S]*'PURPLE_GEM'/);
+	// Before entry, Space only continues (never spins): see the Space-on-splash test.
+	assert.match(game, /if \(!entered\) \{[\s\S]*?enterGame\(\);[\s\S]*?return;\s*\}/);
 });
 
 test('updated landing cards retain approved order and copy keys', () => {
 	assert.deepEqual(WELCOME_CARDS, [
 		{ value: 'CASCADING WINS', text: 'INTRO CASCADING COPY' },
-		{ value: 'MAX WIN 25,000×', text: 'INTRO MAX WIN COPY' },
+		{ value: 'INTRO MAX WIN TITLE', text: 'INTRO MAX WIN COPY' },
 		{ value: 'THREE BONUS MODES', text: 'INTRO BONUS MODES COPY' },
 	]);
 	const gpu = readFileSync(new URL('../src/game/gpuScene.ts', import.meta.url), 'utf8');
-	assert.match(gpu, /labelFit\(\s*card.title,\s*translate\(info.value\)/);
+	assert.match(gpu, /labelFit\(\s*card.title,\s*translate\(WELCOME_CARDS\[i\]\.value\)\.toUpperCase\(\)/);
 });
 
 test('landing continue target covers the full screen in every layout without swallowing swipes', () => {
@@ -120,4 +117,32 @@ test('landing continue target covers the full screen in every layout without swa
 		/\.landing-enter \{\s*position: absolute;\s*inset: 0;\s*width: 100%;\s*height: 100%;/,
 	);
 	assert.doesNotMatch(source, /\.(?:compact|portrait) \.landing-enter/);
+});
+
+test('splash v2 ships every Figma layer, gold centred labels and the live Sefi handover', async () => {
+	const { SPLASH_FILES, SPLASH_GATES } = await import('../src/game/welcome.ts');
+	const { existsSync } = await import('node:fs');
+	assert.equal(SPLASH_FILES.length, 8);
+	for (const src of SPLASH_FILES) assert.ok(existsSync(new URL(`../static/${src.slice(2)}`, import.meta.url)), src);
+	assert.deepEqual(SPLASH_GATES.map((g) => g.textX), [210, 545, 880]);
+	const gpu = readFileSync(new URL('../src/game/gpuScene.ts', import.meta.url), 'utf8');
+	assert.match(gpu, /node\.style\.padding = 0;\s*node\.pivot\.x = -SHADOW\.distance \/ 2;/);
+	assert.match(gpu, /continueText\.style\.wordWrap = false;/);
+	assert.doesNotMatch(gpu, /__ctaDebug|SYMBOL_ICONS\[name\]/);
+	const welcome = readFileSync(new URL('../src/components/Welcome.svelte', import.meta.url), 'utf8');
+	assert.match(welcome, /mascotSource\(navigator\.userAgent, 'base'\)/);
+	assert.match(welcome, /\.mascot\[data-clip="base"\]/);
+	const game = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
+	assert.match(game, /clip="base"[\s\S]*?instant=\{sefiFromSplash\}\s*concealed=\{sefiFromSplash && !!entryLeavingAt\}/);
+	// The title must not translate to a value that is itself a key (translate runs twice).
+	const i18n = readFileSync(new URL('../src/i18n/index.ts', import.meta.url), 'utf8');
+	assert.match(i18n, /'INTRO MAX WIN TITLE': 'Max Win'/);
+});
+
+test('Space on the splash continues, and holding it does not roll into held-turbo spins', () => {
+	const game = readFileSync(new URL('../src/components/Game.svelte', import.meta.url), 'utf8');
+	assert.match(
+		game,
+		/if \(!entered\) \{[\s\S]*?e\.preventDefault\(\);\s*if \(!e\.repeat\) \{\s*spaceHoldSuppressed = true;\s*enterGame\(\);/,
+	);
 });

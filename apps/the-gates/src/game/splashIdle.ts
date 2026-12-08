@@ -13,16 +13,6 @@ export function splashIdleWeight(sinceIntroDone: number, reduced = false) {
 	return p * p * (3 - 2 * p);
 }
 
-/** Side symbols drift up and down and rock a little, each on its own phase. */
-export function ornamentFloat(time: number, index: number) {
-	const phase = (time / 2800) * TAU + index * 1.3;
-	return { dy: Math.sin(phase) * 6, rotation: Math.sin(phase * 0.5 + index) * 0.06 };
-}
-
-/** Cards rise in turn by a couple of pixels, like a slow wave across the row. */
-export function cardBreath(time: number, index: number) {
-	return Math.sin((time / 3600) * TAU - index * 0.9) * 3;
-}
 
 /** "Press to continue" swells gently so the call to action keeps drawing the eye. */
 export function captionPulse(time: number) {
@@ -30,12 +20,12 @@ export function captionPulse(time: number) {
 	return { scale: 1 + wave * 0.05, alpha: 0.82 + wave * 0.18 };
 }
 
-/** Gem centres in logo-art space (767x418), read off badge.png. */
+/** Gem centres in logo-art space (1043x607), the blue-pixel centroids of logo-v2.png. */
 export const LOGO_GEMS = [
-	{ x: 386, y: 57 },
-	{ x: 699, y: 233 },
-	{ x: 384, y: 358 },
-	{ x: 64, y: 235 },
+	{ x: 522, y: 86 },
+	{ x: 952, y: 340 },
+	{ x: 520, y: 522 },
+	{ x: 91, y: 346 },
 ] as const;
 const GLINT_PERIOD_MS = 3200;
 const GLINT_MS = 700;
@@ -48,8 +38,8 @@ export function gemGlints(time: number) {
 		const p = local < GLINT_MS ? local / GLINT_MS : 1;
 		return {
 			// Sparkle sits on the gem's upper-left facet highlight.
-			x: gem.x - 13,
-			y: gem.y - 15,
+			x: gem.x - 18,
+			y: gem.y - 20,
 			size: p < 1 ? Math.sin(p * Math.PI) : 0,
 			rotation: p * Math.PI * 0.5,
 		};

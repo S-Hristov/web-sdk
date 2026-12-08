@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { SYMBOL_ICONS } from '../game/art';
 	import type { SymbolName } from '../game/contract';
-	// Menus, paytable and dialogs show the symbol art on its own, without the board tile's card.
+	// Menus, paytable and dialogs show the designer's card-less symbol art (Figma 11792:23628).
 	let {
 		name,
 		decorative = false,
@@ -34,17 +34,19 @@
 		height: 100%;
 		filter: drop-shadow(0 5px 4px #0008);
 	}
+	/* The designer's icons keep the board tile's 220x180 framing (art in the middle ~75%),
+	   so the image overhangs its box to give the art the box's size. */
 	.tile {
 		position: absolute;
-		inset: 6%;
-		width: 88%;
-		height: 88%;
+		inset: -12%;
+		width: 124%;
+		height: 124%;
 		object-fit: contain;
 	}
 	.fit .tile {
-		inset: 0;
-		width: 100%;
-		height: 100%;
+		inset: -16%;
+		width: 132%;
+		height: 132%;
 	}
 	.paying .tile {
 		animation: tile-pay 900ms ease-in-out infinite;

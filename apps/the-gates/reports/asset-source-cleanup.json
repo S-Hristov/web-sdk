@@ -856,7 +856,42 @@
       "runtimeAssets": 219,
       "execute": true,
       "date": "2026-11-26",
-      "reason": "Old HUD art the UI guide and buy menu still used, retired with the designer pass (bar icons + vector bet +/\u2212)."
+      "reason": "Old HUD art the UI guide and buy menu still used, retired with the designer pass (bar icons + vector bet +/−)."
+    },
+    {
+      "beforeFiles": 308,
+      "beforeBytes": 60758539,
+      "removed": [
+        {
+          "path": "assets/the-gates/ui/landing-card-frame.png",
+          "bytes": 745664,
+          "sha256": "911d49063d35173078734b8d050e6ad1fbbb477674d15de6b6c6d6a23378d155"
+        },
+        {
+          "path": "assets/the-gates/ui/logo-badge.png",
+          "bytes": 815694,
+          "sha256": "29a63a224576c0a59baf94f266c652e0179660d87becf201ccca5a716e8b09c1"
+        },
+        {
+          "path": "assets/the-gates/ui/logo-blue-gem.png",
+          "bytes": 829199,
+          "sha256": "fb9838aa378580fdd42b76faa28665731654eda29360a54a859b47f1b28baca8"
+        },
+        {
+          "path": "assets/the-gates/ui/logo-gates.png",
+          "bytes": 839682,
+          "sha256": "61baf4e4eaec0ec57afb3e9834173d90bd33ef076a853eecae5143fa5172adc7"
+        },
+        {
+          "path": "assets/the-gates/ui/logo-the.png",
+          "bytes": 757429,
+          "sha256": "ee2be0272c9af04e848107e95b88672a6283e9a22761d5e689f8ff33af218dad"
+        }
+      ],
+      "removedBytes": 3987668,
+      "runtimeAssets": 282,
+      "execute": true,
+      "date": "2026-12-07"
     }
   ]
 }

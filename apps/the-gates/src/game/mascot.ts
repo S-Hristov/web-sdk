@@ -1,41 +1,143 @@
 /**
  * Sefi, the sphinx-cat mascot: seamless 30 fps loops with real alpha, sitting on the temple
  * floor right of the board in the desktop layout. One clip for the base game (6 s, the v3
- * cat with key, 2026-12-07), one
- * while a bonus runs (16 s: dance, flip jump, calm idle).
+ * cat with key, 2026-12-07) and a one-shot transformation per bonus tier: Normal (evil),
+ * Super (water) and Hidden / Mystery (god).
  *
  * It plays as a DOM <video> rather than a Pixi texture: the base canvas only redraws on
  * demand, and a looping texture would force a full scene render every video frame.
  */
 export const MASCOT_ROOT = './assets/the-gates/mascot/';
-export type MascotClip = 'base' | 'bonus';
+export type MascotClip = 'base' | 'bigwin' | 'evil' | 'evilloop' | 'god' | 'godloop' | 'water' | 'waterloop';
 
 /**
- * Both handoff clips use a 480x480 @2x frame; each video is that frame cropped to its own
- * all-frame motion bounds. Boxes are stage units in the desktop 1200x680 layout, right of the
+ * The base clip's handoff uses a 480x480 @2x frame, cropped to its all-frame motion bounds. Boxes are stage units in the desktop 1200x680 layout, right of the
  * board frame (ends ~x976) and above the HUD (~y580).
  * Base (v3 idle): the handoff's own placement, 1:1. Its 240x240 @1x frame sits at (960, 336)
  * with the feet at (1078, 555); crop 374x422 at (46,20) @2x is drawn 0.5 units per @2x px
  * (= 187x211) at (983, 346), the handoff's content bounds x983-1168 y346-555.
- * Bonus: crop 432x422 at (20,26) (the flip and sparkles reach much higher and wider), drawn
- * 0.507 units per @2x px (= 219x214, encoded as 346x338) with feet at (1089, 568): the most
- * that keeps the flip and sparkles between the board frame and the stage edge (1200), and
- * under the raised bonus TOTAL WIN card (ends y355).
  */
+/**
+ * Bonus intros (evil / water / god, 7 s each) play this much faster (user, 2026-12-07: "takes
+ * too much time"): ~4 s. Their loops start on the intro's last frame, so the handover holds.
+ */
+export const BONUS_INTRO_RATE = 1.75;
 export const MASCOT_CLIPS = {
 	base: {
 		webm: 'sefi-v3.webm',
+		still: 'sefi-v3-still.webp',
 		mp4: 'sefi-v3.mp4',
 		video: { width: 374, height: 422 },
 		box: { left: 983, top: 346, width: 187, height: 211 },
 	},
-	bonus: {
-		webm: 'sefi-bonus.webm',
-		mp4: 'sefi-bonus.mp4',
-		video: { width: 346, height: 338 },
-		box: { left: 981, top: 362, width: 219, height: 214 },
+	/**
+	 * Base-game win reaction: "Big Win" handoff (Sefi_Mascot_v3_Big_Win), cut to 2.6 s (user:
+	 * "a lot shorter"): crouch and settle at 2x, the 3.3 s coin fountain dropped by a 6-frame
+	 * cross-fade from frame 40 into the landing at 141. Handoff: a 7 s one-shot in a
+	 * 480x560 @1x frame at (720, 96) that contains the idle frame at (240, 240), feet at
+	 * (1078, 555); frame 0 and frame 209 both equal idle frame 0. Encoded from @2x cropped to the
+	 * all-frame bounds (940x1074 at 20,46), drawn 0.5 units per @2x px: (730, 119) 470x537.
+	 * It cross-fades in over the idle, then the idle restarts at frame 0 under its last frame.
+	 */
+	bigwin: {
+		webm: 'sefi-bigwin.webm',
+		still: 'sefi-bigwin-still.webp',
+		mp4: 'sefi-bigwin.mp4',
+		video: { width: 940, height: 1074 },
+		box: { left: 730, top: 119, width: 470, height: 537 },
+		once: true,
+	},
+	/**
+	 * Normal bonus: "Evil bonus" handoff (Sefi_Mascot_v3_Evil_Bonus). A 7 s one-shot drawn over
+	 * the whole 1200x670 canvas at (0, 0): frame 0 is the v3 idle pose at the base spot, the key
+	 * turns evil and is thrown away, the cat grows over the reels in a dark laughing form, then
+	 * hops back in place with no key, paw down. The last frame is held for the rest of the
+	 * bonus. @2x 2400x1340 frames scaled 0.8 to 1920x1072.
+	 */
+	evil: {
+		webm: 'sefi-evil.webm',
+		still: 'sefi-evil-still.webp',
+		mp4: 'sefi-evil.mp4',
+		video: { width: 1920, height: 1072 },
+		box: { left: 0, top: 0, width: 1200, height: 670 },
+		once: true,
+		rate: BONUS_INTRO_RATE,
+	},
+	/**
+	 * Normal bonus, after `evil` ends: "Evil Bonus Loop" handoff (Sefi_Mascot_v3_Evil_Bonus_Loop),
+	 * a seamless 6 s loop; frame 0 equals evil's last frame. Full-canvas @2x frames cropped to the
+	 * all-frame bounds (516x470 at 1884,676): (942, 338) 258x235. Same hand-over as `godloop`.
+	 */
+	evilloop: {
+		webm: 'sefi-evilloop.webm',
+		still: 'sefi-evilloop-still.webp',
+		mp4: 'sefi-evilloop.mp4',
+		video: { width: 516, height: 470 },
+		box: { left: 942, top: 338, width: 258, height: 235 },
+		seamless: true,
+	},
+	/**
+	 * Hidden bonus (both Mystery buys): "Egyptian God" handoff (_Sefi_Mascot_v3_God_Bonus), same
+	 * format as `evil`. The cat throws the key away, grows over the reels as a winged god, then
+	 * lands back in place with wings and no key; last frame held.
+	 */
+	god: {
+		webm: 'sefi-god.webm',
+		still: 'sefi-god-still.webp',
+		mp4: 'sefi-god.mp4',
+		video: { width: 1920, height: 1072 },
+		box: { left: 0, top: 0, width: 1200, height: 670 },
+		once: true,
+		rate: BONUS_INTRO_RATE,
+	},
+	/**
+	 * Hidden bonus, after `god` ends: "God Bonus Loop" handoff (Sefi_Mascot_v3_God_Bonus_Loop),
+	 * a seamless 6 s loop of the winged cat at its idle spot. Full-canvas frames at (0, 0); frame 0
+	 * equals god's last frame. Encoded from @2x cropped to the all-frame bounds (512x574 at
+	 * 1888,632), drawn 0.5 units per @2x px: (944, 316) 256x287. Cuts in under the held god
+	 * frame, no hop.
+	 */
+	godloop: {
+		webm: 'sefi-godloop.webm',
+		still: 'sefi-godloop-still.webp',
+		mp4: 'sefi-godloop.mp4',
+		video: { width: 512, height: 574 },
+		box: { left: 944, top: 316, width: 256, height: 287 },
+		seamless: true,
+	},
+	/**
+	 * Super bonus: "Gifts of the Nile" water handoff (Sefi_Mascot_v3_Water_Bonus), same format as
+	 * `evil`. The key is thrown away, a water spout lifts the cat over the reels with lotuses and
+	 * a hieroglyph ring, then it rides back and lands with no key, paw down; last frame held.
+	 */
+	water: {
+		webm: 'sefi-water.webm',
+		still: 'sefi-water-still.webp',
+		mp4: 'sefi-water.mp4',
+		video: { width: 1920, height: 1072 },
+		box: { left: 0, top: 0, width: 1200, height: 670 },
+		once: true,
+		rate: BONUS_INTRO_RATE,
+	},
+	/**
+	 * Super bonus, after `water` ends: "Water Bonus Loop" handoff (Sefi_Mascot_v3_Water_Bonus_Loop),
+	 * a seamless 6 s loop (coin fountain, coin rain, a drop on the head); frame 0 equals water's
+	 * last frame. Full-canvas @2x frames cropped to the all-frame bounds (488x696 at 1908,446):
+	 * (954, 223) 244x348. Same hand-over as `godloop`.
+	 */
+	waterloop: {
+		webm: 'sefi-waterloop.webm',
+		still: 'sefi-waterloop-still.webp',
+		mp4: 'sefi-waterloop.mp4',
+		video: { width: 488, height: 696 },
+		box: { left: 954, top: 223, width: 244, height: 348 },
+		seamless: true,
 	},
 } as const;
+/** One-shot clips play from frame 0 in place (no hop) and hold their last frame. */
+export const mascotOnce = (clip: MascotClip) => 'once' in MASCOT_CLIPS[clip];
+/** Continues another clip's last frame: shows at once, with no hop or fade. */
+export const mascotSeamless = (clip: MascotClip) => 'seamless' in MASCOT_CLIPS[clip];
 /**
  * Phone portrait (360-wide stage): the base clip stands in the sky right of the logo
  * (logo ends ~x248, y114) with its feet (crop y418) on the board's top edge (y166), drawn
@@ -47,7 +149,7 @@ export function mascotBox(clip: MascotClip, layoutWidth: number) {
 	return layoutWidth === 360 && clip === 'base' ? MASCOT_PORTRAIT_BOX : MASCOT_CLIPS[clip].box;
 }
 export const MASCOT_FILES = [
-	...Object.values(MASCOT_CLIPS).flatMap((clip) => [clip.webm, clip.mp4]),
+	...Object.values(MASCOT_CLIPS).flatMap((clip) => [clip.webm, clip.mp4, clip.still]),
 	'provenance.json',
 ];
 
@@ -62,18 +164,43 @@ export function mascotSource(userAgent: string, clip: MascotClip = 'base') {
 	return `${MASCOT_ROOT}${safari ? MASCOT_CLIPS[clip].mp4 : MASCOT_CLIPS[clip].webm}`;
 }
 
+/**
+ * Still fallback: if the video errors, autoplay is refused (iOS Low Power Mode), or no frame
+ * has decoded this long after Sefi is due, a transparent WebP of the clip's pose shows in the
+ * same box: the opening pose for loops, the held end pose for one-shots.
+ */
+export const MASCOT_FALLBACK_MS = 2500;
+export const mascotStill = (clip: MascotClip) => `${MASCOT_ROOT}${MASCOT_CLIPS[clip].still}`;
+
 /** Counted from when the clip is due (Continue click, or the bonus scene taking over). */
 export const MASCOT_ENTRY_DELAY_MS = 800;
 export const MASCOT_ENTRY_MS = 760;
 
-/** Which Sefi is on stage: only where the stage has room for it, after the splash. */
+/**
+ * Which Sefi is on stage: only where the stage has room for it, after the splash.
+ * Desktop bonuses: evil for Normal, god for Hidden, water for Super.
+ */
 export function mascotClip(state: {
 	layoutWidth: number;
 	bonus: boolean;
 	entered: boolean;
+	tier?: string | null;
 }): MascotClip | null {
 	if (!state.entered) return null;
-	if (state.layoutWidth === 1200) return state.bonus ? 'bonus' : 'base';
+	if (state.layoutWidth === 1200)
+		return !state.bonus
+			? 'base'
+			: state.tier === 'normal'
+				? 'evil'
+				: state.tier === 'hidden'
+					? 'god'
+					: 'water';
 	if (state.layoutWidth === 360 && !state.bonus) return 'base';
 	return null;
+}
+
+/** Playback speed for a clip (1 unless the clip sets `rate`). */
+export function mascotRate(clip: MascotClip) {
+	const config = MASCOT_CLIPS[clip];
+	return 'rate' in config ? config.rate : 1;
 }

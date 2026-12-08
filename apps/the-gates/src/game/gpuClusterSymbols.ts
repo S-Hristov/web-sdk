@@ -1,14 +1,15 @@
 /**
- * Board symbols since the 2026-12-07 restyle: each symbol is one complete Figma tile (art on its
- * own rounded card). The Spine rig still drives landing / portal-suction transforms and alpha;
- * the paying gesture (shine sweep, pulse, glow rim, spark) is drawn here. Static textures only:
- * nothing uploads per frame.
+ * Board symbols since the 2026-12-07 restyle: the designer's card-less symbol (`view`, driven by
+ * the Spine rig: landing, portal suction, alpha) and its card (`card`, a separate layer the
+ * board pins to the cell so it never falls, tilts or vanishes with the symbol). The paying
+ * gesture: the card gets the coloured glow rim and the shine sweep; the symbol pulses and
+ * sparkles. Static textures only: nothing uploads per frame.
  */
 import { Container, Sprite, Graphics, Texture, CanvasSource, Matrix } from 'pixi.js';
 import type { SymbolName } from './contract';
 import type { GpuPose } from './gpuRenderer';
 import { loadAssetImage } from './imageAssets';
-import { SYMBOL_TILES, SYMBOL_TILE_SIZE } from './art';
+import { SYMBOL_CARDS, SYMBOL_ICONS, SYMBOL_TILE_SIZE } from './art';
 import { CLUSTER_SYMBOLS, clusterFrame, clusterGestureMs } from './symbolClusterMotion';
 
 const { width: W, height: H } = SYMBOL_TILE_SIZE;
@@ -32,12 +33,22 @@ export async function loadClusterSymbols() {
 		textures.push(t);
 		return t;
 	};
-	const tiles = new Map<SymbolName, Texture>();
+	const tiles = new Map<SymbolName, { card: Texture; symbol: Texture }>();
 	try {
 		const images = await Promise.all(
-			CLUSTER_SYMBOLS.map(async (name) => [name, await loadAssetImage(SYMBOL_TILES[name])] as const),
+			CLUSTER_SYMBOLS.map(
+				async (name) =>
+					[
+						name,
+						await Promise.all([
+							loadAssetImage(SYMBOL_CARDS[name]),
+							loadAssetImage(SYMBOL_ICONS[name]),
+						]),
+					] as const,
+			),
 		);
-		for (const [name, image] of images) tiles.set(name, texture(canvasOf(image)));
+		for (const [name, [card, symbol]] of images)
+			tiles.set(name, { card: texture(canvasOf(card)), symbol: texture(canvasOf(symbol)) });
 	} catch (error) {
 		for (const t of textures) t.destroy(true);
 		throw error;
@@ -59,20 +70,28 @@ export async function loadClusterSymbols() {
 		const tile = tiles.get(name);
 		if (!tile) return;
 		const view = new Container(),
-			art = new Container();
+			art = new Container(),
+			// Pinned to the cell by the board, Y-down in tile units, centred.
+			cardLayer = new Container();
 		view.eventMode = 'none';
+		cardLayer.eventMode = 'none';
 		view.addChild(art);
 		// Parent follows Spine's Y-up body; content is authored Y-down in tile units.
 		art.scale.set(1, -1);
-		const card = new Sprite(tile);
-		card.anchor.set(0.5);
-		card.width = W;
-		card.height = H;
-		card.eventMode = 'none';
+		const card = new Sprite(tile.card),
+			symbol = new Sprite(tile.symbol);
+		for (const sprite of [card, symbol]) {
+			sprite.anchor.set(0.5);
+			sprite.width = W;
+			sprite.height = H;
+			sprite.eventMode = 'none';
+		}
+		const symbolScale = { x: symbol.scale.x, y: symbol.scale.y };
 		const shape = () =>
 			new Graphics().roundRect(-W / 2, -H / 2, W, H, TILE_RADIUS).fill(0xffffff);
 		const glow = new Graphics();
-		art.addChild(glow, card);
+		cardLayer.addChild(glow, card);
+		art.addChild(symbol);
 		const light = new Container(),
 			clip = shape();
 		const shine = new Sprite(bandTexture);
@@ -83,7 +102,7 @@ export async function loadClusterSymbols() {
 		shine.blendMode = 'screen';
 		light.addChild(shine);
 		light.mask = clip;
-		art.addChild(light, clip);
+		cardLayer.addChild(light, clip);
 		const spark = new Graphics()
 			.moveTo(0, -14)
 			.lineTo(3, -3)
@@ -101,6 +120,7 @@ export async function loadClusterSymbols() {
 		const transform = new Matrix();
 		return {
 			view,
+			card: cardLayer,
 			update(pose: GpuPose, age: number, reduced: boolean, color = 0xffde47) {
 				const body = pose.actor.skeleton.findBone('body'),
 					slot = pose.actor.skeleton.findSlot('body');
@@ -112,19 +132,23 @@ export async function loadClusterSymbols() {
 				slot.color.a = 0;
 				const f = clusterFrame(age, reduced, clusterGestureMs(name));
 				const pulse = 1 + 0.07 * Math.sin(Math.PI * Math.min(1, f.p / 0.5)) * (f.p < 0.5 ? 1 : 0);
-				art.scale.set(pulse, -pulse);
+				symbol.scale.set(symbolScale.x * pulse, symbolScale.y * pulse);
 				shine.x = -W * 0.75 + (f.shineX + 110) / 520 * W * 1.5;
 				light.alpha = f.active;
 				spark.alpha = f.sparkle;
 				if (glowColor !== color) {
 					glowColor = color;
+					// Rim sits ON the card edge (stroke centred 3 inside, so 1 unit outside at most):
+					// centred 5 outside it reached 9 past each card and overlapped the neighbour's
+					// rim across the ~14-unit cell gap (user, 2026-12-07).
 					glow
 						.clear()
-						.roundRect(-W / 2 - 5, -H / 2 - 5, W + 10, H + 10, TILE_RADIUS + 5)
+						.roundRect(-W / 2 + 3, -H / 2 + 3, W - 6, H - 6, Math.max(2, TILE_RADIUS - 3))
 						.stroke({ color, width: 8, alpha: 0.9 });
 				}
 				glow.alpha = f.active;
 			},
+			/** The symbol only: the board keeps the card until the next one replaces it. */
 			destroy() {
 				view.destroy({ children: true });
 			},

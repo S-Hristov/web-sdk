@@ -86,7 +86,7 @@ test('card symbols have a fitting viewport and headings retain an opaque yellow 
 
 test('paytable matches the supplied authoritative symbol order and all 30 payouts', async () => {
 	const { PAYS, SYMBOLS } = await import('../src/game/contract.ts');
-	const { SYMBOL_TILES } = await import('../src/game/art.ts');
+	const { SYMBOL_ICONS } = await import('../src/game/art.ts');
 	const expected = {
 		GUARDIAN_MASK: [10, 25, 50],
 		SUN_MEDALLION: [2.5, 10, 25],
@@ -101,10 +101,10 @@ test('paytable matches the supplied authoritative symbol order and all 30 payout
 	};
 	assert.deepEqual(SYMBOLS.slice(0, PAYS.length), Object.keys(expected));
 	assert.deepEqual(PAYS, Object.values(expected));
-	assert.match(SYMBOL_TILES.SUN_MEDALLION, /sun\.png$/);
-	assert.match(SYMBOL_TILES.SACRED_EYE, /eye\.png$/);
-	assert.match(SYMBOL_TILES.RUNE_CHALICE, /ankh\.png$/);
-	assert.match(SYMBOL_TILES.CRYSTAL_ORB, /fireorb\.png$/);
+	assert.match(SYMBOL_ICONS.SUN_MEDALLION, /sun\.webp$/);
+	assert.match(SYMBOL_ICONS.SACRED_EYE, /eye\.webp$/);
+	assert.match(SYMBOL_ICONS.RUNE_CHALICE, /ankh\.webp$/);
+	assert.match(SYMBOL_ICONS.CRYSTAL_ORB, /fireorb\.webp$/);
 	const rules = source('components/Rules.svelte');
 	assert.match(rules, /data-pay-symbol=\{SYMBOLS\[i\]\}/);
 	assert.match(rules, /t\(`SYMBOL \$\{SYMBOLS\[i\]\}`\)/);

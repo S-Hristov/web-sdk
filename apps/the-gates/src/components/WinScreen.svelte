@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { installModalFocus } from '../game/modalFocus';
 	import { runtime, continuePresentation } from '../game/playback.svelte';
-	import { WIN_TIERS, winTier, WIN_ART_VIEW } from '../game/winPresentation';
+	import { WIN_TIERS, winTier } from '../game/winPresentation';
 	import { t } from '../i18n';
 	import GpuWinArt from './GpuWinArt.svelte';
 	import WinCoins from './WinCoins.svelte';
@@ -18,7 +18,7 @@
 		capped?: boolean;
 	} = $props();
 	const tier = $derived(winTier(amount) ?? WIN_TIERS[0]);
-	const art = $derived(capped ? 'legendary' : tier.key);
+	const art = $derived(capped ? 'max' : tier.key);
 	const title = $derived(t(capped ? 'MAX WIN' : tier.title));
 	let ready = $state(false);
 	let winArt = $state<HTMLDivElement>();
@@ -62,11 +62,9 @@
 			<div class="win-art" bind:this={winArt} class:spine-ready={ready}>
 				<GpuWinArt
 					{art}
-					{capped}
 					{amount}
 					{countMs}
 					{format}
-					viewBox={capped ? { width: 850, height: 660, offsetY: 0 } : WIN_ART_VIEW}
 					reduced={runtime.reduced}
 					onready={(value) => (ready = value)}
 				/>

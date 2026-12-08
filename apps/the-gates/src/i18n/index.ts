@@ -38,13 +38,12 @@ const en: Record<string, string> = {
 	INFO: 'Info',
 	OPTIONS: 'Options',
 	'CASCADING WINS': 'CASCADING WINS',
-	'MAX WIN 25,000×': 'MAX WIN 25,000×',
-	'THREE BONUS MODES': 'THREE BONUS MODES',
-	'INTRO CASCADING COPY':
-		'Winning symbols disappear, making room for new symbols and even more wins!',
-	'INTRO MAX WIN COPY': 'Unlock the potential to win up to 25,000× your bet!',
-	'INTRO BONUS MODES COPY':
-		'Unlock Normal, Super, and Hidden Bonuses, each with exciting features and massive win potential!',
+	// Not 'MAX WIN': that is another key and translate() runs twice (→ 'Maximum win').
+	'INTRO MAX WIN TITLE': 'Max Win',
+	'THREE BONUS MODES': '3 BONUS MODES',
+	'INTRO CASCADING COPY': 'Winning symbols vanish and new ones tumble in for even more wins!',
+	'INTRO MAX WIN COPY': 'Win up to 25,000× your bet!',
+	'INTRO BONUS MODES COPY': 'Normal, Super and Hidden bonuses, each with its own features!',
 	OVERVIEW: 'Overview',
 	'PAYOUT TABLE': 'Paytable',
 	'FEATURES PAGE': 'Features',
@@ -113,8 +112,9 @@ const en: Record<string, string> = {
 	'SYMBOL GUARDIAN_MASK': 'Sacred Scarab',
 	'SYMBOL SUN_MEDALLION': 'Sun Medallion',
 	'SYMBOL SACRED_EYE': 'Sacred Eye Relic',
-	'SYMBOL RUNE_CHALICE': 'Rune Chalice',
-	'SYMBOL CRYSTAL_ORB': 'Crystal Orb',
+	// Named after the art (review 2026-12-07): the ids predate the ankh / winged fire orb drawings.
+	'SYMBOL RUNE_CHALICE': 'Golden Ankh',
+	'SYMBOL CRYSTAL_ORB': 'Fire Orb',
 	'SYMBOL RED_GEM': 'Red Gem',
 	'SYMBOL BLUE_GEM': 'Blue Gem',
 	'SYMBOL GREEN_GEM': 'Green Gem',
