@@ -5,12 +5,11 @@
  * gesture: the card gets the coloured glow rim and the shine sweep; the symbol pulses and
  * sparkles. Static textures only: nothing uploads per frame.
  */
-import { Container, Sprite, Graphics, Texture, CanvasSource, Matrix, Text } from 'pixi.js';
+import { Container, Sprite, Graphics, Texture, CanvasSource, Matrix } from 'pixi.js';
 import type { SymbolName } from './contract';
 import type { GpuPose } from './gpuRenderer';
 import { loadAssetImage } from './imageAssets';
 import { SYMBOL_CARDS, SYMBOL_ICONS, SYMBOL_TILE_SIZE } from './art';
-import { SCATTER_LABEL, SCATTER_ACCENT, SCATTER_INK, SCATTER_BADGE } from './scatterIdentity';
 import { CLUSTER_SYMBOLS, clusterFrame, clusterGestureMs } from './symbolClusterMotion';
 
 const { width: W, height: H } = SYMBOL_TILE_SIZE;
@@ -29,11 +28,7 @@ export async function loadClusterSymbols() {
 	const textures: Texture[] = [];
 	const texture = (canvas: HTMLCanvasElement) => {
 		const t = new Texture({
-			source: new CanvasSource({
-				resource: canvas,
-				autoGenerateMipmaps: true,
-				scaleMode: 'linear',
-			}),
+			source: new CanvasSource({ resource: canvas, autoGenerateMipmaps: true, scaleMode: 'linear' }),
 		});
 		textures.push(t);
 		return t;
@@ -92,42 +87,11 @@ export async function loadClusterSymbols() {
 			sprite.eventMode = 'none';
 		}
 		const symbolScale = { x: symbol.scale.x, y: symbol.scale.y };
-		const shape = () => new Graphics().roundRect(-W / 2, -H / 2, W, H, TILE_RADIUS).fill(0xffffff);
+		const shape = () =>
+			new Graphics().roundRect(-W / 2, -H / 2, W, H, TILE_RADIUS).fill(0xffffff);
 		const glow = new Graphics();
 		cardLayer.addChild(glow, card);
 		art.addChild(symbol);
-		if (name === 'KEY') {
-			// The badge follows the actual Key through landing, celebration and reel masks.
-			// Never a generic board label: replacement symbols cannot inherit it.
-			symbol.scale.set(symbolScale.x * 0.84, symbolScale.y * 0.84);
-			symbol.position.y = -H * 0.09;
-			symbolScale.x = symbol.scale.x;
-			symbolScale.y = symbol.scale.y;
-			cardLayer.addChild(
-				new Graphics()
-					.roundRect(-W / 2 + 2, -H / 2 + 2, W - 4, H - 4, TILE_RADIUS)
-					.stroke({ color: SCATTER_ACCENT, width: 4 }),
-			);
-			const b = SCATTER_BADGE;
-			const badge = new Graphics()
-				.roundRect(-b.width / 2, b.y - b.height / 2, b.width, b.height, 8)
-				.fill(SCATTER_INK)
-				.stroke({ color: SCATTER_ACCENT, width: 2 });
-			const label = new Text({
-				text: SCATTER_LABEL,
-				style: {
-					fontFamily: 'Arial, sans-serif',
-					fontWeight: '900',
-					fontSize: b.fontSize,
-					fill: 0xffffff,
-					align: 'center',
-				},
-			});
-			label.anchor.set(0.5);
-			label.position.y = b.y;
-			label.eventMode = 'none';
-			art.addChild(badge, label);
-		}
 		const light = new Container(),
 			clip = shape();
 		const shine = new Sprite(bandTexture);
@@ -169,7 +133,7 @@ export async function loadClusterSymbols() {
 				const f = clusterFrame(age, reduced, clusterGestureMs(name));
 				const pulse = 1 + 0.07 * Math.sin(Math.PI * Math.min(1, f.p / 0.5)) * (f.p < 0.5 ? 1 : 0);
 				symbol.scale.set(symbolScale.x * pulse, symbolScale.y * pulse);
-				shine.x = -W * 0.75 + ((f.shineX + 110) / 520) * W * 1.5;
+				shine.x = -W * 0.75 + (f.shineX + 110) / 520 * W * 1.5;
 				light.alpha = f.active;
 				spark.alpha = f.sparkle;
 				if (glowColor !== color) {
